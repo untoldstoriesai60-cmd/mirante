@@ -2,7 +2,7 @@
 
 **Plataforma open source de inteligência estratégica do Brasil — 100% local, custo R$ 0.**
 
-[Site do projeto](https://mirante-getignitionlabs-9292.vercel.app/) · [Documentação](docs/) · [Como contribuir](CONTRIBUTING.md)
+[Site do projeto](https://mirante-gilt.vercel.app/) · [Documentação](docs/) · [Como contribuir](CONTRIBUTING.md)
 
 ![Command Center do Mirante com dados reais](site/assets/img/command.webp)
 
