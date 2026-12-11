@@ -2,6 +2,10 @@
 
 **Plataforma open source de inteligência estratégica do Brasil — 100% local, custo R$ 0.**
 
+[Site do projeto](https://untoldstoriesai60-cmd.github.io/mirante/) · [Documentação](docs/) · [Como contribuir](CONTRIBUTING.md)
+
+![Command Center do Mirante com dados reais](site/assets/img/command.webp)
+
 O Mirante reúne num só lugar dados públicos reais (IBGE, Banco Central, INPE, ANEEL, NASA, USGS, Banco Mundial, OpenStreetMap, Open-Meteo, GDELT…), um grafo de conhecimento com ontologia própria, mapas 2D/3D, análise de risco, simulação de cenários e um assistente de IA que roda **no seu computador** via Ollama + Qwen. Nenhum serviço pago, nenhuma nuvem contratada: tudo sobe com um comando e abre em `http://localhost:3000`.
 
 > Status: **v0.1 (alfa)**. Funcional de ponta a ponta, mas ainda jovem. Veja [o que funciona e o que falta](#status-honesto).
@@ -57,7 +61,7 @@ Detalhes em [docs/arquitetura.md](docs/arquitetura.md).
 Pré-requisitos: [Podman](https://podman.io) com `podman compose` (ou Docker com `docker compose`) e Git.
 
 ```bash
-git clone https://github.com/<seu-usuario>/mirante.git
+git clone https://github.com/untoldstoriesai60-cmd/mirante.git
 ```
 
 ```bash
@@ -178,6 +182,7 @@ frontend/           React + TypeScript (Vite)
 infra/postgres/     Imagem do PostgreSQL 16 com pgvector + Apache AGE
 infra/node-red/     Fluxos de automação prontos
 infra/keycloak/     Realm com papéis e usuários de demonstração
+site/               Landing page (GitHub Pages)
 docs/               Arquitetura, conectores, cenários, hardware e segurança
 compose.yaml        Stack completa (perfis: ai, auth)
 ```

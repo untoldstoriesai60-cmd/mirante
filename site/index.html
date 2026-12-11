@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mirante — inteligência estratégica do Brasil, no seu computador</title>
+  <meta name="description" content="Plataforma open source que junta dados públicos reais do Brasil num grafo de conhecimento, com mapas, simulação de cenários e IA local. Roda inteira no seu computador, custo R$ 0.">
+  <meta name="theme-color" content="#f4f2ec">
+  <link rel="icon" href="assets/img/mirante.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Mirante — inteligência estratégica do Brasil, no seu computador">
+  <meta property="og:description" content="Dados públicos reais, grafo de conhecimento, mapas, cenários e IA local. Open source, 100% local, R$ 0.">
+  <meta property="og:image" content="https://untoldstoriesai60-cmd.github.io/mirante/assets/img/og.png">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<div class="frame">
+  <aside class="rail">
+    <a class="mark" href="#inicio" aria-label="Mirante — início">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 46 L32 14 L54 46" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><circle cx="32" cy="38" r="6" fill="var(--sun)"/><path d="M14 53 H50" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+      <span>Mirante</span>
+    </a>
+    <nav aria-label="Seções">
+      <a href="#inicio">Início</a>
+      <a href="#dados">Dados</a>
+      <a href="#modulos">Módulos</a>
+      <a href="#telas">Telas</a>
+      <a href="#instalar">Instalar</a>
+      <a href="#principios">Princípios</a>
+      <a href="#contribuir">Contribuir</a>
+    </nav>
+    <a class="btn btn-line" href="https://github.com/untoldstoriesai60-cmd/mirante">GitHub</a>
+  </aside>
+
+  <main id="conteudo">
+
+    <section id="inicio" class="sec hero">
+      <span class="num">01</span>
+      <div class="body">
+        <h1>Inteligência estratégica do Brasil, rodando inteira no <em>seu</em> computador.</h1>
+        <p>O Mirante é uma plataforma open source que junta dados públicos reais — IBGE, Banco Central, INPE, ANEEL, NASA e outras fontes oficiais — num grafo de conhecimento com mapas, análise de risco, simulação de cenários e um assistente de IA que roda localmente.</p>
+        <p>Sem nuvem contratada, sem conta, sem enviar seus dados para terceiros. Feito para analistas, pesquisadores, jornalistas e gestores que precisam cruzar economia, território, energia e meio ambiente com ferramentas abertas.</p>
+        <div class="actions">
+          <a class="btn btn-solid" href="https://github.com/untoldstoriesai60-cmd/mirante">Ver no GitHub</a>
+          <a class="btn btn-line" href="#instalar">Como instalar</a>
+        </div>
+        <p class="meta">Apache-2.0 &nbsp;·&nbsp; v0.1 (alfa) &nbsp;·&nbsp; roda com 8 GB de RAM &nbsp;·&nbsp; R$ 0</p>
+      </div>
+    </section>
+
+    <section class="sec shot" aria-label="Tela principal">
+      <span class="num">02</span>
+      <figure class="body wide">
+        <img src="assets/img/command.webp" width="2000" height="1250" alt="Command Center do Mirante: indicadores da Selic, IPCA e dólar, mapa do Brasil com focos de calor e ranking de ativos mais expostos." fetchpriority="high">
+        <figcaption>Command Center com dados reais: Selic, IPCA e dólar do Banco Central, 13 mil focos de calor do INPE e o ranking de usinas e portos mais expostos.</figcaption>
+      </figure>
+    </section>
+
+    <section id="dados" class="sec">
+      <span class="num">03</span>
+      <div class="body">
+        <h2>Dados públicos reais</h2>
+        <p>Conectores prontos coletam fontes oficiais e abertas, respeitando os limites de cada serviço. Tudo vira entidades, relações, séries e eventos num modelo único — e nada de dados pessoais.</p>
+      </div>
+      <ul class="body wide sources">
+        <li><b>IBGE</b><span>municípios e população</span></li>
+        <li><b>Banco Central</b><span>Selic, IPCA, câmbio, IBC-Br</span></li>
+        <li><b>INPE</b><span>focos de calor diários</span></li>
+        <li><b>ANEEL</b><span>usinas em operação</span></li>
+        <li><b>NASA EONET</b><span>eventos naturais</span></li>
+        <li><b>USGS</b><span>terremotos</span></li>
+        <li><b>Banco Mundial</b><span>indicadores de desenvolvimento</span></li>
+        <li><b>OpenStreetMap</b><span>aeroportos e mapa base</span></li>
+        <li><b>Open-Meteo</b><span>clima nas 27 capitais</span></li>
+        <li><b>GDELT</b><span>notícias sobre o Brasil</span></li>
+      </ul>
+    </section>
+
+    <section id="modulos" class="sec">
+      <span class="num">04</span>
+      <div class="body">
+        <h2>Doze módulos, um só lugar</h2>
+        <p>Cada módulo usa uma ferramenta livre consolidada. Nenhuma exige licença paga.</p>
+      </div>
+      <div class="body wide">
+        <table class="mods">
+          <thead><tr><th scope="col">Módulo</th><th scope="col">O que faz</th><th scope="col">Base</th></tr></thead>
+          <tbody>
+            <tr><td>Command Center</td><td>Indicadores, riscos, eventos e coletas numa tela</td><td>ECharts</td></tr>
+            <tr><td>Geo Intelligence</td><td>Mapa 2D e globo 3D com infraestrutura e eventos</td><td>MapLibre · Cesium</td></tr>
+            <tr><td>Knowledge Graph</td><td>Rede de relações, centralidade, rotas e Cypher</td><td>Cytoscape · Apache AGE</td></tr>
+            <tr><td>AI Copilot</td><td>Perguntas respondidas com os dados locais</td><td>Ollama · Qwen</td></tr>
+            <tr><td>Agent Studio</td><td>Agentes com 11 ferramentas de consulta e simulação</td><td>LangGraph</td></tr>
+            <tr><td>Data Hub</td><td>Catálogo de conectores e histórico de coletas</td><td>FastAPI</td></tr>
+            <tr><td>Workflow Studio</td><td>Coletas agendadas e alertas visuais</td><td>Node-RED</td></tr>
+            <tr><td>Ontology Engine</td><td>Tipos, propriedades, relações e ações</td><td>PostgreSQL</td></tr>
+            <tr><td>Analytics</td><td>Séries temporais e SQL analítico seguro</td><td>DuckDB</td></tr>
+            <tr><td>Scenario Lab</td><td>Choques macro, interrupção logística, queimadas</td><td>NetworkX</td></tr>
+            <tr><td>Universal Search</td><td>Busca textual e semântica</td><td>pgvector</td></tr>
+            <tr><td>Governance</td><td>Papéis, permissões e trilha de auditoria</td><td>Keycloak</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="telas" class="sec">
+      <span class="num">05</span>
+      <div class="body">
+        <h2>Telas</h2>
+        <p>Capturas da versão atual, com dados coletados das fontes reais.</p>
+      </div>
+      <div class="strip" tabindex="0" aria-label="Galeria de telas (role para o lado)">
+        <figure><img src="assets/img/geo.webp" width="1440" height="900" loading="lazy" alt="Mapa com focos de calor, usinas, portos, sismos e corredores logísticos."><figcaption>Geo Intelligence<span>focos de calor, usinas, portos e corredores</span></figcaption></figure>
+        <figure><img src="assets/img/graph.webp" width="1440" height="900" loading="lazy" alt="Grafo de conhecimento com regiões, estados, portos e órgãos, e console Cypher."><figcaption>Knowledge Graph<span>centralidade, rotas e Cypher</span></figcaption></figure>
+        <figure><img src="assets/img/globe.webp" width="1440" height="900" loading="lazy" alt="Globo 3D com eventos sobre a América do Sul."><figcaption>Globo 3D<span>as mesmas camadas em CesiumJS</span></figcaption></figure>
+        <figure><img src="assets/img/scenarios.webp" width="1440" height="900" loading="lazy" alt="Simulação macroeconômica com bandas de incerteza para IPCA e PIB."><figcaption>Scenario Lab<span>Monte Carlo com premissas explícitas</span></figcaption></figure>
+        <figure><img src="assets/img/analytics.webp" width="1440" height="900" loading="lazy" alt="Séries temporais de indicadores e console SQL."><figcaption>Analytics<span>séries e SQL com DuckDB</span></figcaption></figure>
+      </div>
+    </section>
+
+    <section id="instalar" class="sec">
+      <span class="num">06</span>
+      <div class="body">
+        <h2>Comece em três comandos</h2>
+        <p>Precisa de <a href="https://podman.io">Podman</a> (ou Docker) e Git. Depois, abra <code>localhost:3000</code> e rode o pipeline padrão no Data Hub para baixar os dados.</p>
+        <ol class="steps">
+          <li><pre><code>git clone https://github.com/untoldstoriesai60-cmd/mirante.git</code></pre></li>
+          <li><pre><code>cd mirante &amp;&amp; cp .env.example .env</code></pre></li>
+          <li><pre><code>podman compose --profile ai up -d --build</code></pre></li>
+        </ol>
+        <p class="note">Sem <code>--profile ai</code> a plataforma sobe sem a IA e roda bem com 8 GB de RAM. Com IA local, 16 GB é o confortável; GPU é opcional. <a href="https://github.com/untoldstoriesai60-cmd/mirante#readme">Guia completo</a>.</p>
+      </div>
+    </section>
+
+    <section id="principios" class="sec">
+      <span class="num">07</span>
+      <div class="body">
+        <h2>Princípios</h2>
+        <dl class="principles">
+          <div><dt>Local primeiro</dt><dd>Banco, IA, mapas e automações rodam na sua máquina. As portas ficam fechadas para a rede por padrão.</dd></div>
+          <div><dt>R$ 0 de verdade</dt><dd>Só software livre e fontes de dados abertas. Nenhuma etapa exige cartão ou plano pago.</dd></div>
+          <div><dt>Dados abertos, nada pessoal</dt><dd>Cada conector declara fonte e licença, respeita limites de uso e não guarda dados de pessoas físicas.</dd></div>
+          <div><dt>Premissas à mostra</dt><dd>Modelos de risco e cenários têm fórmulas documentadas e resultados reprodutíveis — nada de caixa-preta.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="contribuir" class="sec">
+      <span class="num">08</span>
+      <div class="body">
+        <h2>Estado atual e como ajudar</h2>
+        <p>O Mirante está em <em>alfa</em>. Os conectores do IBGE, Banco Central, INPE, ANEEL, USGS, NASA e Banco Mundial já foram testados contra as APIs reais, e o backend tem testes automatizados em SQLite e PostgreSQL.</p>
+        <p>Próximos passos: conectores do Portal da Transparência, dados.gov.br, DataSUS, ANP e Copernicus; testes da instalação em mais sistemas; modelos de cenário mais robustos. Contribuições são muito bem-vindas.</p>
+        <div class="actions">
+          <a class="btn btn-solid" href="https://github.com/untoldstoriesai60-cmd/mirante/blob/main/CONTRIBUTING.md">Guia de contribuição</a>
+          <a class="btn btn-line" href="https://github.com/untoldstoriesai60-cmd/mirante/issues">Abrir uma issue</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="foot-in">
+    <span class="mark small"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 46 L32 14 L54 46" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><circle cx="32" cy="38" r="6" fill="var(--sun)"/><path d="M14 53 H50" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>Mirante</span>
+    <ul>
+      <li><a href="https://github.com/untoldstoriesai60-cmd/mirante">Código-fonte</a></li>
+      <li><a href="https://github.com/untoldstoriesai60-cmd/mirante/tree/main/docs">Documentação</a></li>
+      <li><a href="https://github.com/untoldstoriesai60-cmd/mirante/blob/main/docs/conectores.md">Fontes de dados</a></li>
+    </ul>
+    <ul>
+      <li><a href="https://github.com/untoldstoriesai60-cmd/mirante/blob/main/LICENSE">Licença Apache-2.0</a></li>
+      <li><a href="https://github.com/untoldstoriesai60-cmd/mirante/blob/main/docs/seguranca.md">Segurança</a></li>
+      <li><a href="https://github.com/untoldstoriesai60-cmd/mirante/blob/main/CONTRIBUTING.md">Contribuir</a></li>
+    </ul>
+    <p>Dados sob as licenças de suas fontes. Mapas © colaboradores do OpenStreetMap. Fontes tipográficas sob SIL OFL.</p>
+  </div>
+</footer>
+
+<script src="assets/site.js" defer></script>
+</body>
+</html>
