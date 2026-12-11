@@ -67,7 +67,7 @@ export default function Layout() {
             <div key={g.group} className="nav-group">
               <span className="nav-title">{g.group}</span>
               {g.items.map(({ to, label, icon: Icon, end }) => (
-                <NavLink key={to} to={to} end={end} className={({ isActive }) => `nav-item${isActive ? " active" : ""}`}>
+                <NavLink key={to} to={to} end={end} title={label} aria-label={label} className={({ isActive }) => `nav-item${isActive ? " active" : ""}`}>
                   <Icon size={17} /> {label}
                 </NavLink>
               ))}
@@ -82,7 +82,7 @@ export default function Layout() {
         <header className="topbar">
           <form onSubmit={submit} className="search-box">
             <Search size={16} />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Pesquisar entidades, eventos, indicadores…" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Pesquisar casos, entidades, eventos…" />
           </form>
           <div className="row gap">
             {s && (

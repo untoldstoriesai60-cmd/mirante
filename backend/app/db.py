@@ -75,6 +75,18 @@ def init_db() -> Capabilities:
 
     capabilities.postgres = engine.dialect.name == "postgresql"
     Base.metadata.create_all(engine)
+    # Migração aditiva: os dados antigos continuam válidos sem inventar execuções de origem.
+    with engine.begin() as conn:
+        conn.execute(text("INSERT INTO queue_state (id) VALUES (1) ON CONFLICT (id) DO NOTHING"))
+        created = conn.execute(text(
+            "INSERT INTO projects (name, demo) VALUES ('Brasil', false) ON CONFLICT (name) DO NOTHING"
+        ))
+        if created.rowcount:
+            from .services.incidents import synchronize
+
+            with Session(bind=conn) as db:
+                synchronize(db)
+                db.commit()
     if not capabilities.postgres:
         return capabilities
 

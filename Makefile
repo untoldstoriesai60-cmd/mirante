@@ -23,7 +23,7 @@ logs: ## Acompanha os logs da aplicação
 	$(COMPOSE) logs -f app
 
 install: ## Instala dependências de desenvolvimento (backend/.venv e frontend/node_modules)
-	cd backend && python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
+	cd backend && python3 -m venv .venv && .venv/bin/pip install -c constraints.txt -e ".[dev]"
 	cd frontend && npm ci
 
 dev-backend: ## API em modo desenvolvimento em :8000

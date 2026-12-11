@@ -9,7 +9,7 @@ Cada conector busca uma fonte pública e grava no modelo canônico do Mirante (e
 | `ibge_municipios` | IBGE Localidades | 5.571 entidades `municipio` ligadas às UFs | mensal | parâmetro `uf` restringe a um estado |
 | `ibge_populacao` | IBGE SIDRA (agregado 6579) | série `ibge.populacao` por UF e Brasil | anual | |
 | `bcb_sgs` | Banco Central — SGS | `bcb.selic`, `bcb.ipca`, `bcb.ipca_12m`, `bcb.dolar`, `bcb.ibc_br` | diário | o SGS limita consultas diárias a 10 anos |
-| `inpe_queimadas` | INPE — CSV diário de focos | eventos `fire` com FRP, bioma e UF | a cada 3 h | `dias` de 1 a 10 |
+| `inpe_queimadas` | INPE — CSV diário de focos | eventos `fire` com FRP, bioma e UF | a cada 3 h | `dias` de 1 a 10 e `data_fim` opcional em AAAA-MM-DD |
 | `aneel_usinas` | ANEEL — SIGA (CKAN) | entidades `usina` ≥ `min_mw` em operação | semanal | une com as usinas do seed num raio de 15 km |
 | `usgs_terremotos` | USGS GeoJSON | eventos `earthquake` | horário | |
 | `nasa_eonet` | NASA EONET v3 | eventos `natural_event` | a cada 6 h | |
@@ -23,6 +23,10 @@ Execute pela interface (Data Hub), pela API ou pelo Node-RED:
 ```bash
 curl -X POST localhost:3000/api/connectors/bcb_sgs/run -H 'Content-Type: application/json' -d '{"params": {"anos": 5}}'
 ```
+
+O Data Hub informa a última atualização bem-sucedida. A triagem sinaliza o INPE após seis horas e a ANEEL após oito dias. A importação histórica do INPE fica fora do cálculo de atualização regular. Arquivos ausentes reduzem a cobertura da janela. Se nenhum arquivo estiver disponível, a coleta termina com erro.
+
+A fila reaproveita a execução ativa quando o conector e os parâmetros são iguais. A retomada reprocessa o lote interrompido. Para investigar uma revisão, consulte `GET /api/provenance` com `kind` e `key`. Para `entity` e `event`, use o ID do cadastro. Para `observation`, use a chave composta, por exemplo `inpe.focos|uf:PA|2024-09-10`. A paginação usa `before` com o ID da última versão recebida.
 
 O pipeline padrão (`POST /api/pipelines/run`) roda, nesta ordem: `ibge_populacao`, `bcb_sgs`, `worldbank`, `usgs_terremotos`, `nasa_eonet`, `inpe_queimadas`, `aneel_usinas`, `open_meteo`, `gdelt_noticias`.
 

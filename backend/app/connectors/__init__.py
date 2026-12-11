@@ -31,7 +31,7 @@ _reg(ConnectorInfo(
     "inpe_queimadas", "INPE — Focos de calor", "INPE / Programa Queimadas",
     "Focos de calor diários detectados por satélite em todo o Brasil.",
     "https://terrabrasilis.dpi.inpe.br/queimadas/portal/", "Dados abertos (INPE)", "ambiente",
-    params={"dias": "Número de dias recentes (1–10)"}, schedule_hint="a cada 3 horas"), inpe_queimadas)
+    params={"dias": "Número de dias (1–10)", "data_fim": "Data final opcional (AAAA-MM-DD)"}, schedule_hint="a cada 3 horas"), inpe_queimadas)
 _reg(ConnectorInfo(
     "aneel_usinas", "ANEEL — Usinas (SIGA)", "ANEEL",
     "Empreendimentos de geração em operação acima de uma potência mínima.",

@@ -6,6 +6,7 @@ import { useAsync } from "../lib/hooks";
 import { EVENT_LABELS, fmtDate } from "../lib/format";
 import type { EntityDetail } from "../lib/types";
 import { Badge, Button, Card, ErrorBox, Loading, Page } from "../components/ui";
+import { Versions } from "../components/Origins";
 import { EChart, axisStyle } from "../components/EChart";
 
 const ACTION_LABELS: Record<string, string> = {
@@ -17,7 +18,9 @@ const ACTION_LABELS: Record<string, string> = {
 
 function IndicatorChart({ indicator, entity }: { indicator: string; entity: string }) {
   const s = useAsync(() => api.get<{ label: string; unit: string; points: [string, number][] }>("/analytics/series", { indicator, entity_id: entity }), [indicator, entity]);
+  const [date, setDate] = useState("");
   if (!s.data) return <Loading />;
+  const selected = date || s.data.points.at(-1)?.[0];
   return (
     <div>
       <h3>{s.data.label} <span className="muted small">({s.data.unit})</span></h3>
@@ -25,6 +28,13 @@ function IndicatorChart({ indicator, entity }: { indicator: string; entity: stri
         xAxis: { type: "time", ...axisStyle }, yAxis: { type: "value", scale: true, ...axisStyle },
         series: [{ type: "line", showSymbol: false, data: s.data.points, areaStyle: { opacity: 0.08 } }],
       }} />
+      {selected && <details>
+        <summary>Origem e revisões</summary>
+        <select aria-label="Data da observação" value={selected} onChange={(e) => setDate(e.target.value)}>
+          {[...s.data.points].reverse().map(([day]) => <option key={day} value={day}>{day}</option>)}
+        </select>
+        <Versions kind="observation" recordKey={`${indicator}|${entity}|${selected}`} />
+      </details>}
     </div>
   );
 }
@@ -84,6 +94,7 @@ export default function EntityPage() {
           )}
         </div>
         <div className="stack">
+          <Card title="Origem e versões"><Versions kind="entity" recordKey={d.id} /></Card>
           <Card title={`Relações (${d.relations.length})`}>
             <div className="list" style={{ maxHeight: 420, overflowY: "auto" }}>
               {d.relations.map((r) => (

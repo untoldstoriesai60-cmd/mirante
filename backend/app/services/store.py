@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..models import Entity, Event, Indicator, Observation, Relation
+from .provenance import iso, record
 
 
 def normalize(text: str) -> str:
@@ -53,6 +54,8 @@ def upsert_entity(
     ent.source = source
     props_txt = " ".join(str(v) for v in (ent.properties or {}).values() if isinstance(v, str | int))
     ent.search_text = build_search_text(ent.name, ent.description, ent.tags or [], props_txt)
+    record(db, "entity", id, ent.properties.get("ceg") or id, ent.properties.get("data_referencia"),
+           {"name": name, "properties": ent.properties, "lat": ent.lat, "lon": ent.lon})
     return ent
 
 
@@ -107,6 +110,8 @@ def upsert_observations(
             continue
         seen.add((entity_id, d))
         obs = existing.get((entity_id, d))
+        key = f"{indicator}|{entity_id}|{d.isoformat()}"
+        record(db, "observation", key, key, d.isoformat(), {"value": float(value)}, obs.value if obs else None)
         if obs is None:
             db.add(Observation(indicator=indicator, entity_id=entity_id, date=d, value=float(value)))
         else:
@@ -127,4 +132,6 @@ def upsert_event(
     ev.kind, ev.title, ev.occurred_at, ev.source = kind, title, occurred_at, source
     ev.lat, ev.lon, ev.magnitude, ev.entity_id, ev.url = lat, lon, magnitude, entity_id, url
     ev.properties = properties or {}
+    record(db, "event", id, id.partition(":")[2] or id, iso(occurred_at),
+           {"title": title, "lat": lat, "lon": lon, "magnitude": magnitude, "properties": ev.properties})
     return ev

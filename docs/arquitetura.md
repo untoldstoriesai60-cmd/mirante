@@ -6,7 +6,7 @@ O Mirante é um monólito modular: uma API FastAPI que concentra o motor de onto
 
 | Camada | Onde | Papel |
 | --- | --- | --- |
-| Interface | `frontend/` (React 19, Vite) | 14 telas; mapas MapLibre, globo Cesium, grafo Cytoscape, gráficos ECharts |
+| Interface | `frontend/` (React 19, Vite) | 15 telas com mapas MapLibre, globo Cesium, grafo Cytoscape, gráficos ECharts |
 | API | `backend/app/api/core.py`, `intel.py` | REST em `/api/*`; SSE para o Copilot |
 | Ontologia | `backend/app/services/ontology.py`, `seed/ontology.json` | Tipos, esquemas de propriedades, relações e ações |
 | Conectores | `backend/app/connectors/` | Coleta das fontes públicas para o modelo canônico |
@@ -27,6 +27,9 @@ Tudo converge para poucas tabelas no PostgreSQL:
 - **relations** — arestas tipadas (`pertence_a`, `faz_fronteira`, `conecta`, `regula`, `abrange`, `fornece_dados`, `localizado_em`), únicas por (origem, destino, tipo).
 - **indicators** / **observations** — séries temporais; uma observação é única por (indicador, entidade, data), o que torna as coletas idempotentes.
 - **events** — fatos datados e georreferenciados: `fire`, `earthquake`, `natural_event`, `news`.
+- **projects**, **project_members**, **incidents** e **incident_actions** guardam o escopo das equipes, a fotografia das evidências e a sequência de decisões.
+- **source_records** mantém as versões normalizadas, a data de referência quando disponível, a URL e a coleta de origem.
+- **queue_state** guarda a concessão do worker.
 - **ingestion_runs**, **agents**, **scenarios**, **audit_log** — operação, configuração e rastreabilidade.
 
 ### Por que o grafo existe duas vezes?
@@ -39,7 +42,7 @@ No início, `init_db()` tenta `CREATE EXTENSION vector` e `CREATE EXTENSION age`
 
 ## Fluxos principais
 
-**Coleta.** `POST /api/connectors/{key}/run` cria um `IngestionRun` e executa o conector em segundo plano. O conector usa `IngestContext.get_json`, que faz retentativas com backoff para erros de rede, 5xx e 429, e grava via `services/store.py` (upserts idempotentes). Ao terminar, o snapshot do DuckDB é invalidado.
+O endpoint `POST /api/connectors/{key}/run` coloca um `IngestionRun` na fila persistente. Um worker iniciado com o FastAPI busca os lotes em ordem de criação e renova sua concessão de 90 segundos a cada 25 segundos. Uma interrupção permite que outro worker retome o lote após o vencimento. Os dados, as versões, os casos e o resultado da coleta são confirmados na mesma transação. `MIRANTE_INGEST_WORKER=false` desativa o consumo na instância. O conector usa `IngestContext.get_json`, que faz retentativas com backoff para erros de rede, 5xx e 429, e grava via `services/store.py` (upserts idempotentes). Ao terminar, o snapshot do DuckDB é invalidado.
 
 **Analytics.** A cada consulta (com cache de 60 s), as tabelas `observations`, `events` e `entities` são exportadas para CSV temporário e carregadas num DuckDB em memória com `enable_external_access=false`. Só `SELECT`/`WITH` são aceitos; palavras-chave de escrita ou acesso a arquivos são rejeitadas.
 

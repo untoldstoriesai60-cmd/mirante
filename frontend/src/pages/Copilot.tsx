@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Send, Square } from "lucide-react";
 import { api } from "../lib/api";
 import { useAsync } from "../lib/hooks";
@@ -20,6 +20,12 @@ const SUGGESTIONS = [
 ];
 
 export default function Copilot() {
+  const [params] = useSearchParams();
+  const caseId = params.get("case");
+  return <Chat key={caseId} caseId={caseId} />;
+}
+
+function Chat({ caseId }: { caseId: string | null }) {
   const status = useAsync(() => api.get<{ online: boolean; chat_model: string; models: string[]; error?: string }>("/ai/status"), []);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -36,7 +42,7 @@ export default function Copilot() {
     abort.current = new AbortController();
     const update = (fn: (m: Msg) => Msg) => setMsgs((all) => [...all.slice(0, -1), fn(all[all.length - 1])]);
     try {
-      await api.stream("/ai/chat", { question, history }, (ev, data) => {
+      await api.stream("/ai/chat", { question, history, case_id: caseId }, (ev, data) => {
         if (ev === "refs") update((m) => ({ ...m, refs: data as Msg["refs"] }));
         if (ev === "token") update((m) => ({ ...m, content: m.content + (data as string) }));
         if (ev === "error") update((m) => ({ ...m, error: data as string }));
@@ -52,16 +58,25 @@ export default function Copilot() {
   return (
     <Page
       title="AI Copilot"
-      subtitle="Assistente contextual com IA rodando localmente (Ollama). As perguntas nunca saem do seu computador."
+      subtitle={caseId ? "Confira as evidências e revise a análise antes de decidir." : "Assistente contextual com o modelo configurado no Ollama."}
       actions={
         <Badge color={status.data?.online ? "#22c55e" : "#ef4444"}>
           {status.data?.online ? `Ollama · ${status.data.chat_model}` : "Ollama offline"}
         </Badge>
       }
     >
+      {caseId && <Link to={`/cases/${caseId}`}>← Voltar ao caso #{caseId}</Link>}
       <div className="chat">
         <div className="messages">
-          {msgs.length === 0 && (
+          {caseId && msgs.length === 0 && (
+            <div className="row wrap gap">
+              <Button variant="primary" onClick={() => ask("Resuma as evidências, as lacunas e o histórico do caso.")}>
+                Gerar resumo do caso #{caseId}
+              </Button>
+              <span className="muted small">O resumo dos registros também funciona sem o Ollama.</span>
+            </div>
+          )}
+          {!caseId && msgs.length === 0 && (
             <div className="stack" style={{ maxWidth: 760 }}>
               <span className="muted">
                 O copiloto recupera entidades, indicadores e eventos da base local (RAG) e responde com o modelo configurado.
@@ -85,7 +100,7 @@ export default function Copilot() {
                     r.type === "entity" ? (
                       <Link key={r.id} to={`/entity/${encodeURIComponent(r.id)}`} className="badge">{r.name}</Link>
                     ) : (
-                      <a key={r.id} href={r.url} target="_blank" rel="noreferrer" className="badge ellipsis" style={{ maxWidth: 240 }}>{r.name}</a>
+                      <a key={r.type + r.id} href={r.url} target="_blank" rel="noreferrer" className="badge ellipsis" style={{ maxWidth: 240 }}>{r.name}</a>
                     ),
                   )}
                 </div>

@@ -47,6 +47,8 @@ export interface Connector {
   params: Record<string, string>;
   schedule_hint: string;
   last_run: IngestRun | null;
+  last_success: string | null;
+  stale: boolean | null;
 }
 
 export interface IngestRun {

@@ -14,7 +14,7 @@ from ..db import capabilities, get_db
 from ..models import Entity, EntityType, Event, Relation
 from ..seed.loader import relation_kinds
 from ..services import graph as graph_svc
-from ..services import llm, ontology
+from ..services import incidents, llm, ontology
 from ..services import search as search_svc
 from ..services.store import normalize, upsert_entity, upsert_relation
 
@@ -334,8 +334,12 @@ def geo_logistics(db: Session = Depends(get_db), _: User = Depends(current_user)
 # --------------------------------------------------------------------------- busca
 @router.get("/search")
 def search(q: str = Query(min_length=1), semantic: bool = False, db: Session = Depends(get_db),
-           _: User = Depends(current_user)):
-    return search_svc.universal(db, q, semantic=semantic)
+           user: User = Depends(require("viewer")), project_id: int | None = None):
+    if project_id is not None:
+        incidents.access(db, project_id, user)
+    result = search_svc.universal(db, q, semantic=semantic)
+    result["cases"] = incidents.search(db, user, q, project_id)
+    return result
 
 
 @router.post("/search/index")

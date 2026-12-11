@@ -18,6 +18,7 @@ O Mirante reúne num só lugar dados públicos reais (IBGE, Banco Central, INPE,
 
 | Módulo | O que faz | Tecnologia principal |
 | --- | --- | --- |
+| **Triagem de queimadas** | Casos por projeto e UF, mapa de evidências, decisões justificadas, histórico, exportação e resumo local | INPE, ANEEL, MapLibre |
 | **Command Center** | KPIs econômicos (Selic, IPCA, dólar), ranking de risco, focos de calor, sismos, notícias e status das coletas | ECharts, MapLibre |
 | **Geo Intelligence** | Mapa com UFs, portos, usinas, aeroportos, corredores logísticos, queimadas, sismos e eventos naturais | MapLibre GL JS + OpenStreetMap |
 | **Globo 3D** | As mesmas camadas num globo 3D, sem token Cesium ion | CesiumJS + OSM |
@@ -70,6 +71,8 @@ git clone https://github.com/untoldstoriesai60-cmd/mirante.git
 cd mirante && cp .env.example .env
 ```
 
+Se o ambiente de build usar uma autoridade certificadora própria, forneça o arquivo PEM de confiança como segredo temporário do BuildKit. No Codex Cloud com proxy, use `docker build --secret id=proxy_ca,src="$CODEX_PROXY_CERT" -t mirante:local .`.
+
 **1. Plataforma básica** (interface, API, banco com pgvector + AGE, Node-RED):
 
 ```bash
@@ -96,9 +99,21 @@ Usuários de demonstração do realm `mirante` (senha inicial `mirante`, troca o
 
 > Sem `MIRANTE_AUTH_ENABLED=true` a plataforma roda em **modo local de usuário único** (você é admin). Todas as portas são publicadas apenas em `127.0.0.1`.
 
+## Triagem de queimadas
+
+Em **Command Center → Abrir demonstração**, o administrador cria uma simulação isolada de três focos fictícios perto de Belo Monte, no Pará, em 10/09/2024. A simulação funciona sem serviços externos. Os pontos e as distâncias continuam visíveis quando o mapa base está indisponível.
+
+1. Abra o caso e expanda um foco para consultar data, coordenadas e potência radiativa. Confira os componentes da pontuação de exposição e a ficha da usina.
+2. Use **Assumir caso**, escreva uma nota e clique em **Comentar**. Em **Resumir no Copilot**, gere o resumo dos registros. Com o Ollama disponível, o modelo também pode produzir uma análise para revisão.
+3. Registre a justificativa e use **Descartar** ou **Encerrar**. Encontre a decisão em **Finalizados** e baixe o JSON com o histórico e as evidências.
+
+Para reproduzir a análise com dados públicos, crie um projeto em **Governance → Projetos de triagem**, informe a UF da usina e, para um recorte histórico, escolha uma data final passada. Em **Abrir triagem → Coletar ANEEL e INPE**, acompanhe no Data Hub os dois números de execução. O cálculo cruza o cadastro atual de usinas com focos da janela de sete dias, em um raio de 50 km. A cobertura indica quantos arquivos diários estão disponíveis. A pontuação mede exposição e requer avaliação humana.
+
+O projeto Brasil acompanha a janela atual. A criação das tabelas e a importação dos casos a partir da base existente são automáticas no primeiro início. Veja [permissões por projeto](docs/seguranca.md) e [coletas e versões](docs/conectores.md).
+
 ## Desenvolvimento sem contêineres
 
-Requisitos: Python 3.12+, Node 20+, PostgreSQL 16 (opcional — sem ele, use SQLite).
+Use Python 3.12 com as versões de `backend/constraints.txt` e Node 22.12+ com `npm ci`. PostgreSQL 16 é opcional para o desenvolvimento com SQLite.
 
 ```bash
 make install
@@ -163,14 +178,14 @@ Princípios: respeitar os termos e limites de requisição de cada fonte, identi
 
 O que está verificado:
 
-- Backend: 30 testes automatizados passando em SQLite e em PostgreSQL 16 com pgvector + Apache AGE.
+- A suíte de 37 testes passou em SQLite e PostgreSQL 16 com pgvector. Os conectores usam respostas HTTP simuladas nos testes.
 - Conectores executados contra as APIs reais: IBGE (municípios e população), Banco Central, INPE, ANEEL, USGS, NASA EONET e Banco Mundial.
-- Frontend: as 14 telas renderizam sem erros de console; simulações, SQL, grafo/Cypher, ações da ontologia e Copilot testados no navegador.
+- A imagem da aplicação foi compilada com Docker e executada com SQLite. A triagem foi exercitada no Chromium, da abertura ao encerramento e à exportação. Os fluxos de simulações, SQL, grafo/Cypher, ações da ontologia e Copilot também têm verificações anteriores no navegador.
 - Fluxos do Node-RED 4 carregados e disparando coletas pela API com o token de automação.
 
 O que ainda **não** foi verificado ou não existe:
 
-- **Build das imagens com Podman/Docker** e o **Keycloak em contêiner** não foram testados de ponta a ponta — relatos e PRs são bem-vindos.
+- A validação da imagem da aplicação deixou pendentes a composição completa com Keycloak e o build com Podman.
 - **GDELT, Open-Meteo e Overpass** limitam requisições por IP; os conectores têm retentativas, mas podem falhar temporariamente.
 - **IA**: o fluxo (streaming, tool calling, embeddings) foi testado contra um servidor que imita a API do Ollama; a qualidade das respostas depende do modelo que você baixar.
 - **Transparência, dados.gov.br, Copernicus, DataSUS e ANP** estão apenas catalogados.

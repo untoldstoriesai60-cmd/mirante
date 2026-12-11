@@ -1,3 +1,4 @@
+import ProjectSettings from "../components/ProjectSettings";
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { api } from "../lib/api";
@@ -27,6 +28,7 @@ export default function Governance() {
 
   return (
     <Page title="Governance" subtitle="Identidade (Keycloak), papéis e permissões, e trilha de auditoria de toda operação que altera dados.">
+      {me.data?.roles.includes("admin") && <ProjectSettings />}
       <div className="grid g3">
         <Card title="Sessão atual">
           {me.data && (
@@ -36,7 +38,7 @@ export default function Governance() {
               <dt>autenticação</dt><dd>{me.data.auth_enabled ? <Badge color="#22c55e">Keycloak (OIDC)</Badge> : <Badge color="#eab308">modo local (sem login)</Badge>}</dd>
             </dl>
           )}
-          {!me.data?.auth_enabled && <p className="muted small">Para uso em equipe, suba o Keycloak e defina <code>MIRANTE_AUTH_ENABLED=true</code> e <code>VITE_AUTH_ENABLED=true</code>.</p>}
+          {!me.data?.auth_enabled && <p className="muted small">Para uso em equipe, suba o Keycloak e defina <code>MIRANTE_AUTH_ENABLED=true</code>.</p>}
         </Card>
         <Card title="Papéis e permissões" className="span2">
           <div className="grid g3">

@@ -45,18 +45,19 @@ def level(score: float) -> str:
 
 class EventCache:
     def __init__(self, db: Session, p: RiskParams, now: datetime | None = None):
+        cutoff = now
         now = now or datetime.now(UTC)
-        max_days = max(p.janela_fogo_dias, p.janela_sismo_dias, p.janela_evento_dias)
-        evs = list(db.scalars(select(Event).where(Event.occurred_at >= now - timedelta(days=max_days),
-                                                  Event.lat.is_not(None))))
 
-        def recent(e: Event, days: int) -> bool:
-            t = e.occurred_at if e.occurred_at.tzinfo else e.occurred_at.replace(tzinfo=UTC)
-            return t >= now - timedelta(days=days)
+        def recent(kind: str, days: int) -> list[Event]:
+            query = select(Event).where(Event.kind == kind, Event.occurred_at >= now - timedelta(days=days),
+                                        Event.lat.is_not(None), Event.lon.is_not(None))
+            if cutoff is not None:
+                query = query.where(Event.occurred_at <= cutoff)
+            return list(db.scalars(query))
 
-        self.fires = [e for e in evs if e.kind == "fire" and recent(e, p.janela_fogo_dias)]
-        self.quakes = [e for e in evs if e.kind == "earthquake" and recent(e, p.janela_sismo_dias)]
-        self.natural = [e for e in evs if e.kind == "natural_event" and recent(e, p.janela_evento_dias)]
+        self.fires = recent("fire", p.janela_fogo_dias)
+        self.quakes = recent("earthquake", p.janela_sismo_dias)
+        self.natural = recent("natural_event", p.janela_evento_dias)
 
 
 def _near(events: list[Event], lat: float, lon: float, radius: float) -> list[tuple[Event, float]]:
@@ -72,7 +73,8 @@ def _near(events: list[Event], lat: float, lon: float, radius: float) -> list[tu
     return out
 
 
-def score_entity(e: Entity, cache: EventCache, p: RiskParams, uf_weather: dict | None = None) -> dict[str, Any]:
+def score_entity(e: Entity, cache: EventCache, p: RiskParams, uf_weather: dict | None = None,
+                 *, include_fires: bool = False) -> dict[str, Any]:
     if e.lat is None or e.lon is None:
         return {"id": e.id, "name": e.name, "type": e.type_key, "score": None, "nivel": "sem coordenadas"}
     if e.type_key == "uf":
@@ -101,12 +103,20 @@ def score_entity(e: Entity, cache: EventCache, p: RiskParams, uf_weather: dict |
     clima = min(15.0, clima)
 
     total = round(fogo + sismo + natural + clima, 1)
+    details = {}
+    if include_fires:
+        details["focos"] = [
+            {"id": f.id, "title": f.title, "lat": f.lat, "lon": f.lon, "frp": f.magnitude,
+             "dist_km": round(d, 2), "at": (f.occurred_at.replace(tzinfo=UTC)).isoformat(), "url": f.url}
+            for f, d in sorted(fires, key=lambda pair: (pair[1], pair[0].id))
+        ]
     return {
         "id": e.id, "name": e.name, "type": e.type_key, "lat": e.lat, "lon": e.lon,
         "score": total, "nivel": level(total),
         "componentes": {"queimadas": round(fogo, 1), "sismos": round(sismo, 1),
                         "eventos_naturais": round(natural, 1), "clima": clima},
         "evidencias": {
+            **details,
             "focos_proximos": len(fires),
             "frp_total": round(frp_total, 1),
             "sismos_proximos": [{"titulo": q.title, "mag": q.magnitude, "dist_km": round(d)} for q, d in quakes[:5]],
@@ -115,7 +125,7 @@ def score_entity(e: Entity, cache: EventCache, p: RiskParams, uf_weather: dict |
     }
 
 
-def _uf_weather(db: Session) -> dict[str, dict]:
+def uf_weather(db: Session) -> dict[str, dict]:
     return {u.properties.get("sigla"): u.properties for u in db.scalars(select(Entity).where(Entity.type_key == "uf"))}
 
 
@@ -125,7 +135,7 @@ def score_one(db: Session, entity_id: str, p: RiskParams | None = None) -> dict[
     if e is None:
         raise KeyError(entity_id)
     uf = e.properties.get("uf") or e.properties.get("sigla")
-    return score_entity(e, EventCache(db, p), p, _uf_weather(db).get(uf))
+    return score_entity(e, EventCache(db, p), p, uf_weather(db).get(uf))
 
 
 def ranking(db: Session, types: list[str] | None = None, p: RiskParams | None = None,
@@ -133,7 +143,7 @@ def ranking(db: Session, types: list[str] | None = None, p: RiskParams | None = 
     p = p or RiskParams()
     types = types or ["usina", "porto", "aeroporto"]
     cache = EventCache(db, p)
-    weather = _uf_weather(db)
+    weather = uf_weather(db)
     out = []
     for e in db.scalars(select(Entity).where(Entity.type_key.in_(types), Entity.lat.is_not(None))):
         uf = e.properties.get("uf") or e.properties.get("sigla")

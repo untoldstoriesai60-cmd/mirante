@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Sparkles } from "lucide-react";
+import { statuses, type CaseRow } from "../lib/cases";
 import { api } from "../lib/api";
 import { useAsync } from "../lib/hooks";
 import { EVENT_LABELS, fmtDate } from "../lib/format";
@@ -8,6 +9,7 @@ import { Badge, Button, Card, Empty, ErrorBox, Loading, Page } from "../componen
 
 interface Result {
   query: string;
+  cases: CaseRow[];
   entities: { id: string; name: string; type_label: string; description: string; score: number | null }[];
   semantic: { id: string; name: string; type_label: string; description: string; score: number }[];
   semantic_error: string | null;
@@ -49,6 +51,16 @@ export default function SearchPage() {
       <ErrorBox error={res.error} />
       {!q ? <Empty>Digite um termo para pesquisar em toda a base.</Empty> : res.loading ? <Loading /> : d && (
         <div className="grid g2">
+          {d.cases.length > 0 && <Card className="span2" title="Casos de triagem">
+            <div className="list">
+              {d.cases.map((item) => (
+                <Link key={item.id} className="list-item" to={`/cases/${item.id}`}>
+                  <span>#{item.id} · {item.asset_name}{item.demo && " · simulação"}</span>
+                  <Badge>{statuses[item.status]}</Badge>
+                </Link>
+              ))}
+            </div>
+          </Card>}
           <Card title={`Entidades (${d.entities.length})`}>
             {d.entities.length === 0 ? <span className="muted">Nada encontrado.</span> : (
               <div className="list">

@@ -8,6 +8,7 @@ import type { RiskItem, Summary } from "../lib/types";
 import { Badge, Button, Card, Empty, ErrorBox, Loading, Page, Stat } from "../components/ui";
 import { EChart, axisStyle } from "../components/EChart";
 import MiniMap from "../components/MiniMap";
+import Triage from "../components/Triage";
 
 export default function CommandCenter() {
   const summary = useAsync(() => api.get<Summary>("/analytics/summary"), [], 60_000);
@@ -40,9 +41,10 @@ export default function CommandCenter() {
       actions={<Button variant="primary" onClick={runPipeline}><Play size={15} /> Atualizar todas as fontes</Button>}
     >
       <ErrorBox error={summary.error} />
+      <Triage />
       {empty && (
         <div className="error-box" style={{ color: "#fde68a", background: "rgba(245,158,11,.08)", borderColor: "rgba(245,158,11,.35)" }}>
-          A base ainda não tem dados coletados. Clique em <b>Atualizar todas as fontes</b> ou vá ao <Link to="/data">Data Hub</Link>.
+          A base pública ainda não tem dados coletados. Clique em <b>Atualizar todas as fontes</b> ou vá ao <Link to="/data">Data Hub</Link>.
         </div>
       )}
       {!s ? (

@@ -4,7 +4,7 @@ import json
 from typing import Any
 
 import httpx
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -16,7 +16,8 @@ from ..connectors import CONNECTORS, DEFAULT_PIPELINE
 from ..db import get_db
 from ..models import Agent, AuditLog, Indicator, IngestionRun, Scenario
 from ..services import agents as agents_svc
-from ..services import analytics, copilot, ingest, llm, risk, scenarios
+from ..services import analytics, copilot, incidents, ingest, llm, risk, scenarios
+from ..services.provenance import iso
 from ..services.risk import RiskParams
 
 router = APIRouter(prefix="/api")
@@ -25,6 +26,7 @@ router = APIRouter(prefix="/api")
 # --------------------------------------------------------------------------- IA: copiloto
 class ChatIn(BaseModel):
     question: str = Field(min_length=1)
+    case_id: int | None = None
     history: list[dict[str, str]] = []
     model: str | None = None
 
@@ -35,9 +37,13 @@ def ai_status(_: User = Depends(current_user)):
 
 
 @router.post("/ai/chat")
-def ai_chat(body: ChatIn, db: Session = Depends(get_db), _: User = Depends(require("viewer"))):
+def ai_chat(body: ChatIn, db: Session = Depends(get_db), user: User = Depends(require("viewer"))):
     """Server-Sent Events: `refs` (fontes usadas), `token` (texto incremental), `error`, `done`."""
-    stream, refs = copilot.answer_stream(db, body.question, body.history, body.model)
+    if body.case_id is not None:
+        item = incidents.find(db, body.case_id, user)
+        stream, refs = copilot.case_answer(db, item, body.question, body.model)
+    else:
+        stream, refs = copilot.answer_stream(db, body.question, body.history, body.model)
 
     def sse():
         yield f"event: refs\ndata: {json.dumps(refs, ensure_ascii=False)}\n\n"
@@ -137,8 +143,8 @@ class PipelineIn(BaseModel):
 
 def _run_dict(r: IngestionRun) -> dict[str, Any]:
     return {"id": r.id, "connector": r.connector, "status": r.status, "params": r.params, "stats": r.stats,
-            "message": r.message, "triggered_by": r.triggered_by, "started_at": r.started_at.isoformat(),
-            "finished_at": r.finished_at.isoformat() if r.finished_at else None}
+            "message": r.message, "triggered_by": r.triggered_by, "started_at": iso(r.started_at),
+            "finished_at": iso(r.finished_at)}
 
 
 @router.get("/connectors")
@@ -147,12 +153,12 @@ def list_connectors(db: Session = Depends(get_db), _: User = Depends(current_use
     for c in CONNECTORS.values():
         last = db.scalar(select(IngestionRun).where(IngestionRun.connector == c.info.key)
                          .order_by(IngestionRun.started_at.desc()).limit(1))
-        out.append({**c.info.__dict__, "last_run": _run_dict(last) if last else None})
+        out.append({**c.info.__dict__, **ingest.freshness(db, c.info.key), "last_run": _run_dict(last) if last else None})
     return out
 
 
 @router.post("/connectors/{key}/run", status_code=202)
-def run_connector(key: str, bg: BackgroundTasks, body: RunIn | None = None, db: Session = Depends(get_db),
+def run_connector(key: str, body: RunIn | None = None, db: Session = Depends(get_db),
                   user: User = Depends(require("analyst"))):
     try:
         run = ingest.start_run(db, key, (body.params if body else {}), user.username)
@@ -160,21 +166,17 @@ def run_connector(key: str, bg: BackgroundTasks, body: RunIn | None = None, db: 
         raise HTTPException(404, "Conector desconhecido") from exc
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
-    bg.add_task(ingest.execute_run, run.id)
     return _run_dict(run)
 
 
 @router.post("/pipelines/run", status_code=202)
-def run_pipeline(bg: BackgroundTasks, body: PipelineIn | None = None, db: Session = Depends(get_db),
+def run_pipeline(body: PipelineIn | None = None, db: Session = Depends(get_db),
                  user: User = Depends(require("analyst"))):
     keys = (body.connectors if body and body.connectors else DEFAULT_PIPELINE)
-    runs = []
-    for k in keys:
-        try:
-            runs.append(ingest.start_run(db, k, {}, user.username))
-        except (KeyError, ValueError) as exc:
-            raise HTTPException(400, f"{k}: {exc}") from exc
-    bg.add_task(ingest.execute_pipeline, [r.id for r in runs])
+    try:
+        runs = ingest.enqueue(db, {key: {} for key in keys}, user.username)
+    except (KeyError, ValueError) as exc:
+        raise HTTPException(400, str(exc)) from exc
     return [_run_dict(r) for r in runs]
 
 

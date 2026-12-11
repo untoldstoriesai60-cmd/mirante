@@ -155,3 +155,74 @@ class AuditLog(Base):
     status_code: Mapped[int] = mapped_column(Integer)
     duration_ms: Mapped[float] = mapped_column(Float, default=0)
     client: Mapped[str] = mapped_column(String(80), default="")
+
+
+class SourceRecord(Base):
+    """Versão de um registro público no momento da coleta."""
+
+    __tablename__ = "source_records"
+    __table_args__ = (Index("ix_origin_lookup", "kind", "record_key", "id"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(String(24))
+    record_key: Mapped[str] = mapped_column(String(320))
+    original_id: Mapped[str] = mapped_column(Text)
+    source: Mapped[str] = mapped_column(String(80))
+    url: Mapped[str] = mapped_column(Text)
+    fact_date: Mapped[str | None] = mapped_column(String(64))
+    collected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    run_id: Mapped[int] = mapped_column(ForeignKey("ingestion_runs.id"), index=True)
+    snapshot: Mapped[dict] = mapped_column(JSON)
+    previous_value: Mapped[float | None] = mapped_column(Float)
+
+
+class QueueState(Base):
+    """A linha única coordena produtores e a concessão temporária do worker."""
+
+    __tablename__ = "queue_state"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    owner: Mapped[str | None] = mapped_column(String(32))
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Project(Base):
+    __tablename__ = "projects"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(120), unique=True)
+    uf: Mapped[str | None] = mapped_column(String(2))
+    demo: Mapped[bool] = mapped_column(default=False)
+    reference_date: Mapped[date | None] = mapped_column(Date)
+
+
+class ProjectMember(Base):
+    __tablename__ = "project_members"
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), primary_key=True)
+    username: Mapped[str] = mapped_column(String(120), primary_key=True)
+    role: Mapped[str] = mapped_column(String(16))
+
+
+class Incident(Base):
+    """Fotografia da exposição. Mantida mesmo após a remoção do ativo do catálogo."""
+
+    __tablename__ = "incidents"
+    __table_args__ = (Index("ix_incident_project_asset", "project_id", "asset_id", "id"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"))
+    asset_id: Mapped[str] = mapped_column(String(160))
+    asset_name: Mapped[str] = mapped_column(String(300))
+    status: Mapped[str] = mapped_column(String(16), default="open")
+    assignee: Mapped[str | None] = mapped_column(String(120))
+    evidence: Mapped[dict] = mapped_column(JSON)
+    version: Mapped[int] = mapped_column(default=1)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+    __mapper_args__ = {"version_id_col": version}
+
+
+class IncidentAction(Base):
+    __tablename__ = "incident_actions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    incident_id: Mapped[int] = mapped_column(ForeignKey("incidents.id"), index=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    actor: Mapped[str] = mapped_column(String(120))
+    action: Mapped[str] = mapped_column(String(24))
+    note: Mapped[str] = mapped_column(Text)
+    previous_evidence: Mapped[dict | None] = mapped_column(JSON)

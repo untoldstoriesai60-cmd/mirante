@@ -129,26 +129,38 @@ def inpe_queimadas(ctx: IngestContext, params: dict[str, Any]) -> dict[str, Any]
     ensure_indicator(ctx.db, "inpe.focos", "Focos de calor (satélites INPE)", unit="focos", source="INPE",
                      frequency="diária")
     hoje = datetime.now(UTC).date()
+    if params.get("data_fim"):
+        hoje = date.fromisoformat(str(params["data_fim"]))
+        if hoje > datetime.now(UTC).date():
+            raise ValueError("A data final deve ser hoje ou anterior.")
     total, dias_ok = 0, []
     for delta in range(dias + 1):
         d = hoje - timedelta(days=delta)
-        resp = ctx.http.get(INPE_URL.format(d=d.strftime("%Y%m%d")))
+        url = INPE_URL.format(d=d.strftime("%Y%m%d"))
+        resp = ctx.http.get(url)
         if resp.status_code == 404:
             continue
         resp.raise_for_status()
-        reader = csv.DictReader(io.StringIO(resp.text))
+        ctx.db.info["source_url"] = url
+        reader = csv.DictReader(io.StringIO(resp.text.lstrip("\ufeff")))
+        if not {"id", "lat", "lon", "data_hora_gmt"}.issubset(reader.fieldnames or []):
+            raise ValueError(f"CSV do INPE inválido em {d}")
+        seen = set()
         por_uf: dict[str, int] = {}
         for row in reader:
             lat, lon = br_float(row.get("lat")), br_float(row.get("lon"))
-            if lat is None or lon is None:
+            if lat is None or lon is None or not row["id"].strip():
+                raise ValueError(f"Registro do INPE sem coordenadas ou identificador em {d}")
+            if row["id"].strip() in seen:
                 continue
+            seen.add(row["id"].strip())
             sigla = UF_BY_NAME.get(normalize(row.get("estado", "")).upper())
             por_uf[sigla or "??"] = por_uf.get(sigla or "??", 0) + 1
             when = datetime.strptime(row["data_hora_gmt"].strip(), "%Y-%m-%d %H:%M:%S").replace(tzinfo=UTC)
             upsert_event(
                 ctx.db, f"inpe:{row['id'].strip()}", "fire",
                 f"Foco de calor — {row.get('municipio', '').title()}/{sigla or row.get('estado', '')}",
-                when, source="INPE", lat=lat, lon=lon, magnitude=br_float(row.get("frp")),
+                when, source="INPE", url=url, lat=lat, lon=lon, magnitude=br_float(row.get("frp")),
                 entity_id=f"uf:{sigla}" if sigla else None,
                 properties={
                     "satelite": row.get("satelite"), "bioma": row.get("bioma"),
@@ -165,6 +177,8 @@ def inpe_queimadas(ctx: IngestContext, params: dict[str, Any]) -> dict[str, Any]
         ctx.db.flush()
         if len(dias_ok) >= dias:
             break
+    if not dias_ok:
+        raise ValueError("O INPE ainda não publicou arquivos para o período solicitado.")
     ctx.note(f"Dias processados: {', '.join(dias_ok) or 'nenhum'}")
     return {"focos": total, "dias": dias_ok}
 
@@ -184,7 +198,9 @@ def _haversine_km(lat1, lon1, lat2, lon2) -> float:
 def aneel_usinas(ctx: IngestContext, params: dict[str, Any]) -> dict[str, Any]:
     tipos = [t.strip().upper() for t in str(params.get("tipos", "UHE,UTN,EOL,UFV,UTE")).split(",") if t.strip()]
     min_mw = float(params.get("min_mw", 300))
-    seeds = list(ctx.db.scalars(select(Entity).where(Entity.type_key == "usina", Entity.source == "seed:mirante")))
+    assets = list(ctx.db.scalars(select(Entity).where(Entity.type_key == "usina")))
+    by_ceg = {e.properties["ceg"]: e.id for e in assets if e.properties.get("ceg")}
+    seeds = [e for e in assets if e.source == "seed:mirante" and not e.properties.get("ceg")]
     n = 0
     for tipo in tipos:
         offset = 0
@@ -201,23 +217,29 @@ def aneel_usinas(ctx: IngestContext, params: dict[str, Any]) -> dict[str, Any]:
                 if mw < min_mw or lat is None or lon is None:
                     continue
                 uf = r.get("SigUFPrincipal") or ""
-                ent_id = f"usina:aneel:{r['CodCEG']}"
-                for s in seeds:  # funde com o seed quando for o mesmo empreendimento
-                    if s.lat is not None and s.properties.get("tipo") == tipo and \
-                            _haversine_km(s.lat, s.lon, lat, lon) < 15:
-                        ent_id = s.id
-                        break
+                ceg = r["CodCEG"]
+                ent_id = by_ceg.get(ceg)
+                if not ent_id:
+                    ent_id = f"usina:aneel:{ceg}"
+                    for s in seeds:
+                        if (s.lat is not None and s.lon is not None and s.properties.get("tipo") == tipo
+                                and _haversine_km(s.lat, s.lon, lat, lon) < 15):
+                            ent_id = s.id
+                            seeds.remove(s)
+                            break
+                    by_ceg[ceg] = ent_id
                 upsert_entity(
                     ctx.db, ent_id, "usina", r.get("NomEmpreendimento", "").strip() or r["CodCEG"],
                     description=f"{tipo} {r.get('NomEmpreendimento', '')} — {r.get('DscMuninicpios', '')}",
                     properties={
                         "tipo": tipo, "potencia_mw": round(mw, 1), "fonte": r.get("DscFonteCombustivel"),
-                        "fase": r.get("DscFaseUsina"), "uf": uf, "ceg": r.get("CodCEG"),
+                        "fase": r.get("DscFaseUsina"), "uf": uf, "ceg": ceg,
+                        "data_referencia": r.get("DatGeracaoConjuntoDados"),
                         "proprietarios": r.get("DscPropriRegimePariticipacao"),
                         "municipios": r.get("DscMuninicpios"), "entrada_operacao": r.get("DatEntradaOperacao"),
                     },
                     tags=["energia", tipo.lower()], lat=lat, lon=lon,
-                    source="aneel" if ent_id.startswith("usina:aneel") else "seed:mirante",
+                    source="aneel",
                 )
                 ctx.db.flush()
                 if uf and ctx.db.get(Entity, f"uf:{uf}"):

@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     http_timeout: float = 45.0
     user_agent: str = "Mirante/0.1 (plataforma open source de inteligencia; uso nao comercial)"
     seed_on_startup: bool = True
+    ingest_worker: bool = True
 
 
 @lru_cache

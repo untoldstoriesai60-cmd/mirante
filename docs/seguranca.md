@@ -20,6 +20,16 @@ O Mirante foi pensado para rodar **no seu computador**. Os padrões refletem iss
 
 Os papéis vêm do claim `realm_access.roles` do token. A política também está disponível em `GET /api/governance/policies`.
 
+## Projetos de triagem
+
+Em **Governance → Projetos de triagem**, um administrador global cadastra o nome de usuário do Keycloak e define a função no projeto. O administrador acessa todos os projetos e pode revogar o acesso dos membros. No modo local existe apenas a identidade de administrador `local`. Para usar permissões entre pessoas, ative a autenticação.
+
+- Um membro leitor pode pesquisar, visualizar, exportar e resumir os casos do projeto.
+- Um membro analista com papel global de analista também pode iniciar coletas, assumir casos e comentar. O responsável e o administrador podem finalizar um caso atribuído. Um analista pode finalizar um caso livre e assume a responsabilidade pela decisão.
+- A API valida a associação a cada pedido de caso, exportação ou consulta contextual ao Copilot. Cada mudança informa a versão lida pelo analista. Em conflito, a API responde com HTTP 409 e exige a revisão dos dados atualizados.
+
+Os projetos delimitam os casos e seus históricos. O catálogo de entidades, os dados públicos, as coletas, os indicadores e a análise SQL são compartilhados. O resumo usa o caso selecionado e suas últimas cinco ações. Se o Ollama estiver configurado em outra máquina, os dados do contexto são enviados a esse servidor.
+
 ## Auditoria
 
 Todo `POST`, `PUT`, `PATCH` e `DELETE`, e toda resposta `401`/`403`, é registrado em `audit_log` (usuário, método, caminho, status, duração). Consulte em **Governance** ou `GET /api/governance/audit` (admin).

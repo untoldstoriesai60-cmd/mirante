@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import { Loading } from "./components/ui";
 
+const CasePage = lazy(() => import("./pages/CasePage"));
 const CommandCenter = lazy(() => import("./pages/CommandCenter"));
 const GeoIntel = lazy(() => import("./pages/GeoIntel"));
 const Globe3D = lazy(() => import("./pages/Globe3D"));
@@ -25,6 +26,7 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<CommandCenter />} />
+            <Route path="cases/:id" element={<CasePage />} />
             <Route path="geo" element={<GeoIntel />} />
             <Route path="geo/3d" element={<Globe3D />} />
             <Route path="graph" element={<KnowledgeGraph />} />

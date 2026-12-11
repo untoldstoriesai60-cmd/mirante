@@ -51,6 +51,7 @@ class IngestContext:
                 if r.status_code == 429:
                     raise RateLimited(f"{url.split('/')[2]} limitou as requisições (429): {r.text[:160]}")
                 r.raise_for_status()
+                self.db.info["source_url"] = str(r.request.url)
                 return r.json()
             except (httpx.TransportError, httpx.HTTPStatusError, ValueError, RateLimited) as exc:
                 last = exc

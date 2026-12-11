@@ -4,7 +4,7 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 // CesiumJS precisa de Workers/Assets/Widgets servidos como arquivos estáticos em /cesium
-const cesiumSource = resolve(__dirname, "node_modules/cesium/Build/Cesium");
+const cesiumSource = resolve(import.meta.dirname, "node_modules/cesium/Build/Cesium");
 const MIME: Record<string, string> = {
   ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png",
   ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".wasm": "application/wasm", ".xml": "application/xml",
