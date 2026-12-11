@@ -2,7 +2,7 @@
 
 **Plataforma open source de inteligência estratégica do Brasil — 100% local, custo R$ 0.**
 
-[Site do projeto](https://untoldstoriesai60-cmd.github.io/mirante/) · [Documentação](docs/) · [Como contribuir](CONTRIBUTING.md)
+[Site do projeto](https://mirante-getignitionlabs-9292.vercel.app/) · [Documentação](docs/) · [Como contribuir](CONTRIBUTING.md)
 
 ![Command Center do Mirante com dados reais](site/assets/img/command.webp)
 
@@ -182,7 +182,7 @@ frontend/           React + TypeScript (Vite)
 infra/postgres/     Imagem do PostgreSQL 16 com pgvector + Apache AGE
 infra/node-red/     Fluxos de automação prontos
 infra/keycloak/     Realm com papéis e usuários de demonstração
-site/               Landing page (GitHub Pages)
+site/               Landing page (publicada na Vercel a cada push)
 docs/               Arquitetura, conectores, cenários, hardware e segurança
 compose.yaml        Stack completa (perfis: ai, auth)
 ```
