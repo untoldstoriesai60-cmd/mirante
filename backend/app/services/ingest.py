@@ -24,10 +24,27 @@ LEASE = timedelta(seconds=90)
 FRESHNESS = {"inpe_queimadas": timedelta(hours=6), "aneel_usinas": timedelta(days=8)}
 
 
+def checks(run: IngestionRun, counts: dict[str, int]) -> list[dict]:
+    """Verificações sobre o lote publicado, sem depender do estado atual das entidades."""
+    if run.status != "success":
+        return []
+    total = sum(counts.values())
+    results = [{"name": "Registros com origem", "ok": total > 0, "detail": str(total)}]
+    if run.connector == "inpe_queimadas":
+        expected = max(1, min(int(run.params.get("dias", 2)), 10))
+        days = len(set(run.stats.get("dias") or []))
+        results.append({"name": "Arquivos diários do INPE", "ok": days >= expected,
+                        "detail": f"{days} de {expected}"})
+    if run.connector == "aneel_usinas":
+        plants = run.stats.get("usinas") or 0
+        results.append({"name": "Usinas encontradas", "ok": plants > 0, "detail": str(plants)})
+    return results
+
+
 def freshness(db: Session, key: str) -> dict:
     query = select(IngestionRun).where(IngestionRun.connector == key, IngestionRun.status == "success",
                                        IngestionRun.finished_at.is_not(None)).order_by(IngestionRun.id.desc())
-    for run in db.scalars(query):
+    for run in db.scalars(query.execution_options(yield_per=25)):
         if key == "inpe_queimadas" and (run.params.get("data_fim") or not run.stats.get("dias")):
             continue
         finished = run.finished_at.astimezone(UTC) if run.finished_at.tzinfo else run.finished_at.replace(tzinfo=UTC)

@@ -151,6 +151,8 @@ def inpe_queimadas(ctx: IngestContext, params: dict[str, Any]) -> dict[str, Any]
             lat, lon = br_float(row.get("lat")), br_float(row.get("lon"))
             if lat is None or lon is None or not row["id"].strip():
                 raise ValueError(f"Registro do INPE sem coordenadas ou identificador em {d}")
+            if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+                raise ValueError(f"Coordenadas do INPE fora dos limites em {d}")
             if row["id"].strip() in seen:
                 continue
             seen.add(row["id"].strip())

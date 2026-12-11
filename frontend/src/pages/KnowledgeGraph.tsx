@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import cytoscape, { type Core } from "cytoscape";
 import { Maximize2, Route as RouteIcon, Search } from "lucide-react";
+import LayerPanel from "../components/LayerPanel";
 import { api } from "../lib/api";
 import { useAsync } from "../lib/hooks";
 import { fmt } from "../lib/format";
@@ -42,6 +43,7 @@ export default function KnowledgeGraph() {
   const [active, setActive] = useState<string[]>(["pais", "regiao", "uf", "porto", "corredor", "bioma", "orgao"]);
   const [detail, setDetail] = useState<EntityDetail | null>(null);
   const [query, setQuery] = useState("");
+  const [route, setRoute] = useState<{ id: string; name: string }[]>([]);
   const [pathA, setPathA] = useState("uf:MT");
   const [pathB, setPathB] = useState("porto:santos");
   const [cypher, setCypher] = useState("MATCH (u:Usina)-[:LOCALIZADO_EM]->(e:Uf) RETURN {usina: u.name, uf: e.name}");
@@ -57,6 +59,7 @@ export default function KnowledgeGraph() {
 
   const loadOverview = async (t = active) => {
     setError(undefined);
+    setRoute([]);
     cy.current?.elements().remove();
     try {
       merge(await api.get<CyElements>("/graph/overview", { types: t.join(",") }));
@@ -74,8 +77,12 @@ export default function KnowledgeGraph() {
   };
 
   const expand = async (id: string) => {
-    merge(await api.get<CyElements>(`/graph/neighborhood/${encodeURIComponent(id)}`));
-    cy.current?.getElementById(id).select();
+    try {
+      merge(await api.get<CyElements>(`/graph/neighborhood/${encodeURIComponent(id)}`));
+      cy.current?.getElementById(id).select();
+    } catch (e) {
+      setError(String(e));
+    }
   };
 
   useEffect(() => {
@@ -87,24 +94,36 @@ export default function KnowledgeGraph() {
     if (focus) {
       expand(focus).then(() => select(focus));
     } else loadOverview();
-    return () => cy.current?.destroy();
+    return () => {
+      cy.current?.destroy();
+      cy.current = null;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const search = async () => {
+  const withFeedback = (fn: () => Promise<void>) => async () => {
+    setError(undefined);
+    try { await fn(); } catch (e) { setError(String(e)); }
+  };
+
+  const search = withFeedback(async () => {
+    if (!query.trim()) return setError("Digite o nome de uma entidade.");
     const r = await api.get<{ entities: { id: string }[] }>("/search", { q: query });
     const first = r.entities[0];
     if (!first) return setError(`Nada encontrado para "${query}"`);
     await expand(first.id);
     select(first.id);
     cy.current?.animate({ center: { eles: cy.current.getElementById(first.id) }, zoom: 1.4 });
-  };
+  });
 
-  const findPath = async () => {
-    const r = await api.get<{ path: { id: string }[]; error?: string }>("/graph/path", { a: pathA, b: pathB });
-    if (!r.path.length) return setError(r.error ?? "Sem caminho");
-    const c = cy.current!;
-    c.elements().removeClass("path");
+  const findPath = withFeedback(async () => {
+    setRoute([]);
+    cy.current?.elements().removeClass("path");
+    const r = await api.get<{ path: { id: string; name: string }[]; error?: string }>("/graph/path", { a: pathA, b: pathB });
+    if (!r.path.length) return setError("Nenhuma rota encontrada. Confira os identificadores de origem e destino.");
+    if (!cy.current) return;
+    const c = cy.current;
+    setRoute(r.path);
     for (const p of r.path) if (c.getElementById(p.id).empty()) await expand(p.id);
     r.path.forEach((p, i) => {
       c.getElementById(p.id).addClass("path");
@@ -113,7 +132,7 @@ export default function KnowledgeGraph() {
     c.fit(c.elements(".path"), 80);
     if (c.zoom() > 1.3) c.zoom(1.3);
     c.center(c.elements(".path"));
-  };
+  });
 
   const runCypher = async () => {
     setError(undefined);
@@ -128,11 +147,10 @@ export default function KnowledgeGraph() {
     <div className="graph-layout">
       <div className="graph-canvas">
         <div ref={box} style={{ position: "absolute", inset: 0 }} />
-        <div className="map-panel" style={{ width: 280 }}>
-          <strong>Knowledge Graph</strong>
+        <LayerPanel title="Knowledge Graph">
           <div className="row gap-sm">
             <input className="grow" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && search()} placeholder="Focar em entidade…" />
-            <Button small onClick={search}><Search size={13} /></Button>
+            <Button small title="Focar em entidade" onClick={search}><Search size={13} /></Button>
           </div>
           <div className="row wrap gap-sm">
             {types.data?.map((t) => (
@@ -148,7 +166,7 @@ export default function KnowledgeGraph() {
           </div>
           <Button small onClick={() => loadOverview()}><Maximize2 size={13} /> Recarregar visão</Button>
           <span className="muted small">Clique para detalhes · duplo clique para expandir vizinhança</span>
-        </div>
+        </LayerPanel>
       </div>
       <aside className="side">
         <ErrorBox error={error} />
@@ -176,6 +194,12 @@ export default function KnowledgeGraph() {
             <input value={pathA} onChange={(e) => setPathA(e.target.value)} placeholder="origem (ex.: uf:MT)" />
             <input value={pathB} onChange={(e) => setPathB(e.target.value)} placeholder="destino (ex.: porto:santos)" />
             <Button small onClick={findPath}>Encontrar rota</Button>
+            {route.length > 0 && <div aria-live="polite" className="small">
+              <strong>{route.length - 1} conexões</strong>
+              <ol>{route.map((node) => <li key={node.id}>
+                <Link to={`/entity/${encodeURIComponent(node.id)}`}>{node.name || node.id}</Link>
+              </li>)}</ol>
+            </div>}
           </div>
         </Card>
         <Card title="Centralidade (intermediação)">

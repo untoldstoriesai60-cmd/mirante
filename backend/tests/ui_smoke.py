@@ -1,0 +1,178 @@
+"""Teste opcional no Chromium. Use make test-ui. Nunca abre o banco do desenvolvedor."""
+
+import json
+import logging
+import os
+import shutil
+import socket
+import time
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Thread
+
+import httpx
+import respx
+import uvicorn
+from playwright.sync_api import Page, expect, sync_playwright
+
+
+def seed_runs():
+    from app.db import SessionLocal
+    from app.services import ingest
+
+    with SessionLocal() as db, respx.mock:
+        route = respx.get(url__regex=r"https://dataserver-coids\.inpe\.br/.*\.csv")
+        csv = "id,lat,lon,data_hora_gmt,estado,municipio,frp\n"
+        for i in range(28):
+            csv += f"teste-{i},-3.20,-51.70,2024-08-10 10:00:00,PARÁ,ALTAMIRA,100\n"
+        route.mock(side_effect=[httpx.Response(200, text=csv), httpx.Response(404), httpx.Response(404)])
+        params = {"data_fim": "2024-08-10", "dias": 2}
+        run = ingest.start_run(db, "inpe_queimadas", params, "teste")
+        assert ingest.execute_run(run.id)
+        route.mock(return_value=httpx.Response(200, text="arquivo inválido"))
+        failed = ingest.start_run(db, "inpe_queimadas", params, "teste")
+        # O CSV inválido é intencional. A mensagem persistida será verificada na interface.
+        logger = logging.getLogger("app.services.ingest")
+        previous = logger.disabled
+        try:
+            logger.disabled = True
+            assert ingest.execute_run(failed.id)
+        finally:
+            logger.disabled = previous
+        return run.id, params
+
+
+def exercise(page: Page, batch: int, params: dict):
+    def button(name):
+        page.get_by_role("button", name=name, exact=True).first.click()
+
+    def visible(text):
+        expect(page.get_by_text(text, exact=False).first).to_be_visible(timeout=12000)
+
+    def fits():
+        main = page.locator("main")
+        assert main.evaluate("e => e.scrollWidth <= e.clientWidth"), page.url
+
+    page.goto("/")
+    button("Abrir demonstração")
+    page.locator(".case-row").first.click()
+    button("Assumir caso")
+    visible("Caso assumido")
+    page.get_by_text("Resumir no Copilot").click()
+    page.get_by_text("Gerar resumo do caso").click()
+    visible("Resumo gerado")
+    page.get_by_text("Voltar ao caso").click()
+    page.get_by_label("Comentário ou justificativa").fill("Análise concluída no teste.")
+    button("Encerrar")
+    visible("Encerramento")
+    with page.expect_download() as export:
+        button("Exportar JSON")
+    assert json.loads(export.value.path().read_text())["status"] == "closed"
+
+    page.goto("/data")
+    page.get_by_text("Consultar falhas").click()
+    page.locator("a.list-item").first.click()
+    visible("CSV do INPE inválido")
+    with page.expect_response(lambda r: r.request.method == "POST" and "/inpe_queimadas/run" in r.url) as retry:
+        button("Repetir com os mesmos parâmetros")
+    assert retry.value.status == 202 and retry.value.json()["params"] == params
+    visible("Na fila")
+    page.goto(f"/data?run={batch}")
+    visible("Atenção · Arquivos diários do INPE · 1 de 2")
+    button("Próxima")
+    visible("Página 2")
+    page.get_by_label("Tipo de registro").select_option("observation")
+    row = page.locator("details").filter(has_text="uf:PA").first
+    row.locator("summary").click()
+    with page.expect_response(lambda r: "/analytics/series?" in r.url) as series:
+        row.get_by_text("Ver série atual").click()
+    assert series.value.json()["entity_id"] == "uf:PA"
+    page.locator("textarea").fill("SELECT type, count(*) FROM entities GROUP BY 1")
+    button("Executar")
+    visible("linhas ·")
+    expect(page.locator("td").filter(has_text="usina")).to_have_count(1)
+
+    page.goto("/scenarios")
+    button("Simular (1.000 Monte Carlo)")
+    visible("Valor de exemplo")
+    visible("Abrir cenário")
+    button("Rede logística")
+    button("Simular interrupção")
+    visible("UFs afetadas")
+    button("Queimadas × infraestrutura")
+    button("Simular")
+    visible("Sem focos registrados")
+    page.locator(".list-item").filter(has_text="Macro ·").get_by_role("button").click()
+    visible("Voltar ao simulador")
+    visible("Valor de exemplo")
+
+    page.goto("/geo")
+    visible("Ruas indisponíveis")
+    page.get_by_label("Usinas").uncheck()
+    for days in (4, 7):
+        page.locator('input[type="range"]').fill(str(days))
+        button("Aplicar")
+        visible(f"Focos em {days} dia(s)")
+    with page.expect_download() as export:
+        button("GeoJSON")
+    data = json.loads(export.value.path().read_text())
+    layers = {f["properties"]["camada"] for f in data["features"]}
+    assert data["type"] == "FeatureCollection" and "porto" in layers and "usina" not in layers
+
+    page.set_viewport_size({"width": 390, "height": 844})
+    for path, text in [("/search?q=monte", "Casos de triagem"), ("/agents", "Configuração"),
+                       ("/governance", "Trilha de auditoria"), ("/scenarios", "Abrir cenário"),
+                       (f"/data?run={batch}", "Registros com origem"), ("/ontology", "UHE Belo Monte")]:
+        page.goto(path)
+        visible(text)
+        fits()
+    page.get_by_role("link", name="UHE Belo Monte").first.click()
+    button("Calcular risco operacional")
+    visible("sem dados")
+    page.get_by_text("Ver no grafo").click()
+    visible("Ficha completa")
+    button("Encontrar rota")
+    visible("conexões")
+    fits()
+
+
+def main():
+    with TemporaryDirectory() as tmp, socket.socket() as sock:
+        os.environ.update(
+            MIRANTE_DATABASE_URL=f"sqlite:///{tmp}/smoke.db", MIRANTE_AUTH_ENABLED="false",
+            MIRANTE_INGEST_WORKER="false", MIRANTE_SEED_ON_STARTUP="true",
+            MIRANTE_OLLAMA_URL="http://127.0.0.1:1", MIRANTE_NODERED_URL="http://127.0.0.1:1",
+            MIRANTE_STATIC_DIR=str(Path(__file__).resolve().parents[2] / "frontend/dist"),
+        )
+        sock.bind(("127.0.0.1", 0))
+        base = f"http://127.0.0.1:{sock.getsockname()[1]}"
+        server = uvicorn.Server(uvicorn.Config("app.main:app", log_level="warning"))
+        thread = Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
+        thread.start()
+        try:
+            deadline = time.monotonic() + 30
+            while not server.started:
+                if not thread.is_alive() or time.monotonic() > deadline:
+                    raise RuntimeError("O servidor de teste não iniciou")
+                time.sleep(0.1)
+            batch, params = seed_runs()
+            with sync_playwright() as pw:
+                browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
+                                             args=["--enable-unsafe-swiftshader"])
+                page = browser.new_page(base_url=base, viewport={"width": 1440, "height": 960},
+                                        timezone_id="America/Sao_Paulo")
+                page.route("https://tile.openstreetmap.org/**", lambda route: route.abort())
+                errors = []
+                page.on("pageerror", lambda e: errors.append(str(e)))
+                page.on("response", lambda r: errors.append(r.url) if r.status >= 400 and r.url.startswith(base) else None)
+                exercise(page, batch, params)
+                assert not errors, errors
+                browser.close()
+            print("Fluxos do Mirante validados no Chromium.")
+        finally:
+            server.should_exit = True
+            thread.join(timeout=5)
+
+
+if __name__ == "__main__":
+    main()

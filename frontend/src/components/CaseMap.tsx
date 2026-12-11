@@ -70,7 +70,7 @@ export default function CaseMap({ evidence }: { evidence: Evidence }) {
         <span className="legend-dot" style={{ background: "#facc15" }} />Usina ({fmt(evidence.lat, 4)}, {fmt(evidence.lon, 4)})
         <span className="legend-dot" style={{ background: "#fb7527" }} />Focos
         <span className="muted">Anéis de 5, 10, 25 e 50 km</span>
-        {offline && <span className="muted">Mapa base indisponível</span>}
+        {offline && <span className="muted">Ruas indisponíveis · limites locais das UFs</span>}
       </div>
     </div>
   );

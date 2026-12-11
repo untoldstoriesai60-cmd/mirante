@@ -32,7 +32,8 @@ def test_entity_crud_and_validation(client):
     assert rel.status_code == 201
     det = client.get(f"/api/entities/{eid}").json()
     assert det["relations"][0]["other_name"] == "Bahia"
-    assert client.post(f"/api/entities/{eid}/actions/calcular_risco").json()["nivel"] == "baixo"
+    risk = client.post(f"/api/entities/{eid}/actions/calcular_risco").json()
+    assert risk["nivel"] == "sem dados" and risk["score"] is None
     assert client.delete(f"/api/entities/{eid}").status_code == 200
 
 

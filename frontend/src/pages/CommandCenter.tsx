@@ -1,18 +1,23 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDownRight, ArrowUpRight, Play } from "lucide-react";
 import { api } from "../lib/api";
-import { useAsync } from "../lib/hooks";
+import { useAsync, useCanAnalyze } from "../lib/hooks";
 import { fmt, fmtCompact, fmtDate, fmtDateTime, RISK_COLORS } from "../lib/format";
 import type { RiskItem, Summary } from "../lib/types";
 import { Badge, Button, Card, Empty, ErrorBox, Loading, Page, Stat } from "../components/ui";
 import { EChart, axisStyle } from "../components/EChart";
 import MiniMap from "../components/MiniMap";
+import { RunStatus } from "../components/RunHistory";
 import Triage from "../components/Triage";
 
 export default function CommandCenter() {
+  const canAnalyze = useCanAnalyze();
+  const [busy, setBusy] = useState(false);
+  const [requested, setRequested] = useState(false);
+  const [error, setError] = useState<string>();
   const summary = useAsync(() => api.get<Summary>("/analytics/summary"), [], 60_000);
-  const risks = useAsync(() => api.get<RiskItem[]>("/risk/ranking", { limit: 8 }), []);
+  const risks = useAsync(() => api.get<RiskItem[]>("/risk/ranking", { limit: 8 }), [], 60_000);
   const news = useAsync(
     () => api.get<{ id: string; title: string; url: string; occurred_at: string }[]>("/events", { kind: "news", limit: 8 }),
     [],
@@ -28,8 +33,17 @@ export default function CommandCenter() {
   }, [summary.data]);
 
   const runPipeline = async () => {
-    await api.post("/pipelines/run", {});
-    setTimeout(summary.reload, 4000);
+    setBusy(true);
+    setError(undefined);
+    try {
+      await api.post("/pipelines/run", {});
+      setRequested(true);
+      summary.reload();
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const s = summary.data;
@@ -38,13 +52,14 @@ export default function CommandCenter() {
     <Page
       title="Command Center"
       subtitle="Panorama estratégico do Brasil a partir de fontes públicas, atualizado no seu computador."
-      actions={<Button variant="primary" onClick={runPipeline}><Play size={15} /> Atualizar todas as fontes</Button>}
+      actions={canAnalyze && <Button disabled={busy} variant="primary" onClick={runPipeline}><Play size={15} /> Atualizar todas as fontes</Button>}
     >
-      <ErrorBox error={summary.error} />
+      <ErrorBox error={error ?? summary.error} />
+      {requested && <Link to="/data?view=runs" role="status">Pipeline solicitado · Acompanhar as coletas →</Link>}
       <Triage />
       {empty && (
         <div className="error-box" style={{ color: "#fde68a", background: "rgba(245,158,11,.08)", borderColor: "rgba(245,158,11,.35)" }}>
-          A base pública ainda não tem dados coletados. Clique em <b>Atualizar todas as fontes</b> ou vá ao <Link to="/data">Data Hub</Link>.
+          A base pública ainda não tem dados coletados. Consulte o <Link to="/data">Data Hub</Link>.
         </div>
       )}
       {!s ? (
@@ -78,9 +93,10 @@ export default function CommandCenter() {
               </div>
             </Card>
             <Card title="Ativos mais expostos" extra={<Link to="/scenarios">Scenario Lab →</Link>}>
-              {risks.loading ? <Loading /> : !risks.data?.length ? <Empty>Sem ativos georreferenciados.</Empty> : (
+              {risks.error ? <ErrorBox error={risks.error} /> : !risks.data ? <Loading /> : !risks.data.some((r) => r.score != null) ?
+                <Empty>Sem dados recentes para estimar o risco. <Link to="/data">Consultar fontes</Link></Empty> : (
                 <div className="list">
-                  {risks.data.map((r) => (
+                  {risks.data.filter((r) => r.score != null).map((r) => (
                     <div key={r.id} className="list-item">
                       <div className="stack" style={{ gap: 4, minWidth: 0 }}>
                         <Link to={`/entity/${encodeURIComponent(r.id)}`} className="ellipsis">{r.name}</Link>
@@ -101,12 +117,12 @@ export default function CommandCenter() {
             <Card title="Últimas coletas" extra={<Link to="/data">Data Hub →</Link>}>
               {s.ultimas_coletas.length === 0 ? <Empty>Nenhuma coleta executada ainda.</Empty> : (
                 <div className="list">
-                  {s.ultimas_coletas.map((c, i) => (
-                    <div key={i} className="list-item">
-                      <span>{c.connector}</span>
+                  {s.ultimas_coletas.map((c) => (
+                    <div key={c.id} className="list-item wrap">
+                      <Link to={`/data?run=${c.id}`}>{c.connector}</Link>
                       <span className="row gap">
                         <span className="muted small">{fmtDateTime(c.started_at)}</span>
-                        <Badge color={c.status === "success" ? "#22c55e" : c.status === "error" ? "#ef4444" : "#eab308"}>{c.status}</Badge>
+                        <RunStatus status={c.status} />
                       </span>
                     </div>
                   ))}

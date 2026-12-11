@@ -58,3 +58,15 @@ def test_copilot_reports_offline_llm(client):
         respx.post("http://ollama.test/api/chat").mock(side_effect=httpx.ConnectError("offline"))
         r = client.post("/api/ai/chat", json={"question": "teste"})
     assert "event: error" in r.text and "ollama pull" in r.text
+
+
+def test_agent_editor_validation(client):
+    agent = {"name": "Agente local", "system_prompt": "Resuma os resultados."}
+    created = client.post("/api/agents", json=agent)
+    assert created.status_code == 201
+    path = f"/api/agents/{created.json()['id']}"
+    assert client.post("/api/agents", json={**agent, "name": " Agente local "}).status_code == 409
+    assert client.put(path, json={**agent, "tools": ["inexistente"]}).status_code == 400
+    assert client.put(path, json={**agent, "name": " "}).status_code == 422
+    assert client.put(path, json={**agent, "name": "Agente atualizado"}).status_code == 200
+    assert client.delete(path).is_success

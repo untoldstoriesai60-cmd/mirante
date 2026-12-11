@@ -8,8 +8,12 @@ export default function MiniMap() {
   useEffect(() => {
     if (!el.current) return;
     const map = new maplibregl.Map({ container: el.current, style: darkOsmStyle, bounds: BRAZIL_BOUNDS, attributionControl: { compact: true } });
-    map.on("load", () => loadLayers(map, { days: 7 }).catch(console.error));
-    return () => map.remove();
+    let disposed = false;
+    map.once("load", () => loadLayers(map, { days: 7, disposed: () => disposed }).catch(console.error));
+    return () => {
+      disposed = true;
+      map.remove();
+    };
   }, []);
   return (
     <div className="map-wrap" style={{ borderRadius: 0 }}>

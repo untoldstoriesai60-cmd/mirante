@@ -45,15 +45,12 @@ def level(score: float) -> str:
 
 class EventCache:
     def __init__(self, db: Session, p: RiskParams, now: datetime | None = None):
-        cutoff = now
         now = now or datetime.now(UTC)
 
         def recent(kind: str, days: int) -> list[Event]:
             query = select(Event).where(Event.kind == kind, Event.occurred_at >= now - timedelta(days=days),
                                         Event.lat.is_not(None), Event.lon.is_not(None))
-            if cutoff is not None:
-                query = query.where(Event.occurred_at <= cutoff)
-            return list(db.scalars(query))
+            return list(db.scalars(query.where(Event.occurred_at <= now)))
 
         self.fires = recent("fire", p.janela_fogo_dias)
         self.quakes = recent("earthquake", p.janela_sismo_dias)
@@ -103,6 +100,7 @@ def score_entity(e: Entity, cache: EventCache, p: RiskParams, uf_weather: dict |
     clima = min(15.0, clima)
 
     total = round(fogo + sismo + natural + clima, 1)
+    has_data = bool(fires or quakes or nat or w)
     details = {}
     if include_fires:
         details["focos"] = [
@@ -112,7 +110,7 @@ def score_entity(e: Entity, cache: EventCache, p: RiskParams, uf_weather: dict |
         ]
     return {
         "id": e.id, "name": e.name, "type": e.type_key, "lat": e.lat, "lon": e.lon,
-        "score": total, "nivel": level(total),
+        "score": total if has_data else None, "nivel": level(total) if has_data else "sem dados",
         "componentes": {"queimadas": round(fogo, 1), "sismos": round(sismo, 1),
                         "eventos_naturais": round(natural, 1), "clima": clima},
         "evidencias": {
@@ -148,7 +146,7 @@ def ranking(db: Session, types: list[str] | None = None, p: RiskParams | None = 
     for e in db.scalars(select(Entity).where(Entity.type_key.in_(types), Entity.lat.is_not(None))):
         uf = e.properties.get("uf") or e.properties.get("sigla")
         out.append(score_entity(e, cache, p, weather.get(uf)))
-    out.sort(key=lambda r: -(r["score"] or 0))
+    out.sort(key=lambda r: (r["score"] is None, -(r["score"] or 0)))
     return out[:limit]
 
 

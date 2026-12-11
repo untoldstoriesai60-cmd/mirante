@@ -46,8 +46,8 @@ def test_bcb_with_retry(db, monkeypatch):
 def test_inpe_csv(db):
     csv = ("id,lat,lon,data_hora_gmt,satelite,municipio,estado,pais,municipio_id,estado_id,pais_id,"
            "numero_dias_sem_chuva,precipitacao,risco_fogo,bioma,frp\n"
-           f"abc-1, -3.20, -51.70,{NOW:%Y-%m-%d} 10:00:00,GOES-19,ALTAMIRA,PARÁ,Brasil,1,15,33,4,0.0,0.9,Amazônia,120.5\n"
-           f"abc-2, -3.21, -51.71,{NOW:%Y-%m-%d} 11:00:00,GOES-19,ALTAMIRA,PARÁ,Brasil,1,15,33,4,0.0,0.9,Amazônia,80\n")
+           f"abc-1, -3.20, -51.70,{NOW:%Y-%m-%d %H:%M:%S},GOES-19,ALTAMIRA,PARÁ,Brasil,1,15,33,4,0.0,0.9,Amazônia,120.5\n"
+           f"abc-2, -3.21, -51.71,{NOW:%Y-%m-%d %H:%M:%S},GOES-19,ALTAMIRA,PARÁ,Brasil,1,15,33,4,0.0,0.9,Amazônia,80\n")
     respx.get(url__regex=r"https://dataserver-coids\.inpe\.br/.*").mock(
         side_effect=lambda req: httpx.Response(200, text=csv) if NOW.strftime("%Y%m%d") in str(req.url)
         else httpx.Response(404))
@@ -58,7 +58,10 @@ def test_inpe_csv(db):
     # Belo Monte fica a poucos km: o score de risco deve refletir os focos
     risk = db.get(Entity, "usina:belo_monte")
     from app.services.risk import score_one
-    assert score_one(db, risk.id)["evidencias"]["focos_proximos"] == 2
+    result = score_one(db, risk.id)
+    assert result["evidencias"]["focos_proximos"] == 2
+    assert result["score"] > 0 and result["nivel"] != "sem dados"
+    assert score_one(db, "porto:santos")["score"] is None
 
 
 @respx.mock

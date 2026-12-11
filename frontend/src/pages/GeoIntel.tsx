@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import * as maplibregl from "maplibre-gl";
-import { Globe, RefreshCw } from "lucide-react";
+import { Download, Globe, RefreshCw } from "lucide-react";
 import { BRAZIL_BOUNDS, darkOsmStyle } from "../components/mapStyle";
-import { LAYER_DEFS, loadLayers, setLayerVisible, type LayerKey } from "../components/mapLayers";
+import LayerPanel from "../components/LayerPanel";
+import { exportLayers, LAYER_DEFS, loadLayers, setLayerVisible, type LayerKey } from "../components/mapLayers";
 import { Button } from "../components/ui";
 import { api } from "../lib/api";
 import { fmt, RISK_COLORS } from "../lib/format";
@@ -19,26 +20,69 @@ export default function GeoIntel() {
   );
   const [selected, setSelected] = useState<RiskItem | null>(null);
 
+  const [busy, setBusy] = useState(true);
+  const [notice, setNotice] = useState("");
+  const [offline, setOffline] = useState(false);
+  const [applied, setApplied] = useState<number>();
+  const selection = useRef(0);
+
   const onSelect = (id: string) => {
-    if (id.startsWith("corredor:")) return setSelected(null);
-    api.get<RiskItem>(`/risk/entity/${encodeURIComponent(id)}`).then(setSelected).catch(() => setSelected(null));
+    const token = ++selection.current;
+    setSelected(null);
+    if (id.startsWith("corredor:")) return;
+    api.get<RiskItem>(`/risk/entity/${encodeURIComponent(id)}`).then((item) => {
+      if (token === selection.current) setSelected(item);
+    }).catch((e) => setNotice(String(e)));
+  };
+
+  const reload = async () => {
+    const map = mapRef.current;
+    if (!map) return;
+    setBusy(true);
+    setNotice("");
+    try {
+      const result = await loadLayers(map, { days, onSelect, disposed: () => mapRef.current !== map });
+      if (result) {
+        setCounts(result);
+        setApplied(days);
+      }
+    } catch (e) {
+      setNotice("Falha ao carregar camadas. " + String(e));
+    } finally {
+      if (mapRef.current === map) setBusy(false);
+    }
+  };
+
+  const download = async () => {
+    if (!mapRef.current) return;
+    try {
+      const count = await exportLayers(mapRef.current, visible);
+      setNotice(`${count} registros exportados em GeoJSON.`);
+    } catch (e) {
+      setNotice(String(e));
+    }
   };
 
   useEffect(() => {
     if (!el.current) return;
-    const map = new maplibregl.Map({ container: el.current, style: darkOsmStyle, bounds: BRAZIL_BOUNDS });
+    const map = new maplibregl.Map({
+      container: el.current, style: darkOsmStyle, bounds: BRAZIL_BOUNDS,
+      attributionControl: { compact: true },
+      fitBoundsOptions: { padding: window.innerWidth > 1150 ? { left: 290, right: 20, top: 30, bottom: 30 } : 18 },
+    });
     map.addControl(new maplibregl.NavigationControl(), "top-right");
     map.addControl(new maplibregl.ScaleControl({ unit: "metric" }));
     mapRef.current = map;
-    map.on("load", () => loadLayers(map, { days, onSelect }).then(setCounts).catch(console.error));
-    return () => map.remove();
+    map.on("error", (e) => {
+      if ("sourceId" in e && e.sourceId === "osm") setOffline(true);
+    });
+    map.once("style.load", reload);
+    return () => {
+      mapRef.current = null;
+      map.remove();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const reload = () => {
-    const map = mapRef.current;
-    if (map) loadLayers(map, { days }).then(setCounts).catch(console.error);
-  };
 
   const toggle = (k: LayerKey) => {
     const v = !visible[k];
@@ -50,32 +94,37 @@ export default function GeoIntel() {
     <div className="page full">
       <div className="map-wrap" style={{ borderRadius: 0, height: "calc(100vh - 56px)" }}>
         <div ref={el} className="map" />
-        <div className="map-panel">
-          <div className="row spread">
-            <strong>Geo Intelligence</strong>
-            <Link to="/geo/3d" title="Globo 3D (CesiumJS)"><Globe size={16} /></Link>
-          </div>
+        <LayerPanel title="Camadas" actions={<Link to="/geo/3d" title="Globo 3D (CesiumJS)"><Globe size={16} /></Link>}>
           {(Object.keys(LAYER_DEFS) as LayerKey[]).map((k) => (
             <label key={k} className="inline">
-              <input type="checkbox" checked={visible[k]} onChange={() => toggle(k)} />
+              <input type="checkbox" disabled={applied == null} checked={visible[k]} onChange={() => toggle(k)} />
               <span className="legend-dot" style={{ background: LAYER_DEFS[k].color }} /> {LAYER_DEFS[k].label}
             </label>
           ))}
           <label>
-            Janela de focos/eventos: {days} dia(s)
+            Focos de calor · {days} dia(s)
             <input type="range" min={1} max={10} value={days} onChange={(e) => setDays(+e.target.value)} />
           </label>
-          <Button small onClick={reload}><RefreshCw size={13} /> Aplicar</Button>
-          <span className="muted small">
+          <div className="row wrap gap-sm">
+            <Button small disabled={busy} onClick={reload}><RefreshCw size={13} /> {busy ? "Carregando…" : "Aplicar"}</Button>
+            <Button small onClick={download} disabled={busy || applied !== days || !Object.values(visible).some(Boolean)}
+              title="Exportar todos os dados carregados das camadas selecionadas"><Download size={13} /> GeoJSON</Button>
+          </div>
+          {applied && <span className="muted small">
             {fmt(counts.fires, 0)} focos · {fmt(counts.quakes, 0)} sismos · {fmt(counts.natural, 0)} eventos · {fmt(counts.entities, 0)} ativos
-          </span>
-        </div>
-        {selected && selected.score != null && (
-          <div className="map-panel" style={{ left: "auto", right: 60, top: 14, width: 290 }}>
+            <br />Focos em {applied} dia(s) · sismos e eventos em 30 dias
+            {["fires", "quakes", "natural"].some((key) => counts[key] >= 20000) && <><br />Limite de 20 mil registros por camada atingido.</>}
+          </span>}
+          {offline && <span className="small">Ruas indisponíveis · limites locais das UFs</span>}
+          {notice && <span role="status" className="small">{notice}</span>}
+        </LayerPanel>
+        {selected && (
+          <div className="map-panel map-detail">
             <div className="row spread">
               <strong className="ellipsis">{selected.name}</strong>
-              <button className="btn btn-ghost btn-sm" onClick={() => setSelected(null)}>×</button>
+              <button className="btn btn-ghost btn-sm" aria-label="Fechar detalhes" onClick={() => { selection.current++; setSelected(null); }}>×</button>
             </div>
+            {selected.score == null ? <span className="muted small">Sem dados recentes para estimar o risco.</span> : <>
             <span style={{ color: RISK_COLORS[selected.nivel] }}>Risco {selected.nivel} · {fmt(selected.score, 1)}/100</span>
             {Object.entries(selected.componentes).map(([k, v]) => (
               <div key={k}>
@@ -84,6 +133,7 @@ export default function GeoIntel() {
               </div>
             ))}
             <span className="muted small">{selected.evidencias.focos_proximos} focos em 50 km · FRP total {fmt(selected.evidencias.frp_total, 0)} MW</span>
+            </>}
             <Link to={`/entity/${encodeURIComponent(selected.id)}`}>abrir ficha da entidade →</Link>
           </div>
         )}

@@ -30,12 +30,6 @@ ELASTICIDADES = {
 }
 
 
-def latest(db: Session, indicator: str, default: float) -> float:
-    o = db.scalar(select(Observation).where(Observation.indicator == indicator, Observation.entity_id == "pais:BR")
-                  .order_by(Observation.date.desc()).limit(1))
-    return o.value if o else default
-
-
 def _phase(m: int, tau: float, lag: int = 0) -> float:
     import math
 
@@ -53,12 +47,15 @@ def macro(db: Session, p: dict[str, Any]) -> dict[str, Any]:
     n = max(100, min(int(p.get("simulacoes", 1000)), 5000))
     rng = random.Random(int(p.get("seed", 42)))
 
-    base = {
-        "selic": latest(db, "bcb.selic", 10.5),
-        "ipca_12m": latest(db, "bcb.ipca_12m", 4.5),
-        "dolar": latest(db, "bcb.dolar", 5.5),
-        "pib_crescimento": latest(db, "wb.pib_crescimento", 2.0),
-    }
+    base, references = {}, {}
+    for key, indicator, fallback in [
+        ("selic", "bcb.selic", 10.5), ("ipca_12m", "bcb.ipca_12m", 4.5),
+        ("dolar", "bcb.dolar", 5.5), ("pib_crescimento", "wb.pib_crescimento", 2.0),
+    ]:
+        obs = db.scalar(select(Observation).where(Observation.indicator == indicator, Observation.entity_id == "pais:BR")
+                        .order_by(Observation.date.desc()).limit(1))
+        base[key] = obs.value if obs else fallback
+        references[key] = {"indicator": indicator, "date": obs.date.isoformat() if obs else None}
 
     def path(el: dict[str, float], noise: float) -> tuple[list[float], list[float]]:
         ipca, pib = [], []
@@ -91,7 +88,7 @@ def macro(db: Session, p: dict[str, Any]) -> dict[str, Any]:
         return out
 
     return {
-        "base": base,
+        "base": base, "referencias": references,
         "premissas": {"selic_delta_pp": selic_d, "cambio_pct": cambio, "commodities_pct": comm, "fiscal_pp": fiscal,
                       "horizonte_meses": meses, "simulacoes": n, "elasticidades": ELASTICIDADES},
         "meses": list(range(1, meses + 1)),
@@ -151,6 +148,12 @@ def queimadas(db: Session, p: dict[str, Any]) -> dict[str, Any]:
     rng = random.Random(int(p.get("seed", 7)))
     base = risk_svc.ranking(db, limit=1000)
     base = [b for b in base if b.get("score") is not None]
+
+    if not any(b["evidencias"]["focos_proximos"] for b in base):
+        return {"multiplicador": mult, "limiar": limiar, "simulacoes": n, "ativos": [], "distribuicao": [],
+                "ativos_acima_limiar_base": None, "ativos_acima_limiar_media": None,
+                "aviso": "Sem focos registrados em até 50 km dos ativos nos últimos 7 dias. "
+                         "Verifique a cobertura do INPE antes de interpretar a ausência de focos."}
 
     def stressed_score(b: dict, m: float) -> float:
         c = b["componentes"]

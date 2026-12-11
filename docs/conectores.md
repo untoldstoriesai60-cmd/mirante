@@ -30,6 +30,14 @@ A fila reaproveita a execução ativa quando o conector e os parâmetros são ig
 
 O pipeline padrão (`POST /api/pipelines/run`) roda, nesta ordem: `ibge_populacao`, `bcb_sgs`, `worldbank`, `usgs_terremotos`, `nasa_eonet`, `inpe_queimadas`, `aneel_usinas`, `open_meteo`, `gdelt_noticias`.
 
+## Histórico e qualidade de um lote
+
+Em **Data Hub → Execuções**, selecione uma coleta para conferir o conteúdo publicado. Um lote pode ser concluído mesmo quando faltam arquivos do INPE. As verificações mostram a quantidade de versões rastreáveis, a proporção de arquivos recebidos em relação ao solicitado no INPE e, para a ANEEL, se vieram usinas. Uma contagem zero merece conferência e pode ser legítima. O histórico preserva o valor anterior das observações. As fichas e séries abertas pelos links mostram o estado atual.
+
+- `GET /api/ingest/runs?connector=inpe_queimadas&status=error&limit=20` filtra por conector e situação. Use `before` com o último ID para buscar execuções mais antigas. Os estados são `queued`, `running`, `success` e `error`.
+- `GET /api/ingest/runs/42/records?kind=observation&limit=25` lista versões em ordem crescente de ID. Use o valor de `next` no parâmetro `after` até receber `null`. Os filtros aceitos são `entity`, `event` e `observation`. As contagens e verificações se referem ao lote inteiro.
+- **Repetir com os mesmos parâmetros** chama a rota de coleta do conector com os parâmetros originais. Requer o papel de analista ou administrador, mantém a falha no histórico e respeita a deduplicação da fila. Para ajustar parâmetros inválidos, volte ao cartão do conector.
+
 ## Catalogados (contribuições bem-vindas)
 
 | Chave | Fonte | Situação |

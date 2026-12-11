@@ -2,11 +2,13 @@
 
 Os três simuladores são **didáticos e transparentes**: servem para explorar sensibilidades e fazer perguntas do tipo "e se…?", não para produzir previsões oficiais. Todas as premissas estão em `backend/app/services/scenarios.py` e são devolvidas na resposta da API (`premissas`), para que cada resultado seja reprodutível.
 
+Em **Cenários salvos**, use **Abrir cenário** para ver os parâmetros e o resultado armazenado sem executar novamente. A opção **Voltar ao simulador** abre o formulário para uma nova execução. Os cenários são globais na instância do Mirante.
+
 ## 1. Macro — choques de juros, câmbio, commodities e fiscal
 
 **Entradas:** variação da Selic (p.p.), câmbio (%), commodities (%), impulso fiscal (p.p. do PIB), horizonte (meses), número de simulações e semente.
 
-**Ponto de partida:** os últimos valores coletados do Banco Central (Selic, IPCA 12m, dólar PTAX); se ainda não houver coleta, usam-se valores padrão.
+A simulação usa os últimos valores coletados do Banco Central e do Banco Mundial. A seção **Origem das premissas** identifica a data da observação ou marca **Valor de exemplo**. O campo `referencias` guarda a série e a data. A data é nula para exemplos. Resultados antigos podem não ter essa informação.
 
 **Elasticidades (efeito em 12 meses):**
 
@@ -34,6 +36,8 @@ Os efeitos não são instantâneos: cada canal entra com uma curva `1 − e^(−
 ## 3. Queimadas — estresse do risco
 
 **Entradas:** multiplicador da intensidade de focos, limiar de score (padrão 30), número de simulações e semente.
+
+Sem eventos nos raios e nas janelas de análise e sem dados meteorológicos para a UF, o ativo recebe `score: null` e o nível **sem dados**. Se nenhum ativo analisado tiver focos próximos, o cenário de queimadas retorna um aviso, uma distribuição vazia e quantidades nulas. Confira a cobertura antes de interpretar os resultados. A presença de algumas observações ainda pode indicar uma cobertura parcial.
 
 **Score de risco de um ativo** (0–100, `services/risk.py`):
 

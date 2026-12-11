@@ -77,7 +77,7 @@ export interface Summary {
   counts: Record<string, number>;
   kpis: Kpi[];
   focos_por_uf: { uf: string; focos: number }[];
-  ultimas_coletas: { connector: string; status: string; started_at: string; stats: Record<string, unknown> }[];
+  ultimas_coletas: { id: number; connector: string; status: IngestRun["status"]; started_at: string; stats: Record<string, unknown> }[];
 }
 
 export interface RiskItem {

@@ -106,7 +106,7 @@ export default function Layout() {
           </div>
         </header>
         <main className="content">
-          <Outlet />
+          <Outlet context={me.data?.roles ?? []} />
         </main>
       </div>
     </div>

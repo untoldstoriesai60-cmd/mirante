@@ -12,7 +12,9 @@ interface Audit { id: number; at: string; username: string; roles: string[]; met
 export default function Governance() {
   const me = useAsync(() => api.get<{ username: string; roles: string[]; auth_enabled: boolean; email?: string }>("/governance/me"), []);
   const pol = useAsync(() => api.get<{ roles: string[]; policies: Record<string, string[]> }>("/governance/policies"), []);
-  const audit = useAsync(() => api.get<Audit[]>("/governance/audit", { limit: 300 }), [], 15_000);
+  const admin = me.data?.roles.includes("admin");
+  const audit = useAsync(() => admin ? api.get<Audit[]>("/governance/audit", { limit: 300 }) : Promise.resolve([]),
+    [admin], admin ? 15_000 : undefined);
   const status = useAsync(() => api.get<Status>("/status"), []);
   const [syncMsg, setSyncMsg] = useState<string>();
 
@@ -28,7 +30,8 @@ export default function Governance() {
 
   return (
     <Page title="Governance" subtitle="Identidade (Keycloak), papéis e permissões, e trilha de auditoria de toda operação que altera dados.">
-      {me.data?.roles.includes("admin") && <ProjectSettings />}
+      <ErrorBox error={me.error ?? pol.error} />
+      {admin && <ProjectSettings />}
       <div className="grid g3">
         <Card title="Sessão atual">
           {me.data && (
@@ -52,12 +55,12 @@ export default function Governance() {
         </Card>
       </div>
       <Card title="Grafo Apache AGE" extra={<Badge color={status.data?.database.age ? "#22c55e" : "#737373"}>{status.data?.database.age ? "disponível" : "indisponível"}</Badge>}>
-        <div className="row gap">
-          <Button onClick={syncAge} disabled={!status.data?.database.age}><RefreshCw size={14} /> Sincronizar ontologia → AGE</Button>
+        <div className="row wrap gap">
+          <Button onClick={syncAge} title="Apenas administradores" disabled={!admin || !status.data?.database.age}><RefreshCw size={14} /> Sincronizar ontologia → AGE</Button>
           <span className="muted">{syncMsg ?? "Espelha entidades e relações no grafo 'mirante' para consultas Cypher."}</span>
         </div>
       </Card>
-      <Card title="Trilha de auditoria">
+      {admin && <Card title="Trilha de auditoria">
         <ErrorBox error={audit.error} />
         <div className="table-wrap" style={{ maxHeight: 480 }}>
           <table>
@@ -77,7 +80,7 @@ export default function Governance() {
             </tbody>
           </table>
         </div>
-      </Card>
+      </Card>}
     </Page>
   );
 }

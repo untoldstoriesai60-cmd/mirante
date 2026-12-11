@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Plus, Save } from "lucide-react";
 import { api } from "../lib/api";
-import { useAsync } from "../lib/hooks";
+import { useAsync, useCanAnalyze, useIsAdmin } from "../lib/hooks";
 import type { EntitySummary, EntityType } from "../lib/types";
 import { Badge, Button, Card, ErrorBox, Loading, Page } from "../components/ui";
 
@@ -47,6 +47,7 @@ function EntityForm({ type, onCreated }: { type: EntityType; onCreated: () => vo
 }
 
 function TypeEditor({ type, onSaved }: { type: EntityType; onSaved: () => void }) {
+  const admin = useIsAdmin();
   const [json, setJson] = useState(JSON.stringify({ properties_schema: type.properties_schema, actions: type.actions }, null, 2));
   const [error, setError] = useState<string>();
   useEffect(() => setJson(JSON.stringify({ properties_schema: type.properties_schema, actions: type.actions }, null, 2)), [type]);
@@ -63,14 +64,15 @@ function TypeEditor({ type, onSaved }: { type: EntityType; onSaved: () => void }
   return (
     <div className="stack">
       <ErrorBox error={error} />
-      <textarea className="mono" rows={12} value={json} onChange={(e) => setJson(e.target.value)} />
-      <div><Button onClick={save}><Save size={14} /> Salvar esquema (admin)</Button></div>
+      <textarea readOnly={!admin} className="mono" rows={12} value={json} onChange={(e) => setJson(e.target.value)} />
+      {admin && <div><Button onClick={save}><Save size={14} /> Salvar esquema (admin)</Button></div>}
       <span className="muted small">Ações disponíveis: calcular_risco, ativos_proximos, impacto_interrupcao, resumo_indicadores.</span>
     </div>
   );
 }
 
 export default function Ontology() {
+  const canAnalyze = useCanAnalyze();
   const types = useAsync(() => api.get<EntityType[]>("/ontology/types"), []);
   const kinds = useAsync(() => api.get<Record<string, string>>("/ontology/relation-kinds"), []);
   const [sel, setSel] = useState<string>("usina");
@@ -82,7 +84,7 @@ export default function Ontology() {
 
   return (
     <Page title="Ontology Engine" subtitle="Modelagem de entidades, propriedades, relações e ações — o “gêmeo digital” do território.">
-      <div className="grid" style={{ gridTemplateColumns: "260px minmax(0,1fr)" }}>
+      <div className="grid editor-grid">
         <div className="stack">
           <Card title="Tipos de entidade">
             {types.loading ? <Loading /> : (
@@ -108,7 +110,7 @@ export default function Ontology() {
           <Card title={<span className="row gap-sm">{type.label} <Badge color={type.color}>{type.key}</Badge></span>}>
             <p className="muted" style={{ marginTop: 0 }}>{type.description}</p>
             <div className="tabs" style={{ marginBottom: 12 }}>
-              {(["entities", "new", "schema"] as const).map((t) => (
+              {(["entities", "new", "schema"] as const).filter((t) => canAnalyze || t !== "new").map((t) => (
                 <button key={t} className={`tab${tab === t ? " active" : ""}`} onClick={() => setTab(t)}>
                   {t === "entities" ? `Entidades (${type.count})` : t === "new" ? "Nova entidade" : "Esquema e ações"}
                 </button>

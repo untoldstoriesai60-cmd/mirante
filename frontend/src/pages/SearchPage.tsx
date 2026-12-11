@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Sparkles } from "lucide-react";
 import { statuses, type CaseRow } from "../lib/cases";
 import { api } from "../lib/api";
-import { useAsync } from "../lib/hooks";
+import { useAsync, useCanAnalyze } from "../lib/hooks";
 import { EVENT_LABELS, fmtDate } from "../lib/format";
 import { Badge, Button, Card, Empty, ErrorBox, Loading, Page } from "../components/ui";
 
@@ -23,7 +23,9 @@ export default function SearchPage() {
   const [semantic, setSemantic] = useState(false);
   const [indexMsg, setIndexMsg] = useState<string>();
   const res = useAsync(() => (q ? api.get<Result>("/search", { q, semantic }) : Promise.resolve(undefined)), [q, semantic]);
+  const canAnalyze = useCanAnalyze();
   const [input, setInput] = useState(q);
+  useEffect(() => setInput(q), [q]);
 
   const index = async () => {
     setIndexMsg("Gerando embeddings com o modelo local…");
@@ -40,9 +42,9 @@ export default function SearchPage() {
     <Page
       title="Universal Search"
       subtitle="Busca textual tolerante a acentos e busca semântica por similaridade (embeddings locais + pgvector)."
-      actions={<Button onClick={index}><Sparkles size={15} /> Indexar embeddings</Button>}
+      actions={canAnalyze && <Button onClick={index}><Sparkles size={15} /> Indexar embeddings</Button>}
     >
-      <form className="row gap" onSubmit={(e) => { e.preventDefault(); setParams({ q: input }); }}>
+      <form className="row wrap gap search-form" onSubmit={(e) => { e.preventDefault(); setParams({ q: input }); }}>
         <input className="grow" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ex.: hidrelétricas no Pará, porto de Santos, Selic…" />
         <label className="inline"><input type="checkbox" checked={semantic} onChange={(e) => setSemantic(e.target.checked)} /> semântica</label>
         <Button type="submit" variant="primary">Buscar</Button>

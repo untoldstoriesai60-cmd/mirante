@@ -16,6 +16,7 @@ from ..seed.loader import relation_kinds
 from ..services import graph as graph_svc
 from ..services import incidents, llm, ontology
 from ..services import search as search_svc
+from ..services.provenance import iso
 from ..services.store import normalize, upsert_entity, upsert_relation
 
 router = APIRouter(prefix="/api")
@@ -289,13 +290,13 @@ def geo_entities(types: str = "uf,usina,porto,aeroporto", db: Session = Depends(
 
 
 @router.get("/geo/events")
-def geo_events(kind: str = "fire", days: int = 7, limit: int = Query(20000, le=50000),
+def geo_events(kind: str = "fire", days: int = Query(7, ge=1, le=3650), limit: int = Query(20000, ge=1, le=50000),
                db: Session = Depends(get_db), _: User = Depends(current_user)):
     since = datetime.now(UTC) - timedelta(days=days)
     stmt = (select(Event).where(Event.kind == kind, Event.occurred_at >= since, Event.lat.is_not(None))
             .order_by(Event.occurred_at.desc()).limit(limit))
     feats = [_feature(e.lon, e.lat, {"id": e.id, "title": e.title, "kind": e.kind, "magnitude": e.magnitude,
-                                     "time": e.occurred_at.isoformat(), "url": e.url, "source": e.source,
+                                     "time": iso(e.occurred_at), "url": e.url, "source": e.source,
                                      "bioma": (e.properties or {}).get("bioma")})
              for e in db.scalars(stmt)]
     return {"type": "FeatureCollection", "features": feats}
@@ -307,7 +308,7 @@ def list_events(kind: str | None = None, days: int = 30, limit: int = Query(50, 
     stmt = select(Event).where(Event.occurred_at >= datetime.now(UTC) - timedelta(days=days))
     if kind:
         stmt = stmt.where(Event.kind == kind)
-    return [{"id": e.id, "kind": e.kind, "title": e.title, "occurred_at": e.occurred_at.isoformat(), "url": e.url,
+    return [{"id": e.id, "kind": e.kind, "title": e.title, "occurred_at": iso(e.occurred_at), "url": e.url,
              "lat": e.lat, "lon": e.lon, "magnitude": e.magnitude, "source": e.source, "properties": e.properties}
             for e in db.scalars(stmt.order_by(Event.occurred_at.desc()).limit(limit))]
 

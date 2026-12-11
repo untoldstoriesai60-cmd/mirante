@@ -14,6 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..models import Entity, Event, Indicator, IngestionRun, Observation, Relation
+from .provenance import iso
 
 _FORBIDDEN = re.compile(
     r"\b(INSERT|UPDATE|DELETE|DROP|ALTER|CREATE|ATTACH|DETACH|COPY|EXPORT|IMPORT|INSTALL|LOAD|PRAGMA|SET|CALL)\b"
@@ -24,7 +25,7 @@ _FORBIDDEN = re.compile(
 SCHEMA_DOC = {
     "observations": "indicator, entity_id, date, value",
     "indicators": "key, label, unit, source, frequency",
-    "entities": "id, type, name, lat, lon, source, uf",
+    "entities": "id, type, name, lat, lon, source, uf, potencia_mw",
     "events": "id, kind, title, lat, lon, occurred_at, magnitude, entity_id, source, bioma",
     "relations": "source_id, target_id, kind",
 }
@@ -169,6 +170,6 @@ def summary(db: Session) -> dict[str, Any]:
         },
         "kpis": kpis,
         "focos_por_uf": [{"uf": (u or "?").replace("uf:", ""), "focos": c} for u, c in fires_uf],
-        "ultimas_coletas": [{"connector": r.connector, "status": r.status, "started_at": r.started_at.isoformat(),
+        "ultimas_coletas": [{"id": r.id, "connector": r.connector, "status": r.status, "started_at": iso(r.started_at),
                              "stats": r.stats} for r in last_runs],
     }

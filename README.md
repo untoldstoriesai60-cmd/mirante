@@ -20,12 +20,12 @@ O Mirante reúne num só lugar dados públicos reais (IBGE, Banco Central, INPE,
 | --- | --- | --- |
 | **Triagem de queimadas** | Casos por projeto e UF, mapa de evidências, decisões justificadas, histórico, exportação e resumo local | INPE, ANEEL, MapLibre |
 | **Command Center** | KPIs econômicos (Selic, IPCA, dólar), ranking de risco, focos de calor, sismos, notícias e status das coletas | ECharts, MapLibre |
-| **Geo Intelligence** | Mapa com UFs, portos, usinas, aeroportos, corredores logísticos, queimadas, sismos e eventos naturais | MapLibre GL JS + OpenStreetMap |
+| **Geo Intelligence** | Mapa das 27 UFs com ativos, corredores e eventos. Exportação das camadas em GeoJSON | MapLibre GL JS, Natural Earth e OpenStreetMap |
 | **Globo 3D** | As mesmas camadas num globo 3D, sem token Cesium ion | CesiumJS + OSM |
 | **Knowledge Graph** | Rede de relacionamentos, métricas (centralidade, pontes), caminho mínimo e console **Cypher** | Cytoscape.js, NetworkX, Apache AGE |
 | **AI Copilot** | Perguntas em linguagem natural respondidas com contexto dos dados locais (RAG) e streaming | Ollama + Qwen |
 | **Agent Studio** | Agentes configuráveis que usam 11 ferramentas (busca, grafo, séries, risco, cenários, SQL) | LangGraph + tool calling do Ollama |
-| **Data Hub** | Catálogo de conectores, execução sob demanda, histórico de coletas | FastAPI, httpx |
+| **Data Hub** | Catálogo de conectores, fila, histórico, verificação de lotes e reexecução de falhas | FastAPI, httpx |
 | **Workflow Studio** | Coletas agendadas e alertas de risco como fluxos visuais editáveis | Node-RED |
 | **Ontology Engine** | Tipos de entidade, esquemas de propriedades, relações e **ações** executáveis | PostgreSQL (JSONB) |
 | **Analytics** | Séries temporais, comparação de indicadores e console SQL analítico somente-leitura | DuckDB, ECharts |
@@ -79,7 +79,7 @@ Se o ambiente de build usar uma autoridade certificadora própria, forneça o ar
 podman compose up -d --build
 ```
 
-Abra **http://localhost:3000**. Na primeira execução, vá em **Data Hub → Executar pipeline padrão** para baixar os dados públicos (leva alguns minutos). O Node-RED fica em http://localhost:1880.
+Abra **http://localhost:3000**. Na primeira execução, vá em **Data Hub → Rodar pipeline padrão** para baixar os dados públicos (leva alguns minutos). O Node-RED fica em http://localhost:1880.
 
 **2. Com IA local** (baixa o Qwen 2.5 7B ≈ 4,7 GB e o nomic-embed-text ≈ 270 MB):
 
@@ -110,6 +110,12 @@ Em **Command Center → Abrir demonstração**, o administrador cria uma simula�
 Para reproduzir a análise com dados públicos, crie um projeto em **Governance → Projetos de triagem**, informe a UF da usina e, para um recorte histórico, escolha uma data final passada. Em **Abrir triagem → Coletar ANEEL e INPE**, acompanhe no Data Hub os dois números de execução. O cálculo cruza o cadastro atual de usinas com focos da janela de sete dias, em um raio de 50 km. A cobertura indica quantos arquivos diários estão disponíveis. A pontuação mede exposição e requer avaliação humana.
 
 O projeto Brasil acompanha a janela atual. A criação das tabelas e a importação dos casos a partir da base existente são automáticas no primeiro início. Veja [permissões por projeto](docs/seguranca.md) e [coletas e versões](docs/conectores.md).
+
+## Conferir a origem de um dado
+
+Abra **Data Hub → Execuções** e filtre por conector ou situação. Clique no número da coleta para consultar parâmetros, resultados e versões dos registros. A origem exibida em uma ficha ou em um caso também leva à execução correspondente. No histórico de falhas, analistas e administradores podem repetir a coleta com os mesmos parâmetros.
+
+O mapa 2D e o globo 3D incluem as divisas aproximadas das 27 UFs, mesmo quando o OpenStreetMap está indisponível. Ruas e detalhes urbanos dependem de conexão. Em **Geo Intelligence → Camadas**, selecione as camadas, aplique o período de focos e use **GeoJSON** para exportar as feições carregadas, inclusive as que estão fora da tela. A API entrega até 20 mil registros por camada de eventos nessa tela. O arquivo exclui a cartografia de fundo.
 
 ## Desenvolvimento sem contêineres
 
@@ -142,6 +148,16 @@ make test
 ```
 
 Roda `ruff` + `pytest` (backend, com mocks HTTP das fontes e de um Ollama simulado) e o `tsc` + build do frontend.
+
+Para testar a interface, instale o Playwright no ambiente virtual de desenvolvimento. Quem já tem o executável `chromium` no PATH pode pular a instalação do navegador.
+
+```bash
+backend/.venv/bin/python -m pip install "playwright>=1.50,<2"
+backend/.venv/bin/python -m playwright install chromium
+make test-ui
+```
+
+O teste usa SQLite temporário, dados simulados do INPE e o frontend compilado. Exercita a triagem, o histórico de coletas, o mapa sem acesso ao OpenStreetMap, a exportação GeoJSON, o grafo, os cenários e o SQL. Também confere a largura das telas em um celular.
 
 ## Qual computador você precisa?
 
@@ -178,14 +194,15 @@ Princípios: respeitar os termos e limites de requisição de cada fonte, identi
 
 O que está verificado:
 
-- A suíte de 37 testes passou em SQLite e PostgreSQL 16 com pgvector. Os conectores usam respostas HTTP simuladas nos testes.
-- Conectores executados contra as APIs reais: IBGE (municípios e população), Banco Central, INPE, ANEEL, USGS, NASA EONET e Banco Mundial.
+- A suíte de 39 testes passou em SQLite e PostgreSQL 16 com pgvector. Os conectores usam respostas HTTP simuladas nos testes.
+- Em validações anteriores do projeto, foram consultadas as APIs reais de IBGE (municípios e população), Banco Central, INPE, ANEEL, USGS, NASA EONET e Banco Mundial.
 - A imagem da aplicação foi compilada com Docker e executada com SQLite. A triagem foi exercitada no Chromium, da abertura ao encerramento e à exportação. Os fluxos de simulações, SQL, grafo/Cypher, ações da ontologia e Copilot também têm verificações anteriores no navegador.
 - Fluxos do Node-RED 4 carregados e disparando coletas pela API com o token de automação.
 
 O que ainda **não** foi verificado ou não existe:
 
 - A validação da imagem da aplicação deixou pendentes a composição completa com Keycloak e o build com Podman.
+- Nesta revisão, o ambiente bloqueou requisições externas ao INPE, à ANEEL e ao OpenStreetMap. A cobertura dos testes locais inclui arquivos parciais, erros de ingestão e mapa sem acesso a imagens externas.
 - **GDELT, Open-Meteo e Overpass** limitam requisições por IP; os conectores têm retentativas, mas podem falhar temporariamente.
 - **IA**: o fluxo (streaming, tool calling, embeddings) foi testado contra um servidor que imita a API do Ollama; a qualidade das respostas depende do modelo que você baixar.
 - **Transparência, dados.gov.br, Copernicus, DataSUS e ANP** estão apenas catalogados.
@@ -210,4 +227,6 @@ Contribuições são muito bem-vindas — especialmente novos conectores de dado
 
 ## Licença
 
-Código sob [Apache License 2.0](LICENSE). Os **dados** coletados continuam sob as licenças de suas fontes originais (veja a tabela acima); mapas © colaboradores do OpenStreetMap.
+Código sob [Apache License 2.0](LICENSE). Os **dados** coletados continuam sob as licenças de suas fontes originais. Mapas © colaboradores do OpenStreetMap.
+
+A malha `frontend/public/br-ufs.geojson` usa os [limites estaduais do Natural Earth, escala 1:50 milhões](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_1_states_provinces.geojson), de [domínio público](https://www.naturalearthdata.com/about/terms-of-use/). Foram mantidas as feições com `adm0_a3 = BRA`, o nome e a sigla de cada UF. As coordenadas foram arredondadas para cinco casas decimais. É uma referência visual para a escala nacional. Para delimitações oficiais, consulte o IBGE.

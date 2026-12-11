@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { ExternalLink } from "lucide-react";
 import { api } from "../lib/api";
 import type { Origin } from "../lib/cases";
@@ -11,7 +12,7 @@ export function Source({ origin }: { origin: Origin }) {
       <a href={origin.url} target="_blank" rel="noreferrer">
         {origin.source} · {origin.original_id} <ExternalLink size={12} />
       </a>
-      <span>Coleta #{origin.run_id} · {fmtDateTime(origin.collected_at)}</span>
+      <Link to={`/data?run=${origin.run_id}`}>Coleta #{origin.run_id} · {fmtDateTime(origin.collected_at)}</Link>
       {origin.fact_date && <span>Referência · {origin.fact_date}</span>}
     </div>
   );

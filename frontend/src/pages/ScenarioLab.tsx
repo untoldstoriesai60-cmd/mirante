@@ -2,8 +2,8 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Play } from "lucide-react";
 import { api } from "../lib/api";
-import { useAsync } from "../lib/hooks";
-import { fmt, fmtDateTime } from "../lib/format";
+import { useAsync, useCanAnalyze } from "../lib/hooks";
+import { fmt, fmtDate, fmtDateTime } from "../lib/format";
 import type { EntitySummary } from "../lib/types";
 import { Badge, Button, Card, ErrorBox, Loading, Page, Stat } from "../components/ui";
 import { EChart, axisStyle } from "../components/EChart";
@@ -11,6 +11,7 @@ import { EChart, axisStyle } from "../components/EChart";
 type Band = { central: number[]; p10: number[]; p50: number[]; p90: number[] };
 interface MacroResult {
   base: Record<string, number>;
+  referencias?: Record<string, { indicator: string; date: string | null }>;
   meses: number[];
   ipca: Band;
   pib: Band;
@@ -26,10 +27,11 @@ interface LogResult {
   componentes_depois: number;
 }
 interface FireResult {
+  aviso?: string;
   multiplicador: number;
   limiar: number;
-  ativos_acima_limiar_base: number;
-  ativos_acima_limiar_media: number;
+  ativos_acima_limiar_base: number | null;
+  ativos_acima_limiar_media: number | null;
   distribuicao: number[];
   ativos: { id: string; name: string; type: string; score_base: number; score_estressado: number; prob_acima_limiar: number }[];
 }
@@ -61,38 +63,71 @@ function Slider({ label, value, set, min, max, step = 1, unit }: { label: string
   );
 }
 
-function Macro() {
+type Kind = "macro" | "logistica" | "queimadas";
+interface Saved {
+  id: number; kind: Kind; name: string; created_at: string; created_by: string;
+  params: Record<string, unknown>;
+}
+interface Panel<T> { saved?: T; onSave: () => void }
+
+function useSimulation<T>(kind: Kind, { saved, onSave }: Panel<T>) {
+  const canAnalyze = useCanAnalyze();
+  const [res, setRes] = useState(saved);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const simulate = async (name: string, params: Record<string, unknown>) => {
+    if (!canAnalyze || busy) return;
+    setBusy(true);
+    setRes(undefined);
+    setError(undefined);
+    try {
+      const r = await api.post<{ result: T }>(`/scenarios/${kind}/run`, { name, params });
+      setRes(r.result);
+      onSave();
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return { res, simulate, error, disabled: busy || !canAnalyze };
+}
+
+function Macro(props: Panel<MacroResult>) {
   const [selic, setSelic] = useState(1);
   const [cambio, setCambio] = useState(10);
   const [comm, setComm] = useState(0);
   const [fiscal, setFiscal] = useState(0);
   const [meses, setMeses] = useState(24);
-  const [res, setRes] = useState<MacroResult | null>(null);
-  const [busy, setBusy] = useState(false);
-  const run = async () => {
-    setBusy(true);
-    const r = await api.post<{ result: MacroResult }>("/scenarios/macro/run", {
-      name: `Macro: Selic ${selic}pp, câmbio ${cambio}%, commodities ${comm}%, fiscal ${fiscal}pp`,
-      params: { selic_delta_pp: selic, cambio_pct: cambio, commodities_pct: comm, fiscal_pp: fiscal, horizonte_meses: meses, simulacoes: 1000 },
-    });
-    setRes(r.result);
-    setBusy(false);
-  };
+  const { res, simulate, error, disabled } = useSimulation("macro", props);
+  const run = () => simulate(
+    `Macro · Selic ${selic}pp, câmbio ${cambio}%, commodities ${comm}%, fiscal ${fiscal}pp`,
+    { selic_delta_pp: selic, cambio_pct: cambio, commodities_pct: comm, fiscal_pp: fiscal, horizonte_meses: meses, simulacoes: 1000 },
+  );
   return (
-    <div className="grid" style={{ gridTemplateColumns: "300px minmax(0,1fr)" }}>
-      <Card title="Choques">
+    <div className={props.saved ? "stack" : "grid scenario-grid"}>
+      {!props.saved && <Card title="Choques">
         <div className="stack">
           <Slider label="Selic" value={selic} set={setSelic} min={-5} max={5} step={0.25} unit="p.p." />
           <Slider label="Câmbio (R$/US$)" value={cambio} set={setCambio} min={-30} max={40} unit="%" />
           <Slider label="Commodities" value={comm} set={setComm} min={-40} max={40} unit="%" />
           <Slider label="Impulso fiscal" value={fiscal} set={setFiscal} min={-3} max={3} step={0.25} unit="p.p. PIB" />
           <label>Horizonte: {meses} meses<input type="range" min={6} max={48} value={meses} onChange={(e) => setMeses(+e.target.value)} /></label>
-          <Button variant="primary" onClick={run} disabled={busy}><Play size={14} /> Simular (1.000 Monte Carlo)</Button>
+          <Button variant="primary" onClick={run} disabled={disabled}><Play size={14} /> Simular (1.000 Monte Carlo)</Button>
         </div>
-      </Card>
+      </Card>}
       <div className="stack">
-        {!res ? <Card><span className="muted">Ajuste os choques e rode a simulação. Os valores de base vêm das séries do BCB e do Banco Mundial já coletadas.</span></Card> : (
+        <ErrorBox error={error} />
+        {!res ? <Card><span className="muted">Ajuste os choques e rode a simulação. Indicadores ainda sem coleta usam valores de exemplo.</span></Card> : (
           <>
+            <Card title="Origem das premissas">
+              {res.referencias ? Object.entries(res.referencias).map(([key, ref]) => (
+                <div className="list-item small wrap" key={key}>
+                  <span>{ref.indicator} · {fmt(res.base[key])}</span>
+                  {ref.date ? <span>{fmtDate(ref.date)}</span> : <Badge color="#fbbf24">Valor de exemplo</Badge>}
+                </div>
+              )) : <span className="muted">Simulação antiga sem registro das fontes.</span>}
+            </Card>
             <div className="grid g4">
               <Stat label="IPCA 12m base" value={`${fmt(res.base.ipca_12m)}%`} />
               <Stat label={`IPCA ao fim (central)`} value={`${fmt(res.ipca.central.at(-1))}%`} hint={`p10 ${fmt(res.ipca.p10.at(-1))} · p90 ${fmt(res.ipca.p90.at(-1))}`} accent="#f59e0b" />
@@ -111,7 +146,7 @@ function Macro() {
   );
 }
 
-function Logistics() {
+function Logistics(props: Panel<LogResult>) {
   const nodes = useAsync(async () => {
     const [p, c] = await Promise.all([
       api.get<{ items: EntitySummary[] }>("/entities", { type: "porto", limit: 100 }),
@@ -120,11 +155,11 @@ function Logistics() {
     return [...p.items, ...c.items];
   }, []);
   const [sel, setSel] = useState<string[]>(["porto:santos"]);
-  const [res, setRes] = useState<LogResult | null>(null);
-  const run = async () => setRes((await api.post<{ result: LogResult }>("/scenarios/logistica/run", { name: `Interrupção: ${sel.join(", ")}`, params: { remover: sel } })).result);
+  const { res, simulate, error, disabled } = useSimulation("logistica", props);
+  const run = () => simulate(`Interrupção · ${sel.join(", ")}`, { remover: sel });
   return (
-    <div className="grid" style={{ gridTemplateColumns: "300px minmax(0,1fr)" }}>
-      <Card title="Interromper nós da rede">
+    <div className={props.saved ? "stack" : "grid scenario-grid"}>
+      {!props.saved && <Card title="Interromper nós da rede">
         {nodes.loading ? <Loading /> : (
           <div className="stack" style={{ gap: 4, maxHeight: 460, overflowY: "auto" }}>
             {nodes.data?.map((n) => (
@@ -135,9 +170,10 @@ function Logistics() {
             ))}
           </div>
         )}
-        <div style={{ marginTop: 10 }}><Button variant="primary" onClick={run} disabled={!sel.length}><Play size={14} /> Simular interrupção</Button></div>
-      </Card>
+        <div style={{ marginTop: 10 }}><Button variant="primary" onClick={run} disabled={disabled || !sel.length}><Play size={14} /> Simular interrupção</Button></div>
+      </Card>}
       <div className="stack">
+        <ErrorBox error={error} />
         {!res ? <Card><span className="muted">Selecione portos ou corredores e veja quais UFs perdem a rota mais curta até um porto.</span></Card> : (
           <>
             <div className="grid g3">
@@ -169,11 +205,11 @@ function Logistics() {
   );
 }
 
-function Fires() {
+function Fires(props: Panel<FireResult>) {
   const [mult, setMult] = useState(2);
   const [limiar, setLimiar] = useState(30);
-  const [res, setRes] = useState<FireResult | null>(null);
-  const run = async () => setRes((await api.post<{ result: FireResult }>("/scenarios/queimadas/run", { name: `Queimadas x${mult}`, params: { multiplicador: mult, limiar, simulacoes: 500 } })).result);
+  const { res, simulate, error, disabled } = useSimulation("queimadas", props);
+  const run = () => simulate(`Queimadas x${mult}`, { multiplicador: mult, limiar, simulacoes: 500 });
   const hist = useMemo(() => {
     if (!res) return null;
     const counts: Record<number, number> = {};
@@ -186,17 +222,20 @@ function Fires() {
     };
   }, [res]);
   return (
-    <div className="grid" style={{ gridTemplateColumns: "300px minmax(0,1fr)" }}>
-      <Card title="Estresse de queimadas">
+    <div className={props.saved ? "stack" : "grid scenario-grid"}>
+      {!props.saved && <Card title="Estresse de queimadas">
         <div className="stack">
           <label>Multiplicador de intensidade: ×{mult}<input type="range" min={0.5} max={5} step={0.5} value={mult} onChange={(e) => setMult(+e.target.value)} /></label>
           <label>Limiar de alerta (score): {limiar}<input type="range" min={10} max={70} step={5} value={limiar} onChange={(e) => setLimiar(+e.target.value)} /></label>
-          <Button variant="primary" onClick={run}><Play size={14} /> Simular</Button>
+          <Button variant="primary" onClick={run} disabled={disabled}><Play size={14} /> Simular</Button>
           <span className="muted small">Usa os focos do INPE próximos de cada ativo e aplica incerteza log-normal sobre o multiplicador.</span>
         </div>
-      </Card>
+      </Card>}
       <div className="stack">
-        {!res ? <Card><span className="muted">Rode o conector INPE no Data Hub e depois simule cenários de agravamento.</span></Card> : (
+        <ErrorBox error={error} />
+        {!res ? <Card><span className="muted">Rode o conector INPE no Data Hub e depois simule cenários de agravamento.</span></Card> : res.aviso ? (
+          <Card><p>{res.aviso}</p><Link to="/data">Verificar coletas</Link></Card>
+        ) : (
           <>
             <div className="grid g3">
               <Stat label="Ativos acima do limiar hoje" value={res.ativos_acima_limiar_base} />
@@ -224,26 +263,50 @@ function Fires() {
 }
 
 export default function ScenarioLab() {
-  const [tab, setTab] = useState<"macro" | "logistica" | "queimadas">("macro");
-  const saved = useAsync(() => api.get<{ id: number; name: string; kind: string; created_at: string; created_by: string }[]>("/scenarios"), [tab]);
-  const [error] = useState<string>();
+  const [tab, setTab] = useState<Kind>("macro");
+  const [selected, setSelected] = useState<Saved>();
+  const canAnalyze = useCanAnalyze();
+  const saved = useAsync(() => api.get<Saved[]>("/scenarios"), []);
+  const previous = useAsync(() => selected
+    ? api.get<{ result: MacroResult | LogResult | FireResult }>(`/scenarios/${selected.id}`)
+    : Promise.resolve(undefined), [selected?.id]);
+  const labels = { macro: "Macroeconomia", logistica: "Rede logística", queimadas: "Queimadas × infraestrutura" };
+  const result = selected ? previous.data?.result : undefined;
+  const show = (kind: Kind, item?: Saved) => {
+    setTab(kind);
+    setSelected(item);
+    previous.setData(undefined);
+    document.querySelector("main")?.scrollTo(0, 0);
+  };
+
   return (
     <Page title="Scenario Lab" subtitle="Simulação de cenários macroeconômicos, logísticos e ambientais com premissas explícitas e reprodutíveis.">
-      <ErrorBox error={error} />
+      <ErrorBox error={saved.error ?? previous.error} />
       <div className="tabs">
-        <button className={`tab${tab === "macro" ? " active" : ""}`} onClick={() => setTab("macro")}>Macroeconomia</button>
-        <button className={`tab${tab === "logistica" ? " active" : ""}`} onClick={() => setTab("logistica")}>Rede logística</button>
-        <button className={`tab${tab === "queimadas" ? " active" : ""}`} onClick={() => setTab("queimadas")}>Queimadas × infraestrutura</button>
+        {(Object.keys(labels) as Kind[]).map((key) => (
+          <button key={key} className={tab === key ? "tab active" : "tab"} onClick={() => show(key)}>{labels[key]}</button>
+        ))}
       </div>
-      {tab === "macro" && <Macro />}
-      {tab === "logistica" && <Logistics />}
-      {tab === "queimadas" && <Fires />}
+      {!canAnalyze && <span className="muted">Consulte os cenários salvos. Novas simulações requerem acesso de analista.</span>}
+      {selected && <Card title={`Cenário #${selected.id} · ${selected.name}`} extra={<Button small onClick={() => show(tab)}>Voltar ao simulador</Button>}>
+        <span className="muted small">Resultado salvo em {fmtDateTime(selected.created_at)} por {selected.created_by}</span>
+        <details><summary>Parâmetros da simulação</summary><pre className="code">{JSON.stringify(selected.params, null, 2)}</pre></details>
+      </Card>}
+      {selected && !result ? previous.loading && <Loading /> : (
+        <div key={selected?.id ?? "novo"}>
+          {tab === "macro" && <Macro saved={result as MacroResult | undefined} onSave={saved.reload} />}
+          {tab === "logistica" && <Logistics saved={result as LogResult | undefined} onSave={saved.reload} />}
+          {tab === "queimadas" && <Fires saved={result as FireResult | undefined} onSave={saved.reload} />}
+        </div>
+      )}
       <Card title="Cenários salvos">
         <div className="list">
-          {saved.data?.slice(0, 10).map((s) => (
-            <div key={s.id} className="list-item small">
+          {saved.data?.map((s) => (
+            <div key={s.id} className="list-item small wrap">
               <span>#{s.id} {s.name}</span>
-              <span className="row gap-sm"><Badge>{s.kind}</Badge><span className="muted">{s.created_by} · {fmtDateTime(s.created_at)}</span></span>
+              <span className="row gap-sm wrap"><Badge>{s.kind}</Badge><span className="muted">{s.created_by} · {fmtDateTime(s.created_at)}</span>
+                <Button small disabled={s.id === selected?.id} onClick={() => show(s.kind, s)}>Abrir cenário</Button>
+              </span>
             </div>
           ))}
           {saved.data?.length === 0 && <span className="muted">Nenhum cenário salvo ainda.</span>}

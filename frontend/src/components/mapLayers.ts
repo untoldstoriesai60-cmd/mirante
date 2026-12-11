@@ -25,7 +25,7 @@ function setData(map: MLMap, id: string, data: FC) {
 }
 
 /** Adiciona todas as camadas da plataforma ao mapa (dados vindos da API local). */
-export async function loadLayers(map: MLMap, opts: { days: number; onSelect?: (id: string) => void }) {
+export async function loadLayers(map: MLMap, opts: { days: number; onSelect?: (id: string) => void; disposed: () => boolean }) {
   const [fires, quakes, natural, ents, corridors] = await Promise.all([
     api.get<FC>("/geo/events", { kind: "fire", days: opts.days }),
     api.get<FC>("/geo/events", { kind: "earthquake", days: Math.max(opts.days, 30) }),
@@ -33,11 +33,16 @@ export async function loadLayers(map: MLMap, opts: { days: number; onSelect?: (i
     api.get<FC>("/geo/entities", { types: "uf,usina,porto,aeroporto" }),
     api.get<FC>("/geo/logistics"),
   ]);
+  if (opts.disposed()) return;
+  const refreshing = Boolean(map.getLayer("fires"));
   setData(map, "fires", fires);
   setData(map, "quakes", quakes);
   setData(map, "natural", natural);
   setData(map, "entities", ents);
   setData(map, "corridors", corridors);
+
+  const counts = { fires: fires.features.length, quakes: quakes.features.length, natural: natural.features.length, entities: ents.features.length };
+  if (refreshing) return counts;
 
   const add = (layer: maplibregl.LayerSpecification) => {
     if (!map.getLayer(layer.id)) map.addLayer(layer);
@@ -103,17 +108,37 @@ export async function loadLayers(map: MLMap, opts: { days: number; onSelect?: (i
         : `<b>${esc(p.title)}</b><br/><span style="color:#8f8f8f">${esc(p.source)} · ${new Date(String(p.time)).toLocaleString("pt-BR")}</span>` +
           (p.magnitude ? `<br/>Magnitude/FRP: ${esc(p.magnitude)}` : "") +
           (p.bioma ? `<br/>Bioma: ${esc(p.bioma)}` : "") +
-          (p.url ? `<br/><a href="${esc(p.url)}" target="_blank" rel="noreferrer">fonte ↗</a>` : "");
+          (/^https?:\/\//i.test(String(p.url)) ? `<br/><a href="${esc(p.url)}" target="_blank" rel="noreferrer">fonte ↗</a>` : "");
       popup.setLngLat(e.lngLat).setHTML(html).addTo(map);
       if (isEntity && opts.onSelect) opts.onSelect(String(p.id));
     });
     map.on("mouseenter", id, () => (map.getCanvas().style.cursor = "pointer"));
     map.on("mouseleave", id, () => (map.getCanvas().style.cursor = ""));
   }
-  return { fires: fires.features.length, quakes: quakes.features.length, natural: natural.features.length, entities: ents.features.length };
+  return counts;
 }
 
 export function setLayerVisible(map: MLMap, key: LayerKey, visible: boolean) {
   const ids = key === "fires" ? ["fires", "fires-heat"] : [key];
   for (const id of ids) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", visible ? "visible" : "none");
+}
+
+/** Exporta as camadas inteiras carregadas pela API, inclusive feições fora da tela. */
+export async function exportLayers(map: MLMap, visible: Record<LayerKey, boolean>) {
+  const features: GeoJSON.Feature[] = [];
+  for (const source of ["entities", "corridors", "fires", "quakes", "natural"]) {
+    const data = await (map.getSource(source) as maplibregl.GeoJSONSource).getData();
+    if (data.type !== "FeatureCollection") continue;
+    for (const feature of data.features) {
+      const key: LayerKey = source === "entities" ? feature.properties?.type : source;
+      if (visible[key]) features.push({ ...feature, properties: { ...feature.properties, camada: key } });
+    }
+  }
+  const blob = new Blob([JSON.stringify({ type: "FeatureCollection", features })], { type: "application/geo+json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "mirante-camadas.geojson";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  return features.length;
 }

@@ -125,6 +125,19 @@ def test_queue_recovery_and_lineage(client, db):
     fire = evidence["evidencias"]["focos"][0]
     assert fire["origin"]["run_id"] == rid and fire["origin"]["original_id"] == "hist-1"
     assert "20240910.csv" in fire["origin"]["url"] and fire["origin"]["fact_date"].startswith(day)
+    records = f"/api/ingest/runs/{rid}/records"
+    batch = client.get(records, params={"kind": "event"}).json()
+    assert batch["next"] is None and batch["counts"]["event"] == 1
+    assert batch["items"][0]["original_id"] == "hist-1"
+    assert batch["items"][0]["snapshot"]["magnitude"] == 100
+    assert all(check["ok"] for check in batch["checks"])
+    first = client.get(records, params={"limit": 1}).json()
+    rest = client.get(records, params={"after": first["next"]}).json()
+    assert len(rest["items"]) == sum(first["counts"].values()) - 1
+    assert all(item["id"] > first["next"] for item in rest["items"])
+    assert client.get(records, params={"kind": "case"}).status_code == 422
+    assert client.get(records, params={"limit": -1}).status_code == 422
+    assert client.get("/api/ingest/runs/999999/records").status_code == 404
     assert fire["dist_km"] > 0
     route.mock(return_value=httpx.Response(200, text=header + row + row.replace("hist-1", "hist-2")))
     ingest.start_run(db, inpe, params, "teste")
@@ -233,3 +246,31 @@ def test_old_database_upgrade(monkeypatch):
         assert incident.asset_name == "Cadastro antigo"
         assert incident.evidence["evidencias"]["focos"][0]["origin"] is None
         assert db.get(Event, "inpe:antigo") is not None
+
+
+@respx.mock
+def test_partial_batch_and_run_filters(client, db):
+    key = "inpe_queimadas"
+    params = {"data_fim": "2024-08-10", "dias": 2}
+    route = respx.get(url__regex=r"https://dataserver-coids\.inpe\.br/.*\.csv")
+    csv = "id,lat,lon,data_hora_gmt,estado,municipio,frp\n"
+    route.mock(side_effect=[httpx.Response(200, text=csv), httpx.Response(404), httpx.Response(404)])
+    rid = ingest.start_run(db, key, params, "teste").id
+    assert ingest.execute_run(rid)
+    batch = client.get(f"/api/ingest/runs/{rid}/records").json()
+    assert batch["checks"][-1] == {"name": "Arquivos diários do INPE", "ok": False, "detail": "1 de 2"}
+    invalid = csv + "invalid,999,-51.7,2024-08-10 10:00:00,PARÁ,ALTAMIRA,100\n"
+    route.mock(return_value=httpx.Response(200, text=invalid))
+    failed = ingest.start_run(db, key, params, "teste").id
+    assert ingest.execute_run(failed)
+    runs = "/api/ingest/runs"
+    assert client.get(runs, params={"status": "error", "connector": key, "limit": 1}).json()[0]["id"] == failed
+    assert client.get(runs, params={"before": failed, "limit": 1}).json()[0]["id"] == rid
+    assert client.get(runs, params={"status": "invalid"}).status_code == 422
+    assert client.get(f"{runs}/{failed}/records").json()["items"] == []
+    try:
+        app.dependency_overrides[current_user] = lambda: User("leitor", ["viewer"])
+        assert client.get(f"{runs}/{rid}/records").status_code == 200
+        assert client.post(f"/api/connectors/{key}/run", json={"params": params}).status_code == 403
+    finally:
+        app.dependency_overrides.clear()

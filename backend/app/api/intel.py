@@ -1,23 +1,24 @@
 """Rotas: IA (copiloto e agentes), Data Hub, analytics, cenários, riscos, governança e automações."""
 
 import json
-from typing import Any
+from typing import Any, Literal
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..auth import POLICIES, ROLES, User, current_user, require
 from ..config import get_settings
 from ..connectors import CONNECTORS, DEFAULT_PIPELINE
 from ..db import get_db
-from ..models import Agent, AuditLog, Indicator, IngestionRun, Scenario
+from ..models import Agent, AuditLog, Indicator, IngestionRun, Scenario, SourceRecord
 from ..services import agents as agents_svc
 from ..services import analytics, copilot, incidents, ingest, llm, risk, scenarios
-from ..services.provenance import iso
+from ..services.provenance import describe, iso
 from ..services.risk import RiskParams
 
 router = APIRouter(prefix="/api")
@@ -62,11 +63,11 @@ def ai_chat(body: ChatIn, db: Session = Depends(get_db), user: User = Depends(re
 
 # --------------------------------------------------------------------------- IA: agentes
 class AgentIn(BaseModel):
-    name: str
+    name: str = Field(min_length=1, max_length=120)
     description: str = ""
     system_prompt: str
     tools: list[str] = []
-    model: str | None = None
+    model: str | None = Field(None, max_length=120)
 
 
 class AgentRunIn(BaseModel):
@@ -90,15 +91,27 @@ def list_agents(db: Session = Depends(get_db), _: User = Depends(current_user)):
     return [_agent_dict(a) for a in db.scalars(select(Agent).order_by(Agent.id))]
 
 
-@router.post("/agents", status_code=201)
-def create_agent(body: AgentIn, db: Session = Depends(get_db), user: User = Depends(require("analyst"))):
+def _save_agent(db: Session, agent: Agent, body: AgentIn):
+    if not body.name.strip() or not body.system_prompt.strip():
+        raise HTTPException(422, "Informe o nome e as instruções do agente.")
     bad = [t for t in body.tools if t not in agents_svc.TOOLS]
     if bad:
         raise HTTPException(400, f"Ferramentas desconhecidas: {bad}")
-    a = Agent(**body.model_dump(), created_by=user.username)
-    db.add(a)
-    db.commit()
-    return _agent_dict(a)
+    for key, value in body.model_dump().items():
+        setattr(agent, key, value)
+    agent.name = agent.name.strip()
+    db.add(agent)
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(409, "Já existe um agente com esse nome.") from exc
+    return _agent_dict(agent)
+
+
+@router.post("/agents", status_code=201)
+def create_agent(body: AgentIn, db: Session = Depends(get_db), user: User = Depends(require("analyst"))):
+    return _save_agent(db, Agent(created_by=user.username), body)
 
 
 @router.put("/agents/{agent_id}")
@@ -106,10 +119,7 @@ def update_agent(agent_id: int, body: AgentIn, db: Session = Depends(get_db), _:
     a = db.get(Agent, agent_id)
     if a is None:
         raise HTTPException(404, "Agente não encontrado")
-    for k, v in body.model_dump().items():
-        setattr(a, k, v)
-    db.commit()
-    return _agent_dict(a)
+    return _save_agent(db, a, body)
 
 
 @router.delete("/agents/{agent_id}")
@@ -152,7 +162,7 @@ def list_connectors(db: Session = Depends(get_db), _: User = Depends(current_use
     out = []
     for c in CONNECTORS.values():
         last = db.scalar(select(IngestionRun).where(IngestionRun.connector == c.info.key)
-                         .order_by(IngestionRun.started_at.desc()).limit(1))
+                         .order_by(IngestionRun.id.desc()).limit(1))
         out.append({**c.info.__dict__, **ingest.freshness(db, c.info.key), "last_run": _run_dict(last) if last else None})
     return out
 
@@ -181,11 +191,17 @@ def run_pipeline(body: PipelineIn | None = None, db: Session = Depends(get_db),
 
 
 @router.get("/ingest/runs")
-def list_runs(limit: int = Query(50, le=500), connector: str | None = None, db: Session = Depends(get_db),
+def list_runs(limit: int = Query(50, ge=1, le=500), connector: str | None = None,
+              status: Literal["queued", "running", "success", "error"] | None = None,
+              before: int | None = Query(None, ge=1), db: Session = Depends(get_db),
               _: User = Depends(current_user)):
     q = select(IngestionRun)
     if connector:
         q = q.where(IngestionRun.connector == connector)
+    if status:
+        q = q.where(IngestionRun.status == status)
+    if before is not None:
+        q = q.where(IngestionRun.id < before)
     return [_run_dict(r) for r in db.scalars(q.order_by(IngestionRun.id.desc()).limit(limit))]
 
 
@@ -195,6 +211,27 @@ def get_run(run_id: int, db: Session = Depends(get_db), _: User = Depends(curren
     if r is None:
         raise HTTPException(404, "Execução não encontrada")
     return _run_dict(r)
+
+
+@router.get("/ingest/runs/{run_id}/records")
+def run_records(run_id: int, kind: Literal["entity", "event", "observation"] | None = None,
+                after: int = Query(0, ge=0), limit: int = Query(25, ge=1, le=100),
+                db: Session = Depends(get_db), _: User = Depends(require("viewer"))):
+    run = db.get(IngestionRun, run_id)
+    if run is None:
+        raise HTTPException(404, "Execução não encontrada")
+    batch = SourceRecord.run_id == run_id
+    counts = dict(db.execute(select(SourceRecord.kind, func.count()).where(batch).group_by(SourceRecord.kind)).all())
+    query = select(SourceRecord).where(batch, SourceRecord.id > after)
+    if kind:
+        query = query.where(SourceRecord.kind == kind)
+    records = db.scalars(query.order_by(SourceRecord.id).limit(limit + 1)).all()
+    return {
+        "counts": counts, "checks": ingest.checks(run, counts),
+        "next": records[limit - 1].id if len(records) > limit else None,
+        "items": [{**describe(item), "kind": item.kind, "key": item.record_key,
+                   "snapshot": item.snapshot, "previous_value": item.previous_value} for item in records[:limit]],
+    }
 
 
 # --------------------------------------------------------------------------- Analytics
@@ -246,10 +283,13 @@ def run_scenario(kind: str, body: ScenarioIn, db: Session = Depends(get_db), use
     runner = scenarios.RUNNERS.get(kind)
     if runner is None:
         raise HTTPException(404, f"Tipo de cenário desconhecido. Opções: {list(scenarios.RUNNERS)}")
-    result = runner(db, body.params)
+    try:
+        result = runner(db, body.params)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise HTTPException(422, "Confira os parâmetros do cenário.") from exc
     sid = None
     if body.save:
-        sc = Scenario(name=body.name or f"{kind} {len(body.params)} parâmetros", kind=kind, params=body.params,
+        sc = Scenario(name=(body.name or f"{kind} {len(body.params)} parâmetros")[:200], kind=kind, params=body.params,
                       result=result, created_by=user.username)
         db.add(sc)
         db.commit()
@@ -260,7 +300,7 @@ def run_scenario(kind: str, body: ScenarioIn, db: Session = Depends(get_db), use
 @router.get("/scenarios")
 def list_scenarios(db: Session = Depends(get_db), _: User = Depends(current_user)):
     return [{"id": s.id, "name": s.name, "kind": s.kind, "params": s.params, "created_by": s.created_by,
-             "created_at": s.created_at.isoformat()}
+             "created_at": iso(s.created_at)}
             for s in db.scalars(select(Scenario).order_by(Scenario.id.desc()).limit(100))]
 
 
@@ -270,7 +310,7 @@ def get_scenario(scenario_id: int, db: Session = Depends(get_db), _: User = Depe
     if s is None:
         raise HTTPException(404, "Cenário não encontrado")
     return {"id": s.id, "name": s.name, "kind": s.kind, "params": s.params, "result": s.result,
-            "created_at": s.created_at.isoformat()}
+            "created_at": iso(s.created_at)}
 
 
 # --------------------------------------------------------------------------- Riscos

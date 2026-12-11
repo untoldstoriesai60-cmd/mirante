@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "cesium/Build/Cesium/Widgets/widgets.css";
 import { api } from "../lib/api";
-import { Loading } from "../components/ui";
+import { ErrorBox, Loading } from "../components/ui";
 
 type FC = GeoJSON.FeatureCollection<GeoJSON.Point>;
 
 /** Globo 3D com CesiumJS usando imagens do OpenStreetMap (sem Cesium ion, sem token). */
 export default function Globe3D() {
   const el = useRef<HTMLDivElement>(null);
+  const [error, setError] = useState<string>();
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -30,16 +31,21 @@ export default function Globe3D() {
       viewer.scene.globe.enableLighting = false;
       viewer.scene.skyAtmosphere!.show = false;
       viewer.scene.globe.showGroundAtmosphere = false;
-      viewer.scene.globe.baseColor = Cesium.Color.BLACK;
+      viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString("#070b10");
       viewer.scene.backgroundColor = Cesium.Color.BLACK;
       viewer.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(-52, -15, 9_000_000), duration: 0 });
 
-      const [ents, quakes, fires] = await Promise.all([
+      const [ents, quakes, fires, states] = await Promise.all([
         api.get<FC>("/geo/entities", { types: "usina,porto,aeroporto" }),
         api.get<FC>("/geo/events", { kind: "earthquake", days: 30 }),
         api.get<FC>("/geo/events", { kind: "fire", days: 2, limit: 4000 }),
+        Cesium.GeoJsonDataSource.load("/br-ufs.geojson", {
+          stroke: Cesium.Color.fromCssColorString("#66849b"), strokeWidth: 1,
+          fill: Cesium.Color.fromCssColorString("#334d62").withAlpha(0.48),
+        }),
       ]);
       if (cancelled || viewer.isDestroyed()) return;
+      viewer.dataSources.add(states);
       const colors: Record<string, import("cesium").Color> = {
         usina: Cesium.Color.fromCssColorString("#facc15"),
         porto: Cesium.Color.fromCssColorString("#f97316"),
@@ -51,12 +57,12 @@ export default function Globe3D() {
         const mw = Number(p.potencia_mw ?? 0);
         viewer.entities.add({
           name: String(p.name),
-          position: Cesium.Cartesian3.fromDegrees(lon, lat),
+          position: Cesium.Cartesian3.fromDegrees(lon, lat, p.type === "usina" ? Math.min(mw, 14000) * 30 : 1000),
           cylinder: p.type === "usina" && mw ? {
             length: Math.min(mw, 14000) * 60, topRadius: 18000, bottomRadius: 18000,
             material: colors.usina.withAlpha(0.8),
           } : undefined,
-          point: p.type !== "usina" ? { pixelSize: 8, color: colors[String(p.type)] ?? Cesium.Color.WHITE } : undefined,
+          point: p.type !== "usina" || !mw ? { pixelSize: 8, color: colors[String(p.type)] ?? Cesium.Color.WHITE } : undefined,
           description: `<p>${p.type}${mw ? ` · ${mw} MW` : ""}</p><p><a href="/entity/${encodeURIComponent(String(p.id))}" target="_top">Abrir ficha</a></p>`,
         });
       }
@@ -79,7 +85,7 @@ export default function Globe3D() {
         pts.add({ position: Cesium.Cartesian3.fromDegrees(lon, lat), pixelSize: 3, color: Cesium.Color.ORANGERED });
       }
       setReady(true);
-    })().catch(console.error);
+    })().catch((e) => { if (!cancelled) setError(String(e)); });
     return () => {
       cancelled = true;
       if (viewer && !viewer.isDestroyed()) viewer.destroy();
@@ -93,7 +99,9 @@ export default function Globe3D() {
         <div className="map-panel">
           <strong>Globo 3D (CesiumJS)</strong>
           <span className="muted small">Colunas amarelas: usinas (altura ∝ potência). Roxo: sismos 30 dias. Laranja: focos de calor 48 h.</span>
-          {!ready && <Loading label="Carregando globo…" />}
+          <span className="muted small">Divisas aproximadas · Natural Earth</span>
+          <ErrorBox error={error} />
+          {!ready && !error && <Loading label="Carregando globo…" />}
           <Link to="/geo">← voltar ao mapa 2D</Link>
         </div>
       </div>

@@ -7,7 +7,7 @@ export const fmt = (v: number | null | undefined, digits = 2) =>
     : new Intl.NumberFormat("pt-BR", { maximumFractionDigits: digits }).format(v);
 export const fmtCompact = (v: number | null | undefined) => (v == null ? "—" : compact.format(v));
 export const fmtInt = (v: number | null | undefined) => (v == null ? "—" : nf.format(Math.round(v)));
-export const fmtDate = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString("pt-BR") : "—");
+export const fmtDate = (iso?: string | null) => (iso ? new Date(/^\d{4}-\d\d-\d\d$/.test(iso) ? iso + "T00:00:00" : iso).toLocaleDateString("pt-BR") : "—");
 export const fmtDateTime = (iso?: string | null) =>
   iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—";
 

@@ -2,7 +2,7 @@
 COMPOSE ?= $(shell command -v podman >/dev/null 2>&1 && echo "podman compose" || echo "docker compose")
 PY ?= backend/.venv/bin/python
 
-.PHONY: help up up-ai up-auth down logs install dev-backend dev-frontend test test-backend test-frontend lint
+.PHONY: help up up-ai up-auth down logs install dev-backend dev-frontend test test-backend test-frontend test-ui lint
 
 help: ## Lista os alvos disponíveis
 	@grep -E "^[a-z-]+:.*##" $(MAKEFILE_LIST) | awk -F ":.*## " "{printf \"  %-15s %s\\n\", \$$1, \$$2}"
@@ -40,5 +40,8 @@ test-backend: lint ## Testes do backend
 
 test-frontend: ## Checagem de tipos e build do frontend
 	cd frontend && npm run build
+
+test-ui: test-frontend ## Fluxos no Chromium com banco temporário (requer Playwright)
+	$(PY) backend/tests/ui_smoke.py
 
 test: test-backend test-frontend ## Todos os testes
