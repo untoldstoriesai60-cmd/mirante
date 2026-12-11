@@ -1,5 +1,6 @@
 """Catálogo de conectores do Data Hub."""
 
+from . import publicos
 from .base import Connector, ConnectorInfo
 from .brasil import aneel_usinas, bcb_sgs, ibge_municipios, ibge_populacao, inpe_queimadas
 from .globais import gdelt_noticias, nasa_eonet, open_meteo, osm_aeroportos, usgs_terremotos, worldbank
@@ -71,6 +72,22 @@ _reg(ConnectorInfo(
     "Aeródromos com código IATA no território brasileiro.",
     "https://wiki.openstreetmap.org/wiki/Overpass_API", "ODbL", "infraestrutura",
     params={"endpoint": "URL do servidor Overpass"}, schedule_hint="mensal"), osm_aeroportos)
+
+_reg(ConnectorInfo(
+    "ibge_ipca", "IBGE — IPCA mensal", "IBGE / SIDRA",
+    "Variação mensal nacional do IPCA nos 12 últimos períodos disponíveis, tabela 1737.",
+    "https://sidra.ibge.gov.br/tabela/1737", "Dados abertos (IBGE)", "economia",
+    schedule_hint="mensal"), publicos.ipca)
+_reg(ConnectorInfo(
+    "tesouro_entes", "Tesouro — Municípios por UF", "Tesouro Nacional / Siconfi",
+    "Quantidade de municípios no cadastro de entes públicos, por UF e Brasil, na data de coleta.",
+    "https://apidatalake.tesouro.gov.br/docs/siconfi/", "Dados abertos (Tesouro Nacional)", "territorio",
+    schedule_hint="mensal"), publicos.siconfi)
+_reg(ConnectorInfo(
+    "brasilapi_feriados", "BrasilAPI — Feriados", "BrasilAPI",
+    "Calendário nacional por ano, disponível nos eventos e na ficha do Brasil.",
+    "https://brasilapi.com.br/docs#tag/Feriados-Nacionais", "Termos da BrasilAPI", "calendario",
+    params={"ano": "Ano com quatro dígitos (padrão atual)"}, schedule_hint="anual"), publicos.feriados)
 
 # Fontes catalogadas para próximas versões (contribuições são bem-vindas — veja docs/conectores.md)
 for key, name, provider, desc, url, lic, cat, status in [

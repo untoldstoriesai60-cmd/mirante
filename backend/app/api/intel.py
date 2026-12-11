@@ -15,7 +15,7 @@ from ..auth import POLICIES, ROLES, User, current_user, require
 from ..config import get_settings
 from ..connectors import CONNECTORS, DEFAULT_PIPELINE
 from ..db import get_db
-from ..models import Agent, AuditLog, Indicator, IngestionRun, Scenario, SourceRecord
+from ..models import Agent, AuditLog, Entity, Indicator, IngestionRun, Observation, Scenario, SourceRecord
 from ..services import agents as agents_svc
 from ..services import analytics, copilot, incidents, ingest, llm, risk, scenarios
 from ..services.provenance import describe, iso
@@ -26,7 +26,9 @@ router = APIRouter(prefix="/api")
 
 # --------------------------------------------------------------------------- IA: copiloto
 class ChatIn(BaseModel):
-    question: str = Field(min_length=1)
+    question: str = Field(min_length=1, max_length=4000)
+    indicator: str | None = Field(None, max_length=80)
+    entity: str = Field("pais:BR", max_length=160)
     case_id: int | None = None
     history: list[dict[str, str]] = []
     model: str | None = None
@@ -44,7 +46,8 @@ def ai_chat(body: ChatIn, db: Session = Depends(get_db), user: User = Depends(re
         item = incidents.find(db, body.case_id, user)
         stream, refs = copilot.case_answer(db, item, body.question, body.model)
     else:
-        stream, refs = copilot.answer_stream(db, body.question, body.history, body.model)
+        stream, refs = copilot.answer_stream(db, body.question, body.history, body.model,
+                                              indicator=body.indicator, entity=body.entity)
 
     def sse():
         yield f"event: refs\ndata: {json.dumps(refs, ensure_ascii=False)}\n\n"
@@ -248,6 +251,18 @@ def analytics_summary(db: Session = Depends(get_db), _: User = Depends(current_u
 def analytics_indicators(db: Session = Depends(get_db), _: User = Depends(current_user)):
     return [{"key": i.key, "label": i.label, "unit": i.unit, "source": i.source, "frequency": i.frequency,
              "description": i.description} for i in db.scalars(select(Indicator).order_by(Indicator.key))]
+
+
+@router.get("/analytics/entities")
+def series_entities(indicators: str = Query(max_length=242), db: Session = Depends(get_db),
+                    _: User = Depends(require("viewer"))):
+    keys = indicators.split(",")
+    if not 1 <= len(keys) <= 3 or not all(keys):
+        raise HTTPException(422, "Escolha de um a três indicadores.")
+    ids = select(Observation.entity_id).where(Observation.indicator.in_(keys)).distinct().subquery()
+    rows = db.execute(select(ids.c.entity_id, Entity.name).outerjoin(Entity, Entity.id == ids.c.entity_id)
+                      .order_by(Entity.name, ids.c.entity_id))
+    return [{"id": key, "name": name or key} for key, name in rows]
 
 
 @router.get("/analytics/series")

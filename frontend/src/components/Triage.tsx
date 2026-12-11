@@ -107,6 +107,7 @@ export default function Triage() {
         {project && <select aria-label="Projeto" value={project.id} onChange={(e) => setParams({ project: e.target.value })}>
           {data?.projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>}
+        {project && <Link className="btn btn-sm" to={`/dashboards?project=${project.id}`}>Painéis</Link>}
         {data?.admin && <Link className="btn btn-sm" to="/governance"><Settings2 size={14} /> Projetos</Link>}
       </div>}>
       <ErrorBox error={error || projects.error} />

@@ -45,6 +45,7 @@ function Members({ project, reload }: { project: Project; reload: () => Promise<
 export default function ProjectSettings() {
   const projects = useAsync(() => api.get<Projects>("/projects"));
   const [name, setName] = useState("");
+  const [demo, setDemo] = useState(false);
   const [uf, setUf] = useState("");
   const [referenceDate, setReferenceDate] = useState("");
   const [error, setError] = useState<string>();
@@ -57,9 +58,12 @@ export default function ProjectSettings() {
     setBusy(true);
     setError(undefined);
     try {
-      const item = await api.post<Project>("/projects", { name: name.trim(), uf: uf || null, reference_date: referenceDate || null });
+      const item = await api.post<Project>("/projects", {
+        name: name.trim(), demo, uf: demo ? null : uf || null, reference_date: demo ? null : referenceDate || null,
+      });
       setSelected(item.id);
       setName("");
+      setDemo(false);
       await projects.reload();
     } catch (err) {
       setError(String(err));
@@ -74,8 +78,11 @@ export default function ProjectSettings() {
         <div className="muted small">Os dados públicos são compartilhados. Os membros têm acesso aos casos, comentários, exportações e resumos do projeto. O papel global limita as ações de cada membro.</div>
         <form className="project-form row wrap gap" onSubmit={create}>
           <label>Nome do projeto<input required value={name} maxLength={120} onChange={(e) => setName(e.target.value)} /></label>
-          <label>UF da usina<input placeholder="Todas" maxLength={2} size={6} value={uf} onChange={(e) => setUf(e.target.value.toUpperCase())} /></label>
-          <label>Data final do histórico (opcional)<input type="date" value={referenceDate} onChange={(e) => setReferenceDate(e.target.value)} /></label>
+          <label className="inline"><input type="checkbox" checked={demo} onChange={(e) => setDemo(e.target.checked)} /> Simulação de Belo Monte</label>
+          {!demo && <>
+            <label>UF da usina<input placeholder="Todas" maxLength={2} size={6} value={uf} onChange={(e) => setUf(e.target.value.toUpperCase())} /></label>
+            <label>Data final do histórico (opcional)<input type="date" value={referenceDate} onChange={(e) => setReferenceDate(e.target.value)} /></label>
+          </>}
           <Button disabled={!name.trim() || busy} variant="primary" type="submit">Criar projeto</Button>
         </form>
         {project && <>

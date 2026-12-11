@@ -40,6 +40,8 @@ services:
       MIRANTE_KEYCLOAK_URL: http://keycloak:8080
       MIRANTE_KEYCLOAK_PUBLIC_URL: http://localhost:8080
       MIRANTE_AUTOMATION_TOKEN: ${MIRANTE_AUTOMATION_TOKEN:-troque-este-token}
+      MIRANTE_IMPORT_APIS:
+      MIRANTE_IMPORT_DATABASES:
       MIRANTE_CORS_ORIGINS: '["http://localhost:3000"]'
     ports:
       - "127.0.0.1:3000:8000"

@@ -53,11 +53,14 @@ def test_copilot_streams_sse(client):
     assert "".join(tokens) == "Olá, Brasil"
 
 
-def test_copilot_reports_offline_llm(client):
+def test_copilot_offline_evidence(client):
     with respx.mock:
         respx.post("http://ollama.test/api/chat").mock(side_effect=httpx.ConnectError("offline"))
-        r = client.post("/api/ai/chat", json={"question": "teste"})
-    assert "event: error" in r.text and "ollama pull" in r.text
+        r = client.post("/api/ai/chat", json={"question": "Porto de Santos"})
+    assert "Modelo indisponível" in r.text and "[1]" in r.text and "porto:santos" in r.text
+    with respx.mock:
+        empty = client.post("/api/ai/chat", json={"question": "xyz999semregistro"})
+    assert "Não encontrei registros" in empty.text
 
 
 def test_agent_editor_validation(client):

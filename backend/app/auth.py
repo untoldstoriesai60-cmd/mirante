@@ -23,9 +23,10 @@ bearer = HTTPBearer(auto_error=False)
 
 ROLES = ["viewer", "analyst", "admin"]
 POLICIES = {
-    "viewer": ["Ler dashboards, mapas, grafo, busca e analytics", "Usar o Copiloto de IA"],
+    "viewer": ["Ler dashboards, mapas, grafo, busca e analytics", "Usar o Copiloto de IA", "Salvar painéis pessoais"],
     "analyst": ["Tudo de viewer", "Executar coletas de dados", "Criar/editar entidades e relações",
-                "Rodar cenários e agentes", "Executar SQL analítico"],
+                "Rodar cenários e agentes", "Executar SQL analítico", "Importar séries",
+                "Compartilhar painéis, executar pipelines e revisar propostas conforme acesso ao projeto"],
     "admin": ["Tudo de analyst", "Editar ontologia (tipos)", "Gerenciar agentes", "Ver trilha de auditoria",
               "Sincronizar grafo AGE"],
 }

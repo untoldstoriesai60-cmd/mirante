@@ -4,6 +4,7 @@ import { Play } from "lucide-react";
 import { api } from "../lib/api";
 import { useAsync, useCanAnalyze } from "../lib/hooks";
 import { Button, Card, DataTable, ErrorBox, Loading, Page } from "../components/ui";
+import SeriesEntity from "../components/SeriesEntity";
 import { EChart, axisStyle } from "../components/EChart";
 
 interface Indicator { key: string; label: string; unit: string; source: string; frequency: string }
@@ -11,7 +12,7 @@ interface Series { label: string; unit: string; source: string; points: [string,
 interface SqlResult { columns: string[]; rows: unknown[][]; elapsed_ms: number }
 
 export default function Analytics() {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const canAnalyze = useCanAnalyze();
   const entity = params.get("entity") ?? "pais:BR";
   const indicators = useAsync(() => api.get<Indicator[]>("/analytics/indicators"), []);
@@ -69,10 +70,14 @@ export default function Analytics() {
             <button key={p} className="badge" onClick={() => setPicked(picked.filter((x) => x !== p))} title="remover">{indicators.data?.find((i) => i.key === p)?.label ?? p} ×</button>
           ))}
         </div>
-        <p className="small muted">Entidade · <Link to={`/entity/${encodeURIComponent(entity)}`}>{entity}</Link></p>
+        <div className="row gap wrap small muted">
+          <SeriesEntity indicators={picked} entity={entity} change={(value) => setParams({ ...Object.fromEntries(params), entity: value })} />
+          <Link to={`/entity/${encodeURIComponent(entity)}`}>{entity}</Link>
+          {picked.map((p) => <Link key={p} to={`/copilot?${new URLSearchParams({ indicator: p, entity })}`}>Consultar {p} no Copilot</Link>)}
+        </div>
         <ErrorBox error={series.error ?? indicators.error} />
         {series.loading && !series.data ? <Loading /> : series.data?.every((s) => s.points.length === 0) ? (
-          <span className="muted">Sem dados para estes indicadores. Rode os conectores do Banco Central, IBGE ou Banco Mundial no Data Hub.</span>
+          <span className="muted">Sem valores para esta seleção. Confira a entidade ou importe dados no Data Hub.</span>
         ) : <EChart option={option} height={340} />}
       </Card>
       <div className="grid sql-grid">

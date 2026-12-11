@@ -20,13 +20,14 @@ O Mirante reúne num só lugar dados públicos reais (IBGE, Banco Central, INPE,
 | --- | --- | --- |
 | **Triagem de queimadas** | Casos por projeto e UF, mapa de evidências, decisões justificadas, histórico, exportação e resumo local | INPE, ANEEL, MapLibre |
 | **Command Center** | KPIs econômicos (Selic, IPCA, dólar), ranking de risco, focos de calor, sismos, notícias e status das coletas | ECharts, MapLibre |
+| **Painéis** | Painéis pessoais ou compartilhados por projeto com gráficos, casos, exposição, coletas e aprovações | React, ECharts |
 | **Geo Intelligence** | Mapa das 27 UFs com ativos, corredores e eventos. Exportação das camadas em GeoJSON | MapLibre GL JS, Natural Earth e OpenStreetMap |
 | **Globo 3D** | As mesmas camadas num globo 3D, sem token Cesium ion | CesiumJS + OSM |
 | **Knowledge Graph** | Rede de relacionamentos, métricas (centralidade, pontes), caminho mínimo e console **Cypher** | Cytoscape.js, NetworkX, Apache AGE |
-| **AI Copilot** | Perguntas em linguagem natural respondidas com contexto dos dados locais (RAG) e streaming | Ollama + Qwen |
+| **AI Copilot** | Perguntas sobre registros locais com citações clicáveis, histórico da série e acesso às coletas | Ollama + Qwen |
 | **Agent Studio** | Agentes configuráveis que usam 11 ferramentas (busca, grafo, séries, risco, cenários, SQL) | LangGraph + tool calling do Ollama |
-| **Data Hub** | Catálogo de conectores, fila, histórico, verificação de lotes e reexecução de falhas | FastAPI, httpx |
-| **Workflow Studio** | Coletas agendadas e alertas de risco como fluxos visuais editáveis | Node-RED |
+| **Data Hub** | Catálogo, fila e histórico de coletas. Importação de CSV, Excel, APIs JSON, SQLite e PostgreSQL | FastAPI, httpx, openpyxl, SQLAlchemy |
+| **Workflow Studio** | Editor visual de pipelines sequenciais com condições e aprovação humana. Agendamento opcional pelo Node-RED | FastAPI, React, Node-RED |
 | **Ontology Engine** | Tipos de entidade, esquemas de propriedades, relações e **ações** executáveis | PostgreSQL (JSONB) |
 | **Analytics** | Séries temporais, comparação de indicadores e console SQL analítico somente-leitura | DuckDB, ECharts |
 | **Scenario Lab** | Choques macroeconômicos (Monte Carlo), interrupção logística e estresse de queimadas | NetworkX, Python |
@@ -99,6 +100,12 @@ Usuários de demonstração do realm `mirante` (senha inicial `mirante`, troca o
 
 > Sem `MIRANTE_AUTH_ENABLED=true` a plataforma roda em **modo local de usuário único** (você é admin). Todas as portas são publicadas apenas em `127.0.0.1`.
 
+## Do indicador à decisão
+
+Experimente o [guia de operações](docs/operacoes.md) com o [CSV fictício de produção no Pará](docs/exemplo-serie.csv). Em **Data Hub → Importar série**, publique os três valores. Confira a fonte no **Copilot**, crie um gráfico em **Painéis** e teste a regra de 20 MW no **Workflow Studio**. O caso só muda quando alguém aprova e justifica a atribuição.
+
+Esse exemplo funciona sem internet, Ollama ou Node-RED. Use uma instância de teste, pois os indicadores importados ficam visíveis em todos os projetos. O guia também explica como cadastrar APIs HTTPS e bancos em modo de leitura.
+
 ## Triagem de queimadas
 
 Em **Command Center → Abrir demonstração**, o administrador cria uma simulação isolada de três focos fictícios perto de Belo Monte, no Pará, em 10/09/2024. A simulação funciona sem serviços externos. Os pontos e as distâncias continuam visíveis quando o mapa base está indisponível.
@@ -157,7 +164,7 @@ backend/.venv/bin/python -m playwright install chromium
 make test-ui
 ```
 
-O teste usa SQLite temporário, dados simulados do INPE e o frontend compilado. Exercita a triagem, o histórico de coletas, o mapa sem acesso ao OpenStreetMap, a exportação GeoJSON, o grafo, os cenários e o SQL. Também confere a largura das telas em um celular.
+O teste usa SQLite temporário, dados simulados do INPE e o frontend compilado. Exercita a triagem, o histórico de coletas, o mapa sem acesso ao OpenStreetMap, a exportação GeoJSON, o grafo, os cenários e o SQL. Também importa um CSV, abre uma citação, salva e recarrega um painel, propõe e aprova a atribuição de um caso. Confere a largura das telas em um celular.
 
 ## Qual computador você precisa?
 
@@ -175,7 +182,9 @@ GPU não é obrigatória: na CPU o Copilot responde, só que mais devagar. Mais 
 
 | Fonte | O que o Mirante coleta | Licença / termos |
 | --- | --- | --- |
-| IBGE (Localidades, SIDRA) | 5.571 municípios, população estimada por UF | Dados abertos |
+| IBGE (Localidades, SIDRA) | 5.571 municípios, população estimada por UF e IPCA mensal nacional | Dados abertos |
+| Tesouro Nacional (Siconfi) | Contagem de municípios cadastrados por UF e Brasil | Dados abertos |
+| BrasilAPI | Feriados nacionais por ano | [Termos da BrasilAPI](https://brasilapi.com.br/docs) |
 | Banco Central (SGS) | Selic, IPCA, IPCA 12m, dólar PTAX, IBC-Br | Dados abertos |
 | INPE (Programa Queimadas) | Focos de calor diários com FRP | Dados abertos |
 | ANEEL (SIGA) | Usinas em operação ≥ 300 MW | Dados abertos |
@@ -194,7 +203,8 @@ Princípios: respeitar os termos e limites de requisição de cada fonte, identi
 
 O que está verificado:
 
-- A suíte de 39 testes passou em SQLite e PostgreSQL 16 com pgvector. Os conectores usam respostas HTTP simuladas nos testes.
+- A suíte de 61 testes passou em SQLite e PostgreSQL 16 com pgvector. Os conectores usam respostas HTTP simuladas nos testes.
+- A importação consultou uma tabela de teste real do PostgreSQL em modo de leitura. A suíte cobre CSV, Excel, SQLite, API JSON simulada, controle de acesso, versões e retomada de pipelines.
 - Em validações anteriores do projeto, foram consultadas as APIs reais de IBGE (municípios e população), Banco Central, INPE, ANEEL, USGS, NASA EONET e Banco Mundial.
 - A imagem da aplicação foi compilada com Docker e executada com SQLite. A triagem foi exercitada no Chromium, da abertura ao encerramento e à exportação. Os fluxos de simulações, SQL, grafo/Cypher, ações da ontologia e Copilot também têm verificações anteriores no navegador.
 - Fluxos do Node-RED 4 carregados e disparando coletas pela API com o token de automação.
@@ -202,7 +212,8 @@ O que está verificado:
 O que ainda **não** foi verificado ou não existe:
 
 - A validação da imagem da aplicação deixou pendentes a composição completa com Keycloak e o build com Podman.
-- Nesta revisão, o ambiente bloqueou requisições externas ao INPE, à ANEEL e ao OpenStreetMap. A cobertura dos testes locais inclui arquivos parciais, erros de ingestão e mapa sem acesso a imagens externas.
+- Os conectores de IPCA do SIDRA, municípios do Siconfi e feriados da BrasilAPI foram testados com respostas simuladas. O ambiente devolveu HTTP 403 nas consultas externas.
+- Em revisões anteriores, o ambiente bloqueou requisições externas ao INPE, à ANEEL e ao OpenStreetMap. A cobertura dos testes locais inclui arquivos parciais, erros de ingestão e mapa sem acesso a imagens externas.
 - **GDELT, Open-Meteo e Overpass** limitam requisições por IP; os conectores têm retentativas, mas podem falhar temporariamente.
 - **IA**: o fluxo (streaming, tool calling, embeddings) foi testado contra um servidor que imita a API do Ollama; a qualidade das respostas depende do modelo que você baixar.
 - **Transparência, dados.gov.br, Copernicus, DataSUS e ANP** estão apenas catalogados.

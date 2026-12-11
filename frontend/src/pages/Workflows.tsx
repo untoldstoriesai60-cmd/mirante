@@ -1,18 +1,20 @@
 import { ExternalLink } from "lucide-react";
 import { api } from "../lib/api";
 import { useAsync } from "../lib/hooks";
-import { Badge, Card, Page } from "../components/ui";
+import { Badge, Card } from "../components/ui";
 
 export default function Workflows() {
   const st = useAsync(() => api.get<{ online: boolean; url: string; tabs?: { id: string; label: string }[]; nodes?: number; error?: string }>("/workflows/nodered"), []);
   const schedules = useAsync(() => api.get<{ connector: string; name: string; schedule_hint: string }[]>("/workflows/schedules"), []);
 
   return (
-    <Page
-      title="Workflow Studio"
-      subtitle="Automações visuais com Node-RED: agendamento de coletas, alertas e integrações via API do Mirante."
-      actions={<a className="btn" href={st.data?.url ?? "http://localhost:1880"} target="_blank" rel="noreferrer"><ExternalLink size={15} /> Abrir Node-RED</a>}
-    >
+    <>
+      <div className="row wrap">
+        <a className="btn" href={st.data?.url ?? "http://localhost:1880"} target="_blank" rel="noreferrer">
+          <ExternalLink size={15} /> Abrir Node-RED
+        </a>
+        <span className="muted">Agende coletas, alertas e integrações com a API do Mirante.</span>
+      </div>
       <div className="grid g3">
         <Card title="Node-RED" extra={<Badge color={st.data?.online ? "#22c55e" : "#ef4444"}>{st.data?.online ? "online" : "offline"}</Badge>}>
           {st.data?.online ? (
@@ -41,6 +43,6 @@ export default function Workflows() {
         </div>
       </Card>
       {st.data?.online && <iframe className="embed" src={st.data.url} title="Node-RED" />}
-    </Page>
+    </>
   );
 }

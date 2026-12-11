@@ -30,6 +30,14 @@ Em **Governance → Projetos de triagem**, um administrador global cadastra o no
 
 Os projetos delimitam os casos e seus históricos. O catálogo de entidades, os dados públicos, as coletas, os indicadores e a análise SQL são compartilhados. O resumo usa o caso selecionado e suas últimas cinco ações. Se o Ollama estiver configurado em outra máquina, os dados do contexto são enviados a esse servidor.
 
+## Painéis, pipelines e decisões
+
+Qualquer membro pode guardar painéis pessoais e ver os compartilhados. Criar um painel compartilhado ou pipeline exige permissão de escrita no projeto. O autor ou um administrador com acesso de escrita pode editar uma configuração compartilhada. Os painéis pessoais só aparecem para o autor.
+
+Com a autenticação ativa, quem inicia uma execução não pode aprová-la ou recusá-la. A revisão requer outro analista do projeto ou administrador. O usuário de automação não pode decidir. No modo individual o usuário local faz a confirmação manual. Toda decisão exige justificativa. O histórico da execução mantém a sequência de blocos original e as decisões, mesmo após a exclusão do pipeline.
+
+Importar exige papel global de analista ou administrador. **Todo analista pode pré-visualizar as fontes cadastradas no servidor e todo usuário com acesso aos indicadores pode ler as séries publicadas.** Cadastre apenas dados públicos ou agregados sem informações pessoais. Prefira uma visão com poucas colunas e uma conta com acesso de leitura restrito. Guarde as credenciais fora do repositório. Veja [como cadastrar as fontes](operacoes.md).
+
 ## Auditoria
 
 Todo `POST`, `PUT`, `PATCH` e `DELETE`, e toda resposta `401`/`403`, é registrado em `audit_log` (usuário, método, caminho, status, duração). Consulte em **Governance** ou `GET /api/governance/audit` (admin).

@@ -8,7 +8,7 @@ import { Badge, Button, Page } from "../components/ui";
 interface Msg {
   role: "user" | "assistant";
   content: string;
-  refs?: { type: string; id: string; name: string; url?: string }[];
+  refs?: { type: string; id: string; name: string; url?: string; run_id?: number; source?: string; fact?: string; indicator?: string; entity?: string }[];
   error?: string;
 }
 
@@ -22,10 +22,54 @@ const SUGGESTIONS = [
 export default function Copilot() {
   const [params] = useSearchParams();
   const caseId = params.get("case");
-  return <Chat key={caseId} caseId={caseId} />;
+  return <Chat key={params.toString()} caseId={caseId} indicator={params.get("indicator")} entity={params.get("entity") ?? "pais:BR"} />;
 }
 
-function Chat({ caseId }: { caseId: string | null }) {
+function Evidence({ message, index }: { message: Msg; index: number }) {
+  const { refs, content } = message;
+  if (!refs?.length) return <>{content}</>;
+  const numbered = !!refs[0].fact;
+  const cited = new Set([...content.matchAll(/\[(\d+)\]/g)].map((v) => Number(v[1])));
+  const target = (n: number) => `ref-${index}-${n}`;
+  const show = (n: number) => {
+    const el = document.getElementById(target(n)) as HTMLDetailsElement | null;
+    if (el) {
+      el.open = true;
+      el.scrollIntoView({ block: "nearest" });
+    }
+  };
+  return <>
+    {numbered ? content.split(/(\[\d+\])/g).map((part, i) => {
+      if (!/^\[\d+\]$/.test(part)) return part;
+      const n = Number(part.slice(1, -1));
+      return refs[n - 1] ?
+        <button className="cite" onClick={() => show(n)} title={refs[n - 1].name} key={i}>{part}</button> :
+        <span key={i} style={{ color: "var(--brand)" }}>{part} sem referência</span>;
+    }) : content}
+    <div className="citations">
+      <strong className="small">Evidências consultadas · {refs.length}</strong>
+      {refs.map((r, i) => (
+        <details key={i} id={target(i + 1)}>
+          <summary>
+            {numbered && <span className={cited.has(i + 1) ? "cited" : "muted"}>[{i + 1}] </span>}
+            {r.name}{r.source && <span className="muted"> · {r.source}</span>}
+          </summary>
+          {r.fact && <p>{r.fact}</p>}
+          <div className="row gap wrap">
+            {(r.type === "entity" || r.type === "risk") && <Link to={`/entity/${encodeURIComponent(r.id)}`}>Ficha da entidade</Link>}
+            {r.type === "case" && <Link to={`/cases/${r.id}`}>Abrir caso</Link>}
+            {r.type === "summary" && <Link to="/">Visão nacional</Link>}
+            {r.indicator && r.entity && <Link to={`/analytics?${new URLSearchParams({ indicator: r.indicator, entity: r.entity })}`}>Ver série</Link>}
+            {r.run_id && <Link to={`/data?run=${r.run_id}`}>Coleta #{r.run_id}</Link>}
+            {r.url && /^https?:\/\//i.test(r.url) && <a href={r.url} target="_blank" rel="noreferrer">Fonte externa ↗</a>}
+          </div>
+        </details>
+      ))}
+    </div>
+  </>;
+}
+
+function Chat({ caseId, indicator, entity }: { caseId: string | null; indicator: string | null; entity: string }) {
   const status = useAsync(() => api.get<{ online: boolean; chat_model: string; models: string[]; error?: string }>("/ai/status"), []);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -42,7 +86,7 @@ function Chat({ caseId }: { caseId: string | null }) {
     abort.current = new AbortController();
     const update = (fn: (m: Msg) => Msg) => setMsgs((all) => [...all.slice(0, -1), fn(all[all.length - 1])]);
     try {
-      await api.stream("/ai/chat", { question, history, case_id: caseId }, (ev, data) => {
+      await api.stream("/ai/chat", { question, history, case_id: caseId, indicator, entity }, (ev, data) => {
         if (ev === "refs") update((m) => ({ ...m, refs: data as Msg["refs"] }));
         if (ev === "token") update((m) => ({ ...m, content: m.content + (data as string) }));
         if (ev === "error") update((m) => ({ ...m, error: data as string }));
@@ -58,7 +102,7 @@ function Chat({ caseId }: { caseId: string | null }) {
   return (
     <Page
       title="AI Copilot"
-      subtitle={caseId ? "Confira as evidências e revise a análise antes de decidir." : "Assistente contextual com o modelo configurado no Ollama."}
+      subtitle={caseId ? "Confira as evidências e revise a análise antes de decidir." : "Confira os registros citados antes de usar uma conclusão do modelo."}
       actions={
         <Badge color={status.data?.online ? "#22c55e" : "#ef4444"}>
           {status.data?.online ? `Ollama · ${status.data.chat_model}` : "Ollama offline"}
@@ -76,11 +120,16 @@ function Chat({ caseId }: { caseId: string | null }) {
               <span className="muted small">O resumo dos registros também funciona sem o Ollama.</span>
             </div>
           )}
-          {!caseId && msgs.length === 0 && (
+          {indicator && !caseId && <div className="row gap wrap">
+            <Badge>{indicator} · {entity}</Badge>
+            <Link to="/copilot">Limpar contexto</Link>
+            {!msgs.length && <Button onClick={() => ask("Resuma a evolução desta série e cite as datas e os valores disponíveis.")}>Resumir série</Button>}
+          </div>}
+          {!caseId && !indicator && msgs.length === 0 && (
             <div className="stack" style={{ maxWidth: 760 }}>
               <span className="muted">
                 O copiloto recupera entidades, indicadores e eventos da base local (RAG) e responde com o modelo configurado.
-                {!status.data?.online && " Instale o Ollama e rode `ollama pull qwen2.5:7b` para ativá-lo."}
+                {!status.data?.online && " Sem o modelo, a consulta lista as evidências encontradas na base local."}
               </span>
               <div className="suggestions">
                 {SUGGESTIONS.map((s) => (
@@ -91,20 +140,8 @@ function Chat({ caseId }: { caseId: string | null }) {
           )}
           {msgs.map((m, i) => (
             <div key={i} className={`msg ${m.role}`}>
-              {m.content || (m.role === "assistant" && busy && i === msgs.length - 1 ? "…" : "")}
+              {!m.content && busy && i === msgs.length - 1 ? "…" : <Evidence message={m} index={i} />}
               {m.error && <div className="error-box" style={{ marginTop: 8 }}>{m.error}</div>}
-              {m.refs && m.refs.length > 0 && (
-                <div className="row wrap gap-sm" style={{ marginTop: 10 }}>
-                  <span className="muted small">Contexto:</span>
-                  {m.refs.slice(0, 8).map((r) =>
-                    r.type === "entity" ? (
-                      <Link key={r.id} to={`/entity/${encodeURIComponent(r.id)}`} className="badge">{r.name}</Link>
-                    ) : (
-                      <a key={r.type + r.id} href={r.url} target="_blank" rel="noreferrer" className="badge ellipsis" style={{ maxWidth: 240 }}>{r.name}</a>
-                    ),
-                  )}
-                </div>
-              )}
             </div>
           ))}
           <div ref={endRef} />

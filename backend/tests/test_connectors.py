@@ -86,3 +86,33 @@ def test_connector_catalog(client):
     cat = {c["key"]: c for c in client.get("/api/connectors").json()}
     assert cat["inpe_queimadas"]["status"] == "ready"
     assert cat["transparencia"]["status"] == "requires_key"
+
+
+@respx.mock
+def test_siconfi_pages_and_unique_municipalities(db):
+    route = respx.get(url__regex=r"https://apidatalake\.tesouro\.gov\.br/.*")
+    belem = {"esfera": "M", "uf": "PA", "cod_ibge": 1501402}
+    route.side_effect = [
+        httpx.Response(200, json={"items": [belem, {"esfera": "E", "uf": "PA", "cod_ibge": 15}], "hasMore": True}),
+        httpx.Response(200, json={"items": [belem, {"esfera": "M", "uf": "RJ", "cod_ibge": 3304557}], "hasMore": False}),
+    ]
+    run = _run(db, "tesouro_entes")
+    assert run.status == "success", run.message
+    assert route.calls[1].request.url.params["offset"] == "2"
+    rows = db.scalars(select(Observation).where(Observation.indicator == "tesouro.municipios_siconfi"))
+    assert {row.entity_id: row.value for row in rows} == {"uf:PA": 1, "uf:RJ": 1, "pais:BR": 2}
+
+
+@respx.mock
+def test_feriados_repeat_and_wrong_year(db):
+    route = respx.get("https://brasilapi.com.br/api/feriados/v1/2026")
+    day = {"date": "2026-01-01", "name": "Confraternização Universal", "type": "national"}
+    route.mock(return_value=httpx.Response(200, json=[day, day]))
+    for _ in range(2):
+        run = _run(db, "brasilapi_feriados", {"ano": "2026"})
+        assert run.status == "success" and run.stats["feriados"] == 1
+    event = db.get(Event, "brasilapi:2026-01-01")
+    assert event.entity_id == "pais:BR" and event.properties["data"] == day["date"]
+    route.mock(return_value=httpx.Response(200, json=[{**day, "date": "2025-01-01"}]))
+    assert _run(db, "brasilapi_feriados", {"ano": "2026"}).status == "error"
+    assert db.get(Event, "brasilapi:2025-01-01") is None

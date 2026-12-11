@@ -58,7 +58,7 @@ def freshness(db: Session, key: str) -> dict:
     return {"last_success": None, "stale": True, "run_id": None}
 
 
-def enqueue(db: Session, requests: dict[str, dict[str, Any]], user: str) -> list[IngestionRun]:
+def enqueue(db: Session, requests: dict[str, dict[str, Any]], user: str, *, commit: bool = True) -> list[IngestionRun]:
     for key in requests:
         if key not in CONNECTORS:
             raise KeyError(key)
@@ -74,7 +74,10 @@ def enqueue(db: Session, requests: dict[str, dict[str, Any]], user: str) -> list
             run = IngestionRun(connector=key, params=params, triggered_by=user, status="queued")
             db.add(run)
         runs.append(run)
-    db.commit()
+    if commit:
+        db.commit()
+    else:
+        db.flush()
     return runs
 
 
@@ -167,7 +170,13 @@ def worker(enabled: bool):
     stop = threading.Event()
 
     def consume():
+        from .operations import resume_ready
+
         while not stop.is_set():
+            try:
+                resume_ready()
+            except Exception:
+                log.exception("Falha na retomada dos pipelines")
             try:
                 if execute_run():
                     continue

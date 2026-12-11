@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import ImportWizard from "../components/ImportWizard";
 import { RunDetail, RunHistory, RunStatus } from "../components/RunHistory";
 import { ExternalLink, Play, PlayCircle } from "lucide-react";
 import { api } from "../lib/api";
@@ -57,6 +58,7 @@ export default function DataHub() {
   const history = params.get("view") === "runs" || id > 0;
   const connectors = useAsync(() => api.get<Connector[]>("/connectors"), [], history ? undefined : 8000);
   const canAnalyze = useCanAnalyze();
+  const importing = params.get("view") === "import" && canAnalyze && !id;
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -94,12 +96,13 @@ export default function DataHub() {
       actions={canAnalyze && <Button variant="primary" disabled={busy} onClick={() => run()}><PlayCircle size={15} /> Rodar pipeline padrão</Button>}
     >
       <div className="tabs">
-        <Link className={history ? "tab" : "tab active"} to="/data">Conectores ({all.length})</Link>
+        <Link className={history || importing ? "tab" : "tab active"} to="/data">Conectores ({all.length})</Link>
         <Link className={history ? "tab active" : "tab"} to={`/data?${list}`}>Execuções</Link>
+        {canAnalyze && <Link className={importing ? "tab active" : "tab"} to="/data?view=import">Importar série</Link>}
       </div>
       <ErrorBox error={error ?? connectors.error} />
       {!canAnalyze && <span className="small muted">Somente analistas e administradores podem iniciar coletas.</span>}
-      {id > 0 ? (
+      {importing ? <ImportWizard /> : id > 0 ? (
         <>
           <Link to={`/data?${list}`}>← Voltar ao histórico</Link>
           <RunDetail key={id} id={id} busy={busy} retry={(r) => run(r.connector, r.params)} />

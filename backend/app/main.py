@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .api import cases, core, intel
+from .api import cases, core, imports, intel, operations
 from .auth import AuditMiddleware
 from .config import get_settings
 from .db import SessionLocal, init_db
@@ -45,6 +45,8 @@ def create_app() -> FastAPI:
     app.include_router(core.router)
     app.include_router(intel.router)
     app.include_router(cases.router)
+    app.include_router(imports.router)
+    app.include_router(operations.router)
 
     # Serve o frontend compilado (modo "tudo em um" sem Node.js em produção)
     dist = (Path(os.environ["MIRANTE_STATIC_DIR"]) if os.environ.get("MIRANTE_STATIC_DIR")

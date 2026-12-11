@@ -136,6 +136,84 @@ def exercise(page: Page, batch: int, params: dict):
     fits()
 
 
+def exercise_workspace(page: Page):
+    page.set_viewport_size({"width": 1440, "height": 960})
+
+    def button(name):
+        page.get_by_role("button", name=name, exact=True).first.click()
+
+    def show(text):
+        expect(page.get_by_text(text, exact=False).first).to_be_visible(timeout=12000)
+
+    def mobile():
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.wait_for_timeout(250)
+        assert page.locator("main").evaluate("e => e.scrollWidth <= e.clientWidth"), page.url
+        page.set_viewport_size({"width": 1440, "height": 960})
+
+    page.goto("/governance")
+    page.get_by_label("Nome do projeto").fill("Painéis de teste")
+    page.get_by_label("Simulação de Belo Monte").check()
+    button("Criar projeto")
+    project = page.get_by_label("Gerenciar projeto")
+    expect(project.locator("option:checked")).to_have_text("Painéis de teste")
+    pid = project.input_value()
+
+    page.goto("/data?view=import")
+    csv = (Path(__file__).resolve().parents[2] / "docs/exemplo-serie.csv").read_text(encoding="utf-8")
+    page.locator('input[type="file"]').set_input_files({
+        "name": "revisao.csv", "mimeType": "text/csv", "buffer": csv.encode(),
+    })
+    button("Gerar prévia")
+    show("Mapeie as colunas")
+    page.get_by_label("Identificador após").fill("producao_demo")
+    page.get_by_label("Nome do indicador").fill("Produção de exemplo")
+    page.get_by_label("Unidade").fill("MW")
+    mobile()
+    button("Publicar série")
+    show("Série publicada")
+    page.get_by_text("Consultar no Copilot").click()
+    button("Resumir série")
+    show("Modelo indisponível")
+    page.locator("button.cite").first.click()
+    show("22,4 MW")
+    show("Ver série")
+    mobile()
+
+    page.goto(f"/dashboards?project={pid}")
+    button("Adicionar bloco")
+    page.get_by_role("combobox", name="Indicador", exact=True).select_option("local.producao_demo")
+    page.get_by_role("combobox", name="Entidade", exact=True).select_option("uf:PA")
+    show("22,4 MW")
+    page.get_by_label("Nome do painel").fill("Painel do Pará")
+    page.get_by_label("Compartilhar com o projeto").check()
+    button("Salvar painel")
+    show("Alterações salvas")
+    page.reload()
+    show("22,4 MW")
+    mobile()
+
+    page.goto(f"/workflows?project={pid}")
+    page.locator(".palette-item").filter(has_text="Testar indicador").click()
+    button_up = page.locator("button[title='Mover para cima']").last
+    button_up.click()
+    page.get_by_role("combobox", name="Indicador", exact=True).select_option("local.producao_demo")
+    page.get_by_role("combobox", name="Entidade", exact=True).select_option("uf:PA")
+    page.get_by_label("Limite", exact=True).fill("20")
+    mobile()
+    button("Salvar pipeline")
+    show("Alterações salvas")
+    button("Executar pipeline")
+    show("Aguardando aprovação")
+    mobile()
+    page.get_by_label("Justificativa da decisão").first.fill("Registros conferidos")
+    button("Aprovar e assumir")
+    show("Concluído")
+    show("Registros conferidos")
+    page.goto(f"/?project={pid}")
+    show("Em análise")
+
+
 def main():
     with TemporaryDirectory() as tmp, socket.socket() as sock:
         os.environ.update(
@@ -166,6 +244,7 @@ def main():
                 page.on("pageerror", lambda e: errors.append(str(e)))
                 page.on("response", lambda r: errors.append(r.url) if r.status >= 400 and r.url.startswith(base) else None)
                 exercise(page, batch, params)
+                exercise_workspace(page)
                 assert not errors, errors
                 browser.close()
             print("Fluxos do Mirante validados no Chromium.")

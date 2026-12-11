@@ -1,3 +1,4 @@
+import { PanelsTopLeft } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
@@ -12,6 +13,7 @@ import type { Status } from "../lib/types";
 const NAV = [
   { group: "Inteligência", items: [
     { to: "/", label: "Command Center", icon: LayoutDashboard, end: true },
+    { to: "/dashboards", label: "Painéis", icon: PanelsTopLeft },
     { to: "/geo", label: "Geo Intelligence", icon: Globe2 },
     { to: "/graph", label: "Knowledge Graph", icon: Network },
     { to: "/search", label: "Universal Search", icon: Search },

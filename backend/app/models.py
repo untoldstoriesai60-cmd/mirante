@@ -226,3 +226,36 @@ class IncidentAction(Base):
     action: Mapped[str] = mapped_column(String(24))
     note: Mapped[str] = mapped_column(Text)
     previous_evidence: Mapped[dict | None] = mapped_column(JSON)
+
+
+class SavedView(Base):
+    """Um painel pessoal ou compartilhado, ou um pipeline visível no projeto."""
+
+    __tablename__ = "saved_views"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(16))
+    name: Mapped[str] = mapped_column(String(100))
+    owner: Mapped[str] = mapped_column(String(120))
+    shared: Mapped[bool] = mapped_column(default=False)
+    items: Mapped[list[dict]] = mapped_column(JSON)
+    version: Mapped[int] = mapped_column(default=1)
+    __mapper_args__ = {"version_id_col": version}
+
+
+class PipelineRun(Base):
+    """Plano congelado no início e decisões preservadas mesmo após editar ou excluir o fluxo."""
+
+    __tablename__ = "pipeline_runs"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), index=True)
+    name: Mapped[str] = mapped_column(String(100))
+    actor: Mapped[str] = mapped_column(String(120))
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    steps: Mapped[list[dict]] = mapped_column(JSON)
+    history: Mapped[list[dict]] = mapped_column(JSON, default=list)
+    status: Mapped[str] = mapped_column(String(16), index=True)
+    batch_id: Mapped[int | None] = mapped_column(ForeignKey("ingestion_runs.id"))
+    proposal: Mapped[dict | None] = mapped_column(JSON)
+    version: Mapped[int] = mapped_column(default=1)
+    __mapper_args__ = {"version_id_col": version}

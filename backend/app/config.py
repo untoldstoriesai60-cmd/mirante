@@ -40,6 +40,10 @@ class Settings(BaseSettings):
     seed_on_startup: bool = True
     ingest_worker: bool = True
 
+    # Endereços e credenciais ficam no servidor. A interface recebe apenas os nomes.
+    import_apis: dict[str, str] = {}
+    import_databases: dict[str, dict[str, str]] = {}
+
 
 @lru_cache
 def get_settings() -> Settings:

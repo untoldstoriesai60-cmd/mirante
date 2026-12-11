@@ -7,8 +7,10 @@ cffi==2.1.1
 charset-normalizer==3.5.3
 click==8.5.1
 cryptography==51.0.1
+defusedxml==0.7.1
 distro==1.9.0
 duckdb==2.0.1
+et-xmlfile==2.0.0
 fastapi==0.167.0
 h11==0.16.0
 httpcore==1.0.9
@@ -29,6 +31,7 @@ langgraph-sdk==0.4.16
 langsmith==0.16.12
 meteorjson==3.13.0
 networkx==3.7
+openpyxl==3.1.5
 opentelemetry-api==1.46.1
 ormsgpack==1.13.1
 packaging==26.4

@@ -14,7 +14,7 @@ const AgentStudio = lazy(() => import("./pages/AgentStudio"));
 const DataHub = lazy(() => import("./pages/DataHub"));
 const Ontology = lazy(() => import("./pages/Ontology"));
 const EntityPage = lazy(() => import("./pages/EntityPage"));
-const Workflows = lazy(() => import("./pages/Workflows"));
+const Operations = lazy(() => import("./pages/Operations"));
 const Analytics = lazy(() => import("./pages/Analytics"));
 const ScenarioLab = lazy(() => import("./pages/ScenarioLab"));
 const Governance = lazy(() => import("./pages/Governance"));
@@ -36,7 +36,8 @@ export default function App() {
             <Route path="data" element={<DataHub />} />
             <Route path="ontology" element={<Ontology />} />
             <Route path="entity/:id" element={<EntityPage />} />
-            <Route path="workflows" element={<Workflows />} />
+            <Route path="workflows" element={<Operations />} />
+            <Route path="dashboards" element={<Operations dashboards />} />
             <Route path="analytics" element={<Analytics />} />
             <Route path="scenarios" element={<ScenarioLab />} />
             <Route path="governance" element={<Governance />} />

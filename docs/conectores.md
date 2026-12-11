@@ -6,6 +6,9 @@ Cada conector busca uma fonte pública e grava no modelo canônico do Mirante (e
 
 | Chave | Fonte | Grava | Frequência sugerida | Observações |
 | --- | --- | --- | --- | --- |
+| `ibge_ipca` | [IBGE SIDRA, tabela 1737](https://sidra.ibge.gov.br/tabela/1737) | série nacional `ibge.ipca_mensal` em % | mensal | últimos 12 períodos, variável 63, data no primeiro dia do mês |
+| `tesouro_entes` | [Tesouro Nacional, Siconfi](https://apidatalake.tesouro.gov.br/docs/siconfi/) | `tesouro.municipios_siconfi` por UF e Brasil | mensal | cadastro paginado, contagem de códigos de município únicos na data da coleta |
+| `brasilapi_feriados` | [BrasilAPI](https://brasilapi.com.br/docs#tag/Feriados-Nacionais) | eventos nacionais `holiday` em `pais:BR` | anual | parâmetro `ano` opcional, padrão do ano atual |
 | `ibge_municipios` | IBGE Localidades | 5.571 entidades `municipio` ligadas às UFs | mensal | parâmetro `uf` restringe a um estado |
 | `ibge_populacao` | IBGE SIDRA (agregado 6579) | série `ibge.populacao` por UF e Brasil | anual | |
 | `bcb_sgs` | Banco Central — SGS | `bcb.selic`, `bcb.ipca`, `bcb.ipca_12m`, `bcb.dolar`, `bcb.ibc_br` | diário | o SGS limita consultas diárias a 10 anos |
@@ -29,6 +32,10 @@ O Data Hub informa a última atualização bem-sucedida. A triagem sinaliza o IN
 A fila reaproveita a execução ativa quando o conector e os parâmetros são iguais. A retomada reprocessa o lote interrompido. Para investigar uma revisão, consulte `GET /api/provenance` com `kind` e `key`. Para `entity` e `event`, use o ID do cadastro. Para `observation`, use a chave composta, por exemplo `inpe.focos|uf:PA|2024-09-10`. A paginação usa `before` com o ID da última versão recebida.
 
 O pipeline padrão (`POST /api/pipelines/run`) roda, nesta ordem: `ibge_populacao`, `bcb_sgs`, `worldbank`, `usgs_terremotos`, `nasa_eonet`, `inpe_queimadas`, `aneel_usinas`, `open_meteo`, `gdelt_noticias`.
+
+Os três conectores de IPCA do IBGE, cadastro do Siconfi e feriados são opcionais. Selecione-os no catálogo ou adicione um bloco **Coletar dados** no Workflow Studio. A validação local usou respostas HTTP simuladas. Confira a primeira execução em **Data Hub → Execuções** antes de usar os resultados. A contagem do Siconfi representa o cadastro de entes municipais, sem valores de receitas ou despesas.
+
+O [guia de operações](operacoes.md) explica como importar suas séries, conferir as fontes e usar um indicador em uma decisão.
 
 ## Histórico e qualidade de um lote
 
