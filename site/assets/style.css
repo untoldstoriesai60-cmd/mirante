@@ -82,7 +82,8 @@ p { margin: 0 0 14px; }
 /* Captura principal */
 .shot { padding-top: 8px; }
 .shot figure { margin: 0; }
-.shot img { border: 1px solid var(--ink); box-shadow: 0 1px 0 var(--rule), 0 24px 48px -28px rgba(22, 21, 15, .45); }
+.shot video { display: block; width: 100%; height: auto; background: #000; }
+.shot img, .shot video { border: 1px solid var(--ink); box-shadow: 0 1px 0 var(--rule), 0 24px 48px -28px rgba(22, 21, 15, .45); }
 figcaption { font: 12px/1.5 var(--mono); color: var(--muted); margin-top: 12px; max-width: 70ch; }
 
 /* Fontes de dados — parede de nomes */

@@ -4,7 +4,9 @@
 
 [Site do projeto](https://mirante-gilt.vercel.app/) · [Documentação](docs/) · [Como contribuir](CONTRIBUTING.md)
 
-![Command Center do Mirante com dados reais](site/assets/img/command.webp)
+![Demonstração do Mirante: mapa de queimadas, globo 3D, grafo, cenários e Copilot com IA local](docs/media/demo.gif)
+
+<sub>Vídeo completo (84 s, com dados reais): [mirante-gilt.vercel.app/assets/video/demo.mp4](https://mirante-gilt.vercel.app/assets/video/demo.mp4)</sub>
 
 O Mirante reúne num só lugar dados públicos reais (IBGE, Banco Central, INPE, ANEEL, NASA, USGS, Banco Mundial, OpenStreetMap, Open-Meteo, GDELT…), um grafo de conhecimento com ontologia própria, mapas 2D/3D, análise de risco, simulação de cenários e um assistente de IA que roda **no seu computador** via Ollama + Qwen. Nenhum serviço pago, nenhuma nuvem contratada: tudo sobe com um comando e abre em `http://localhost:3000`.
 

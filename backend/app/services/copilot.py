@@ -7,8 +7,10 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from ..connectors import CONNECTORS
 from ..models import EntityType, Event, Indicator, Observation, Relation
 from . import llm
+from . import risk as risk_svc
 from .search import text_search
 from .store import normalize
 
@@ -17,8 +19,16 @@ SYSTEM = (
     "computador do usuário. Responda em português do Brasil, de forma objetiva e estruturada. Use SOMENTE o "
     "contexto fornecido e o conhecimento geral consolidado; quando um dado não estiver no contexto, diga isso "
     "claramente e sugira qual conector do Data Hub ativar. Cite a fonte (IBGE, BCB, INPE, USGS, NASA, ANEEL, "
-    "GDELT, Banco Mundial, Open-Meteo, OpenStreetMap) ao mencionar números."
+    "GDELT, Banco Mundial, Open-Meteo, OpenStreetMap) ao mencionar números. Nunca invente indicadores, "
+    "conectores, entidades ou números que não estejam no contexto."
 )
+
+# Palavras que indicam pergunta sobre risco/exposição e sobre tipos de ativo
+_RISK_WORDS = {"risco", "riscos", "exposta", "expostas", "exposto", "expostos", "exposicao", "queimada", "queimadas",
+               "fogo", "incendio", "incendios", "focos", "ameaca", "ameacas", "vulneravel", "vulneraveis", "perigo",
+               "sismo", "sismos", "terremoto", "terremotos", "evento", "eventos"}
+_TYPE_WORDS = {"usina": "usina", "usinas": "usina", "hidreletrica": "usina", "hidreletricas": "usina",
+               "porto": "porto", "portos": "porto", "aeroporto": "aeroporto", "aeroportos": "aeroporto"}
 
 
 def ontology_types(db: Session) -> list[str]:
@@ -44,6 +54,20 @@ def build_context(db: Session, question: str, max_entities: int = 8) -> tuple[st
         parts.append(f"[Entidade {e.id}] {e.name} ({e.type_key}) — {e.description}. Propriedades: {props}. "
                      f"Relações: {', '.join(f'{r.kind}->{r.target_id}' for r in rels)}")
         refs.append({"type": "entity", "id": e.id, "name": e.name})
+    # 1b) ranking de risco quando a pergunta é sobre exposição/risco de ativos
+    asked_types = sorted({_TYPE_WORDS[t] for t in terms if t in _TYPE_WORDS})
+    if terms & _RISK_WORDS or asked_types:
+        top = [r for r in risk_svc.ranking(db, types=asked_types or None, limit=10) if r.get("score")]
+        if top:
+            parts.append("[Ranking de risco por proximidade de eventos (score 0-100; queimadas INPE 7 dias em 50 km, "
+                         "sismos USGS 30 dias em 500 km, eventos NASA EONET 30 dias em 300 km, clima Open-Meteo)]")
+            for r in top:
+                ev = r.get("evidencias", {})
+                comp = ", ".join(f"{k.replace('_', ' ')} {v:g}" for k, v in (r.get("componentes") or {}).items() if v)
+                parts.append(f"- {r['name']} ({r['type']}): risco {r['score']:g} de 100, nível {r['nivel']}"
+                             f" (vem de: {comp or 'nenhum evento'}); {ev.get('focos_proximos', 0)} focos de calor"
+                             f" a até 50 km nos últimos 7 dias")
+                refs.append({"type": "entity", "id": r["id"], "name": r["name"]})
     # 2) indicadores nacionais mais recentes
     for ind in db.scalars(select(Indicator)):
         o = db.execute(select(Observation.date, Observation.value).where(
@@ -65,6 +89,8 @@ def build_context(db: Session, question: str, max_entities: int = 8) -> tuple[st
     for ev in db.scalars(select(Event).where(Event.kind == "news").order_by(Event.occurred_at.desc()).limit(6)):
         parts.append(f"[Notícia GDELT {ev.occurred_at:%Y-%m-%d}] {ev.title}")
         refs.append({"type": "news", "id": ev.id, "name": ev.title, "url": ev.url})
+    parts.append("[Conectores disponíveis no Data Hub] " + ", ".join(
+        f"{c.info.key} ({c.info.name})" for c in CONNECTORS.values() if c.info.status == "ready"))
     return "\n".join(parts), refs
 
 
