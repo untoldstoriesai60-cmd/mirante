@@ -1,0 +1,58 @@
+"""Mirante — plataforma open source de inteligência estratégica, 100% local."""
+
+import logging
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from .api import core, intel
+from .auth import AuditMiddleware
+from .config import get_settings
+from .db import SessionLocal, init_db
+from .seed.loader import seed_all
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    if get_settings().seed_on_startup:
+        with SessionLocal() as db:
+            seed_all(db)
+    yield
+
+
+def create_app() -> FastAPI:
+    s = get_settings()
+    app = FastAPI(
+        title="Mirante API",
+        version="0.1.0",
+        description="Plataforma open source de inteligência estratégica: ontologia, grafo de conhecimento, "
+                    "dados públicos, IA local, cenários e governança.",
+        lifespan=lifespan,
+    )
+    app.add_middleware(AuditMiddleware)
+    app.add_middleware(CORSMiddleware, allow_origins=s.cors_origins, allow_credentials=True,
+                       allow_methods=["*"], allow_headers=["*"])
+    app.include_router(core.router)
+    app.include_router(intel.router)
+
+    # Serve o frontend compilado (modo "tudo em um" sem Node.js em produção)
+    dist = Path(__file__).resolve().parent.parent / "static"
+    if dist.is_dir():
+        app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
+
+        @app.get("/{path:path}", include_in_schema=False)
+        def spa(path: str):
+            f = dist / path
+            return FileResponse(f if path and f.is_file() else dist / "index.html")
+
+    return app
+
+
+app = create_app()

@@ -1,0 +1,231 @@
+"""Conectores de fontes públicas brasileiras: IBGE, Banco Central, INPE e ANEEL."""
+
+import csv
+import io
+import math
+from datetime import UTC, date, datetime, timedelta
+from typing import Any
+
+from sqlalchemy import select
+
+from ..models import Entity
+from ..seed.base_data import UFS
+from ..services.store import (
+    ensure_indicator,
+    normalize,
+    upsert_entity,
+    upsert_event,
+    upsert_observations,
+    upsert_relation,
+)
+from .base import IngestContext, br_float
+
+IBGE = "https://servicodados.ibge.gov.br/api"
+UF_BY_CODE = {cod: sigla for sigla, cod, *_ in UFS}
+UF_BY_NAME = {normalize(nome).upper(): sigla for sigla, _c, nome, *_ in UFS}
+
+
+# --------------------------------------------------------------------------- IBGE
+def ibge_municipios(ctx: IngestContext, params: dict[str, Any]) -> dict[str, Any]:
+    uf = (params.get("uf") or "").upper().strip()
+    url = f"{IBGE}/v1/localidades/estados/{uf}/municipios" if uf else f"{IBGE}/v1/localidades/municipios"
+    data = ctx.get_json(url)
+    n = 0
+    for m in data:
+        uf_info = None
+        micro = m.get("microrregiao") or {}
+        if micro:
+            uf_info = micro.get("mesorregiao", {}).get("UF")
+        if not uf_info:
+            uf_info = ((m.get("regiao-imediata") or {}).get("regiao-intermediaria") or {}).get("UF")
+        sigla = (uf_info or {}).get("sigla", "")
+        upsert_entity(
+            ctx.db, f"municipio:{m['id']}", "municipio", m["nome"],
+            description=f"Município de {m['nome']} ({sigla})",
+            properties={"codigo_ibge": m["id"], "uf": sigla, "microrregiao": micro.get("nome", "")},
+            tags=[sigla] if sigla else [], source="ibge",
+        )
+        n += 1
+        if n % 500 == 0:
+            ctx.db.flush()
+    ctx.db.flush()
+    for m in data:
+        uf_info = ((m.get("microrregiao") or {}).get("mesorregiao") or {}).get("UF") or (
+            ((m.get("regiao-imediata") or {}).get("regiao-intermediaria") or {}).get("UF") or {}
+        )
+        if uf_info.get("sigla"):
+            upsert_relation(ctx.db, f"municipio:{m['id']}", f"uf:{uf_info['sigla']}", "pertence_a", source="ibge")
+    ctx.note(f"{n} municípios carregados")
+    return {"municipios": n}
+
+
+def ibge_populacao(ctx: IngestContext, params: dict[str, Any]) -> dict[str, Any]:
+    """Estimativa de população residente (agregado 6579, variável 9324)."""
+    ensure_indicator(ctx.db, "ibge.populacao", "População residente estimada", unit="pessoas",
+                     source="IBGE", frequency="anual")
+    url = f"{IBGE}/v3/agregados/6579/periodos/-6/variaveis/9324"
+    data = ctx.get_json(url, params={"localidades": "N3[all]|N1[all]"})
+    rows = []
+    latest: dict[str, tuple[int, float]] = {}
+    for res in data[0]["resultados"]:
+        for serie in res["series"]:
+            loc = serie["localidade"]
+            if loc["nivel"]["id"] == "N1":
+                ent_id = "pais:BR"
+            else:
+                ent_id = f"uf:{UF_BY_CODE.get(int(loc['id']), loc['id'])}"
+            for ano, val in serie["serie"].items():
+                v = br_float(val)
+                if v is None:
+                    continue
+                rows.append((ent_id, date(int(ano), 7, 1), v))
+                if ent_id not in latest or int(ano) > latest[ent_id][0]:
+                    latest[ent_id] = (int(ano), v)
+    n = upsert_observations(ctx.db, "ibge.populacao", rows)
+    for ent_id, (ano, v) in latest.items():
+        ent = ctx.db.get(Entity, ent_id)
+        if ent:
+            ent.properties = {**ent.properties, "populacao": v, "populacao_ano": ano}
+    return {"observacoes": n}
+
+
+# --------------------------------------------------------------------------- Banco Central (SGS)
+BCB_SERIES = {
+    432: ("bcb.selic", "Meta Selic", "% a.a.", "diária"),
+    433: ("bcb.ipca", "IPCA — variação mensal", "%", "mensal"),
+    13522: ("bcb.ipca_12m", "IPCA — acumulado 12 meses", "%", "mensal"),
+    1: ("bcb.dolar", "Dólar comercial (venda)", "R$", "diária"),
+    24363: ("bcb.ibc_br", "IBC-Br (índice de atividade econômica)", "índice", "mensal"),
+}
+
+
+def bcb_sgs(ctx: IngestContext, params: dict[str, Any]) -> dict[str, Any]:
+    anos = min(int(params.get("anos", 5)), 10)
+    codes = [int(c) for c in str(params.get("series", "")).split(",") if c.strip()] or list(BCB_SERIES)
+    fim = date.today()
+    ini = fim - timedelta(days=365 * anos)
+    stats = {}
+    for code in codes:
+        key, label, unit, freq = BCB_SERIES.get(code, (f"bcb.sgs_{code}", f"SGS {code}", "", ""))
+        ensure_indicator(ctx.db, key, label, unit=unit, source="Banco Central do Brasil (SGS)", frequency=freq,
+                         description=f"Série SGS {code}")
+        url = f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{code}/dados"
+        data = ctx.get_json(url, params={"formato": "json", "dataInicial": ini.strftime("%d/%m/%Y"),
+                                         "dataFinal": fim.strftime("%d/%m/%Y")})
+        rows = [
+            ("pais:BR", datetime.strptime(r["data"], "%d/%m/%Y").date(), br_float(r["valor"]))
+            for r in data
+        ]
+        stats[key] = upsert_observations(ctx.db, key, rows)
+    return stats
+
+
+# --------------------------------------------------------------------------- INPE Queimadas
+INPE_URL = "https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/diario/Brasil/focos_diario_br_{d}.csv"
+
+
+def inpe_queimadas(ctx: IngestContext, params: dict[str, Any]) -> dict[str, Any]:
+    dias = max(1, min(int(params.get("dias", 2)), 10))
+    ensure_indicator(ctx.db, "inpe.focos", "Focos de calor (satélites INPE)", unit="focos", source="INPE",
+                     frequency="diária")
+    hoje = datetime.now(UTC).date()
+    total, dias_ok = 0, []
+    for delta in range(dias + 1):
+        d = hoje - timedelta(days=delta)
+        resp = ctx.http.get(INPE_URL.format(d=d.strftime("%Y%m%d")))
+        if resp.status_code == 404:
+            continue
+        resp.raise_for_status()
+        reader = csv.DictReader(io.StringIO(resp.text))
+        por_uf: dict[str, int] = {}
+        for row in reader:
+            lat, lon = br_float(row.get("lat")), br_float(row.get("lon"))
+            if lat is None or lon is None:
+                continue
+            sigla = UF_BY_NAME.get(normalize(row.get("estado", "")).upper())
+            por_uf[sigla or "??"] = por_uf.get(sigla or "??", 0) + 1
+            when = datetime.strptime(row["data_hora_gmt"].strip(), "%Y-%m-%d %H:%M:%S").replace(tzinfo=UTC)
+            upsert_event(
+                ctx.db, f"inpe:{row['id'].strip()}", "fire",
+                f"Foco de calor — {row.get('municipio', '').title()}/{sigla or row.get('estado', '')}",
+                when, source="INPE", lat=lat, lon=lon, magnitude=br_float(row.get("frp")),
+                entity_id=f"uf:{sigla}" if sigla else None,
+                properties={
+                    "satelite": row.get("satelite"), "bioma": row.get("bioma"),
+                    "municipio": row.get("municipio"), "risco_fogo": br_float(row.get("risco_fogo")),
+                    "dias_sem_chuva": br_float(row.get("numero_dias_sem_chuva")),
+                    "precipitacao": br_float(row.get("precipitacao")),
+                },
+            )
+            total += 1
+        upsert_observations(ctx.db, "inpe.focos",
+                            [(f"uf:{s}", d, float(c)) for s, c in por_uf.items() if s != "??"]
+                            + [("pais:BR", d, float(sum(por_uf.values())))])
+        dias_ok.append(d.isoformat())
+        ctx.db.flush()
+        if len(dias_ok) >= dias:
+            break
+    ctx.note(f"Dias processados: {', '.join(dias_ok) or 'nenhum'}")
+    return {"focos": total, "dias": dias_ok}
+
+
+# --------------------------------------------------------------------------- ANEEL SIGA
+ANEEL_RESOURCE = "11ec447d-698d-4ab8-977f-b424d5deee6a"  # siga-empreendimentos-geracao.csv
+
+
+def _haversine_km(lat1, lon1, lat2, lon2) -> float:
+    r = 6371.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = p2 - p1, math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(a))
+
+
+def aneel_usinas(ctx: IngestContext, params: dict[str, Any]) -> dict[str, Any]:
+    tipos = [t.strip().upper() for t in str(params.get("tipos", "UHE,UTN,EOL,UFV,UTE")).split(",") if t.strip()]
+    min_mw = float(params.get("min_mw", 300))
+    seeds = list(ctx.db.scalars(select(Entity).where(Entity.type_key == "usina", Entity.source == "seed:mirante")))
+    n = 0
+    for tipo in tipos:
+        offset = 0
+        while True:
+            records = ctx.get_json(
+                "https://dadosabertos.aneel.gov.br/api/3/action/datastore_search",
+                params={"resource_id": ANEEL_RESOURCE, "limit": 1000, "offset": offset,
+                        "filters": f'{{"SigTipoGeracao":"{tipo}","DscFaseUsina":"Operação"}}'},
+            )["result"]["records"]
+            for r in records:
+                kw = br_float(r.get("MdaPotenciaOutorgadaKw")) or 0
+                mw = kw / 1000
+                lat, lon = br_float(r.get("NumCoordNEmpreendimento")), br_float(r.get("NumCoordEEmpreendimento"))
+                if mw < min_mw or lat is None or lon is None:
+                    continue
+                uf = r.get("SigUFPrincipal") or ""
+                ent_id = f"usina:aneel:{r['CodCEG']}"
+                for s in seeds:  # funde com o seed quando for o mesmo empreendimento
+                    if s.lat is not None and s.properties.get("tipo") == tipo and \
+                            _haversine_km(s.lat, s.lon, lat, lon) < 15:
+                        ent_id = s.id
+                        break
+                upsert_entity(
+                    ctx.db, ent_id, "usina", r.get("NomEmpreendimento", "").strip() or r["CodCEG"],
+                    description=f"{tipo} {r.get('NomEmpreendimento', '')} — {r.get('DscMuninicpios', '')}",
+                    properties={
+                        "tipo": tipo, "potencia_mw": round(mw, 1), "fonte": r.get("DscFonteCombustivel"),
+                        "fase": r.get("DscFaseUsina"), "uf": uf, "ceg": r.get("CodCEG"),
+                        "proprietarios": r.get("DscPropriRegimePariticipacao"),
+                        "municipios": r.get("DscMuninicpios"), "entrada_operacao": r.get("DatEntradaOperacao"),
+                    },
+                    tags=["energia", tipo.lower()], lat=lat, lon=lon,
+                    source="aneel" if ent_id.startswith("usina:aneel") else "seed:mirante",
+                )
+                ctx.db.flush()
+                if uf and ctx.db.get(Entity, f"uf:{uf}"):
+                    upsert_relation(ctx.db, ent_id, f"uf:{uf}", "localizado_em", source="aneel")
+                if ctx.db.get(Entity, "orgao:ANEEL"):
+                    upsert_relation(ctx.db, "orgao:ANEEL", ent_id, "regula", source="aneel")
+                n += 1
+            if len(records) < 1000:
+                break
+            offset += 1000
+    return {"usinas": n, "potencia_minima_mw": min_mw, "tipos": tipos}

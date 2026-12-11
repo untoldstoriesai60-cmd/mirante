@@ -1,0 +1,54 @@
+# Arquitetura
+
+O Mirante é um monólito modular: uma API FastAPI que concentra o motor de ontologia e os serviços analíticos, uma SPA React servida pela mesma API em produção, e serviços auxiliares opcionais (Ollama, Node-RED, Keycloak) ligados por HTTP. Tudo roda localmente.
+
+## Componentes
+
+| Camada | Onde | Papel |
+| --- | --- | --- |
+| Interface | `frontend/` (React 19, Vite) | 14 telas; mapas MapLibre, globo Cesium, grafo Cytoscape, gráficos ECharts |
+| API | `backend/app/api/core.py`, `intel.py` | REST em `/api/*`; SSE para o Copilot |
+| Ontologia | `backend/app/services/ontology.py`, `seed/ontology.json` | Tipos, esquemas de propriedades, relações e ações |
+| Conectores | `backend/app/connectors/` | Coleta das fontes públicas para o modelo canônico |
+| Grafo | `services/graph.py` | NetworkX para métricas e caminhos; Apache AGE para Cypher |
+| Busca | `services/search.py` | Texto normalizado (sem acento) + embeddings (pgvector) |
+| Risco | `services/risk.py` | Score por ativo a partir de eventos próximos |
+| Cenários | `services/scenarios.py` | Macro, logística e queimadas — ver `cenarios.md` |
+| Analytics | `services/analytics.py` | Snapshot em DuckDB para SQL analítico somente-leitura |
+| IA | `services/llm.py`, `copilot.py`, `agents.py` | Cliente Ollama, RAG com streaming, agentes LangGraph |
+| Governança | `backend/app/auth.py` | JWT do Keycloak, RBAC, token de automação, auditoria |
+
+## Modelo de dados
+
+Tudo converge para poucas tabelas no PostgreSQL:
+
+- **entity_types** — a ontologia: `key`, rótulo, ícone, cor, `properties_schema` (JSON) e `actions`.
+- **entities** — instâncias com id legível (`uf:SP`, `porto:santos`, `usina:aneel:<CEG>`), coordenadas, `properties` (JSONB), `search_text` normalizado e, com pgvector, `embedding_vec vector(768)`.
+- **relations** — arestas tipadas (`pertence_a`, `faz_fronteira`, `conecta`, `regula`, `abrange`, `fornece_dados`, `localizado_em`), únicas por (origem, destino, tipo).
+- **indicators** / **observations** — séries temporais; uma observação é única por (indicador, entidade, data), o que torna as coletas idempotentes.
+- **events** — fatos datados e georreferenciados: `fire`, `earthquake`, `natural_event`, `news`.
+- **ingestion_runs**, **agents**, **scenarios**, **audit_log** — operação, configuração e rastreabilidade.
+
+### Por que o grafo existe duas vezes?
+
+As relações vivem em tabelas relacionais (fonte da verdade). Para análise, o serviço de grafo monta um `networkx.Graph` em memória (centralidade, pontes, caminho mínimo, simulação de interrupção). Quando a extensão **Apache AGE** está instalada, `POST /api/graph/age/sync` projeta as mesmas entidades e relações no grafo `mirante`, e o console Cypher (`POST /api/graph/cypher`) consulta-o em modo somente-leitura. Sem AGE, tudo continua funcionando exceto o Cypher.
+
+### Detecção de capacidades
+
+No início, `init_db()` tenta `CREATE EXTENSION vector` e `CREATE EXTENSION age`. O resultado aparece em `GET /api/status` e a interface se adapta. Com SQLite (testes e desenvolvimento rápido), ambas ficam desligadas e a busca semântica usa similaridade de cosseno em Python.
+
+## Fluxos principais
+
+**Coleta.** `POST /api/connectors/{key}/run` cria um `IngestionRun` e executa o conector em segundo plano. O conector usa `IngestContext.get_json`, que faz retentativas com backoff para erros de rede, 5xx e 429, e grava via `services/store.py` (upserts idempotentes). Ao terminar, o snapshot do DuckDB é invalidado.
+
+**Analytics.** A cada consulta (com cache de 60 s), as tabelas `observations`, `events` e `entities` são exportadas para CSV temporário e carregadas num DuckDB em memória com `enable_external_access=false`. Só `SELECT`/`WITH` são aceitos; palavras-chave de escrita ou acesso a arquivos são rejeitadas.
+
+**Copilot.** A pergunta é normalizada, as entidades citadas são localizadas (texto e, se houver, embeddings), e o contexto (detalhes, indicadores recentes, eventos, riscos) vai para o Qwen como mensagem de sistema. A resposta volta por SSE (`refs`, `token`, `error`, `done`).
+
+**Agentes.** Cada agente tem prompt, modelo e uma lista de ferramentas habilitadas. O `run_agent` monta um `StateGraph` do LangGraph (llm → ferramentas → llm) usando o tool calling nativo do Ollama; ferramentas não habilitadas são bloqueadas. Se o LangGraph não estiver instalado, um laço equivalente em Python puro é usado.
+
+**Automação.** O Node-RED chama a API com o cabeçalho `X-Mirante-Token` (variável `MIRANTE_AUTOMATION_TOKEN`), que autentica como o usuário técnico `automacao` com papel `analyst`. Os fluxos prontos ficam em `infra/node-red/flows.json`.
+
+## Segurança
+
+Ver [seguranca.md](seguranca.md).

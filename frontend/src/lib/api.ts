@@ -1,0 +1,76 @@
+import { getToken } from "./auth";
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
+async function headers(json = true): Promise<HeadersInit> {
+  const h: Record<string, string> = {};
+  if (json) h["Content-Type"] = "application/json";
+  const t = await getToken();
+  if (t) h["Authorization"] = `Bearer ${t}`;
+  return h;
+}
+
+async function handle<T>(r: Response): Promise<T> {
+  if (!r.ok) {
+    let msg = r.statusText;
+    try {
+      const body = await r.json();
+      msg = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail ?? body);
+    } catch {
+      /* corpo não-JSON */
+    }
+    throw new ApiError(r.status, msg);
+  }
+  return r.json() as Promise<T>;
+}
+
+export const api = {
+  get: async <T,>(path: string, params?: Record<string, string | number | boolean | undefined>) => {
+    const qs = params
+      ? "?" +
+        new URLSearchParams(
+          Object.entries(params)
+            .filter(([, v]) => v !== undefined && v !== "")
+            .map(([k, v]) => [k, String(v)]),
+        ).toString()
+      : "";
+    return handle<T>(await fetch(`/api${path}${qs}`, { headers: await headers(false) }));
+  },
+  post: async <T,>(path: string, body?: unknown) =>
+    handle<T>(await fetch(`/api${path}`, { method: "POST", headers: await headers(), body: JSON.stringify(body ?? {}) })),
+  put: async <T,>(path: string, body?: unknown) =>
+    handle<T>(await fetch(`/api${path}`, { method: "PUT", headers: await headers(), body: JSON.stringify(body ?? {}) })),
+  patch: async <T,>(path: string, body?: unknown) =>
+    handle<T>(await fetch(`/api${path}`, { method: "PATCH", headers: await headers(), body: JSON.stringify(body ?? {}) })),
+  del: async <T,>(path: string) => handle<T>(await fetch(`/api${path}`, { method: "DELETE", headers: await headers(false) })),
+
+  /** POST com resposta Server-Sent Events (usado pelo Copiloto). */
+  stream: async (path: string, body: unknown, onEvent: (event: string, data: unknown) => void, signal?: AbortSignal) => {
+    const r = await fetch(`/api${path}`, { method: "POST", headers: await headers(), body: JSON.stringify(body), signal });
+    if (!r.ok || !r.body) throw new ApiError(r.status, r.statusText);
+    const reader = r.body.getReader();
+    const dec = new TextDecoder();
+    let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let idx;
+      while ((idx = buf.indexOf("\n\n")) >= 0) {
+        const block = buf.slice(0, idx);
+        buf = buf.slice(idx + 2);
+        let ev = "message";
+        let data = "";
+        for (const line of block.split("\n")) {
+          if (line.startsWith("event: ")) ev = line.slice(7);
+          else if (line.startsWith("data: ")) data += line.slice(6);
+        }
+        onEvent(ev, data ? JSON.parse(data) : null);
+      }
+    }
+  },
+};

@@ -1,0 +1,103 @@
+# Mirante — stack local completa. Funciona com `podman compose` ou `docker compose`.
+#   Básico (plataforma + banco + automação):   podman compose up -d --build
+#   Com IA local (Ollama + Qwen):               podman compose --profile ai up -d --build
+#   Com login multiusuário (Keycloak):         MIRANTE_AUTH_ENABLED=true podman compose --profile auth up -d --build
+name: mirante
+
+services:
+  db:
+    build: ./infra/postgres
+    image: localhost/mirante-db:latest
+    environment:
+      POSTGRES_USER: mirante
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mirante}
+      POSTGRES_DB: mirante
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mirante"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    build: .
+    image: localhost/mirante:latest
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MIRANTE_DATABASE_URL: postgresql+psycopg://mirante:${POSTGRES_PASSWORD:-mirante}@db:5432/mirante
+      MIRANTE_OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+      MIRANTE_OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b}
+      MIRANTE_OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-nomic-embed-text}
+      MIRANTE_NODERED_URL: http://nodered:1880
+      MIRANTE_NODERED_PUBLIC_URL: http://localhost:1880
+      MIRANTE_AUTH_ENABLED: ${MIRANTE_AUTH_ENABLED:-false}
+      MIRANTE_KEYCLOAK_URL: http://keycloak:8080
+      MIRANTE_KEYCLOAK_PUBLIC_URL: http://localhost:8080
+      MIRANTE_AUTOMATION_TOKEN: ${MIRANTE_AUTOMATION_TOKEN:-troque-este-token}
+      MIRANTE_CORS_ORIGINS: '["http://localhost:3000"]'
+    ports:
+      - "127.0.0.1:3000:8000"
+    restart: unless-stopped
+
+  nodered:
+    image: docker.io/nodered/node-red:4.0
+    environment:
+      MIRANTE_API: http://app:8000
+      MIRANTE_TOKEN: ${MIRANTE_AUTOMATION_TOKEN:-troque-este-token}
+      TZ: America/Sao_Paulo
+    volumes:
+      - ./infra/node-red/flows.json:/data/flows.json:Z
+      - nodered:/data/node_modules
+    ports:
+      - "127.0.0.1:1880:1880"
+    restart: unless-stopped
+
+  ollama:
+    image: docker.io/ollama/ollama:latest
+    profiles: ["ai"]
+    volumes:
+      - ollama:/root/.ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    restart: unless-stopped
+    # GPU NVIDIA (opcional): descomente e instale o nvidia-container-toolkit
+    # devices:
+    #   - nvidia.com/gpu=all
+
+  ollama-init:
+    image: docker.io/ollama/ollama:latest
+    profiles: ["ai"]
+    depends_on: [ollama]
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - "sleep 3 && ollama pull ${OLLAMA_MODEL:-qwen2.5:7b} && ollama pull ${OLLAMA_EMBED_MODEL:-nomic-embed-text}"
+    restart: "no"
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    profiles: ["auth"]
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_HOSTNAME: http://localhost:8080
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+    volumes:
+      - ./infra/keycloak/mirante-realm.json:/opt/keycloak/data/import/mirante-realm.json:Z
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  ollama:
+  nodered:

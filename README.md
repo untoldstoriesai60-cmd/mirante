@@ -1,0 +1,191 @@
+# Mirante
+
+**Plataforma open source de inteligência estratégica do Brasil — 100% local, custo R$ 0.**
+
+O Mirante reúne num só lugar dados públicos reais (IBGE, Banco Central, INPE, ANEEL, NASA, USGS, Banco Mundial, OpenStreetMap, Open-Meteo, GDELT…), um grafo de conhecimento com ontologia própria, mapas 2D/3D, análise de risco, simulação de cenários e um assistente de IA que roda **no seu computador** via Ollama + Qwen. Nenhum serviço pago, nenhuma nuvem contratada: tudo sobe com um comando e abre em `http://localhost:3000`.
+
+> Status: **v0.1 (alfa)**. Funcional de ponta a ponta, mas ainda jovem. Veja [o que funciona e o que falta](#status-honesto).
+
+---
+
+## Módulos
+
+| Módulo | O que faz | Tecnologia principal |
+| --- | --- | --- |
+| **Command Center** | KPIs econômicos (Selic, IPCA, dólar), ranking de risco, focos de calor, sismos, notícias e status das coletas | ECharts, MapLibre |
+| **Geo Intelligence** | Mapa com UFs, portos, usinas, aeroportos, corredores logísticos, queimadas, sismos e eventos naturais | MapLibre GL JS + OpenStreetMap |
+| **Globo 3D** | As mesmas camadas num globo 3D, sem token Cesium ion | CesiumJS + OSM |
+| **Knowledge Graph** | Rede de relacionamentos, métricas (centralidade, pontes), caminho mínimo e console **Cypher** | Cytoscape.js, NetworkX, Apache AGE |
+| **AI Copilot** | Perguntas em linguagem natural respondidas com contexto dos dados locais (RAG) e streaming | Ollama + Qwen |
+| **Agent Studio** | Agentes configuráveis que usam 11 ferramentas (busca, grafo, séries, risco, cenários, SQL) | LangGraph + tool calling do Ollama |
+| **Data Hub** | Catálogo de conectores, execução sob demanda, histórico de coletas | FastAPI, httpx |
+| **Workflow Studio** | Coletas agendadas e alertas de risco como fluxos visuais editáveis | Node-RED |
+| **Ontology Engine** | Tipos de entidade, esquemas de propriedades, relações e **ações** executáveis | PostgreSQL (JSONB) |
+| **Analytics** | Séries temporais, comparação de indicadores e console SQL analítico somente-leitura | DuckDB, ECharts |
+| **Scenario Lab** | Choques macroeconômicos (Monte Carlo), interrupção logística e estresse de queimadas | NetworkX, Python |
+| **Universal Search** | Busca textual sem acento + busca semântica por embeddings | pgvector, nomic-embed-text |
+| **Governance** | Papéis (leitor / analista / admin), política de permissões e trilha de auditoria | Keycloak, middleware de auditoria |
+
+## Arquitetura
+
+```
+             Fontes públicas (APIs · CSV · JSON · GeoJSON)
+   IBGE · BCB · INPE · ANEEL · USGS · NASA · World Bank · OSM · Open-Meteo · GDELT
+                                   │  conectores (httpx, retries, limites de taxa)
+┌──────────────────────────────── SEU COMPUTADOR ─────────────────────────────────┐
+│                                                                                 │
+│  Navegador ── localhost:3000 ──► React + TypeScript (MapLibre, Cesium,          │
+│                                  Cytoscape, ECharts)                            │
+│                                         │ /api                                  │
+│                                         ▼                                       │
+│  Node-RED :1880 ──── token ────► FastAPI ── Motor de ontologia, risco,          │
+│  (agendamentos, alertas)            │       cenários, busca, agentes (LangGraph)│
+│                                     │                                           │
+│          ┌──────────────────────────┼─────────────────────┐                     │
+│          ▼                          ▼                     ▼                     │
+│   PostgreSQL 16              DuckDB (em memória)     Ollama :11434              │
+│   + pgvector + Apache AGE    analytics SQL           Qwen 2.5 + embeddings      │
+│                                                                                 │
+│   Keycloak :8080 (opcional) — login, papéis e tokens JWT                        │
+└─────────────────────────────────────────────────────────────────────────────────┘
+```
+
+Detalhes em [docs/arquitetura.md](docs/arquitetura.md).
+
+## Início rápido (Podman ou Docker)
+
+Pré-requisitos: [Podman](https://podman.io) com `podman compose` (ou Docker com `docker compose`) e Git.
+
+```bash
+git clone https://github.com/<seu-usuario>/mirante.git
+```
+
+```bash
+cd mirante && cp .env.example .env
+```
+
+**1. Plataforma básica** (interface, API, banco com pgvector + AGE, Node-RED):
+
+```bash
+podman compose up -d --build
+```
+
+Abra **http://localhost:3000**. Na primeira execução, vá em **Data Hub → Executar pipeline padrão** para baixar os dados públicos (leva alguns minutos). O Node-RED fica em http://localhost:1880.
+
+**2. Com IA local** (baixa o Qwen 2.5 7B ≈ 4,7 GB e o nomic-embed-text ≈ 270 MB):
+
+```bash
+podman compose --profile ai up -d --build
+```
+
+Depois, em **Universal Search → Indexar embeddings** para habilitar a busca semântica. Em máquinas com 8 GB de RAM, use `OLLAMA_MODEL=qwen2.5:3b` no `.env`.
+
+**3. Com login multiusuário** (Keycloak):
+
+```bash
+MIRANTE_AUTH_ENABLED=true podman compose --profile auth up -d --build
+```
+
+Usuários de demonstração do realm `mirante` (senha inicial `mirante`, troca obrigatória no primeiro acesso): `admin.mirante` (admin), `analista` (analyst), `leitor` (viewer). Console do Keycloak: http://localhost:8080 (admin/admin — troque em `.env`).
+
+> Sem `MIRANTE_AUTH_ENABLED=true` a plataforma roda em **modo local de usuário único** (você é admin). Todas as portas são publicadas apenas em `127.0.0.1`.
+
+## Desenvolvimento sem contêineres
+
+Requisitos: Python 3.12+, Node 20+, PostgreSQL 16 (opcional — sem ele, use SQLite).
+
+```bash
+make install
+```
+
+```bash
+make dev-backend
+```
+
+```bash
+make dev-frontend
+```
+
+O frontend (Vite) roda em http://localhost:3000 e faz proxy de `/api` para o backend em `:8000`. Para usar SQLite sem instalar o Postgres:
+
+```bash
+MIRANTE_DATABASE_URL=sqlite:///./mirante.db make dev-backend
+```
+
+Com SQLite, pgvector e AGE ficam desativados automaticamente (a busca semântica cai para similaridade em Python e o console Cypher fica indisponível). Veja todos os alvos com `make help`.
+
+### Testes
+
+```bash
+make test
+```
+
+Roda `ruff` + `pytest` (backend, com mocks HTTP das fontes e de um Ollama simulado) e o `tsc` + build do frontend.
+
+## Qual computador você precisa?
+
+| Hardware | Possibilidades |
+| --- | --- |
+| 8 GB de RAM | Plataforma completa sem IA, ou com modelos pequenos (`qwen2.5:1.5b` / `3b`) |
+| 16 GB de RAM | Protótipo completo com `qwen2.5:7b` na CPU |
+| 32 GB de RAM | Confortável para todos os módulos e bases maiores |
+| 64 GB de RAM | Bases grandes e modelos mais pesados (`qwen2.5:14b`/`32b`) |
+| GPU dedicada | Acelera muito a IA (descomente o bloco `devices` do serviço `ollama` no `compose.yaml`) |
+
+GPU não é obrigatória: na CPU o Copilot responde, só que mais devagar. Mais em [docs/hardware.md](docs/hardware.md).
+
+## Fontes de dados
+
+| Fonte | O que o Mirante coleta | Licença / termos |
+| --- | --- | --- |
+| IBGE (Localidades, SIDRA) | 5.571 municípios, população estimada por UF | Dados abertos |
+| Banco Central (SGS) | Selic, IPCA, IPCA 12m, dólar PTAX, IBC-Br | Dados abertos |
+| INPE (Programa Queimadas) | Focos de calor diários com FRP | Dados abertos |
+| ANEEL (SIGA) | Usinas em operação ≥ 300 MW | Dados abertos |
+| USGS | Terremotos recentes (GeoJSON) | Domínio público |
+| NASA EONET | Eventos naturais em curso | Domínio público |
+| Banco Mundial (WDI) | PIB, crescimento, inflação, desemprego, exportações, renováveis | CC BY 4.0 |
+| OpenStreetMap (Overpass) | Aeroportos com código IATA + mapa base | ODbL |
+| Open-Meteo | Clima atual e previsão nas 27 capitais | CC BY 4.0 (uso não comercial) |
+| GDELT | Notícias sobre o Brasil | Uso livre com atribuição |
+
+Catalogadas para as próximas versões: Portal da Transparência, dados.gov.br e Copernicus (exigem cadastro/chave gratuita), DataSUS e ANP. Cada conector tem um link para a documentação oficial e a licença no **Data Hub**. Detalhes, limites de taxa e como escrever um conector novo: [docs/conectores.md](docs/conectores.md).
+
+Princípios: respeitar os termos e limites de requisição de cada fonte, identificar o cliente com um User-Agent honesto, e **não coletar dados pessoais**.
+
+## Status honesto
+
+O que está verificado:
+
+- Backend: 30 testes automatizados passando em SQLite e em PostgreSQL 16 com pgvector + Apache AGE.
+- Conectores executados contra as APIs reais: IBGE (municípios e população), Banco Central, INPE, ANEEL, USGS, NASA EONET e Banco Mundial.
+- Frontend: as 14 telas renderizam sem erros de console; simulações, SQL, grafo/Cypher, ações da ontologia e Copilot testados no navegador.
+- Fluxos do Node-RED 4 carregados e disparando coletas pela API com o token de automação.
+
+O que ainda **não** foi verificado ou não existe:
+
+- **Build das imagens com Podman/Docker** e o **Keycloak em contêiner** não foram testados de ponta a ponta — relatos e PRs são bem-vindos.
+- **GDELT, Open-Meteo e Overpass** limitam requisições por IP; os conectores têm retentativas, mas podem falhar temporariamente.
+- **IA**: o fluxo (streaming, tool calling, embeddings) foi testado contra um servidor que imita a API do Ollama; a qualidade das respostas depende do modelo que você baixar.
+- **Transparência, dados.gov.br, Copernicus, DataSUS e ANP** estão apenas catalogados.
+- Os modelos do Scenario Lab são **didáticos** (elasticidades explícitas), não previsões oficiais — veja [docs/cenarios.md](docs/cenarios.md).
+
+## Estrutura do repositório
+
+```
+backend/            FastAPI (app/), conectores, serviços, seeds da ontologia e testes
+frontend/           React + TypeScript (Vite)
+infra/postgres/     Imagem do PostgreSQL 16 com pgvector + Apache AGE
+infra/node-red/     Fluxos de automação prontos
+infra/keycloak/     Realm com papéis e usuários de demonstração
+docs/               Arquitetura, conectores, cenários, hardware e segurança
+compose.yaml        Stack completa (perfis: ai, auth)
+```
+
+## Contribuindo
+
+Contribuições são muito bem-vindas — especialmente novos conectores de dados públicos. Leia o [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licença
+
+Código sob [Apache License 2.0](LICENSE). Os **dados** coletados continuam sob as licenças de suas fontes originais (veja a tabela acima); mapas © colaboradores do OpenStreetMap.

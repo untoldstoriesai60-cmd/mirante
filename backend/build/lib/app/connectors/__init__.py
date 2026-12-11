@@ -1,0 +1,94 @@
+"""Catálogo de conectores do Data Hub."""
+
+from .base import Connector, ConnectorInfo
+from .brasil import aneel_usinas, bcb_sgs, ibge_municipios, ibge_populacao, inpe_queimadas
+from .globais import gdelt_noticias, nasa_eonet, open_meteo, osm_aeroportos, usgs_terremotos, worldbank
+
+CONNECTORS: dict[str, Connector] = {}
+
+
+def _reg(info: ConnectorInfo, fn=None) -> None:
+    CONNECTORS[info.key] = Connector(info=info, run=fn)
+
+
+_reg(ConnectorInfo(
+    "ibge_municipios", "IBGE — Municípios", "IBGE",
+    "Malha de municípios (API de Localidades) com vínculo às UFs no grafo.",
+    "https://servicodados.ibge.gov.br/api/docs/localidades", "Dados abertos (IBGE)", "territorio",
+    params={"uf": "Sigla da UF (vazio = Brasil inteiro)"}, schedule_hint="mensal"), ibge_municipios)
+_reg(ConnectorInfo(
+    "ibge_populacao", "IBGE — População estimada", "IBGE",
+    "Estimativas anuais de população por UF e Brasil (SIDRA, agregado 6579).",
+    "https://servicodados.ibge.gov.br/api/docs/agregados?versao=3", "Dados abertos (IBGE)", "socioeconomico",
+    schedule_hint="anual"), ibge_populacao)
+_reg(ConnectorInfo(
+    "bcb_sgs", "Banco Central — SGS", "Banco Central do Brasil",
+    "Selic, IPCA, IPCA 12m, dólar PTAX e IBC-Br do Sistema Gerenciador de Séries Temporais.",
+    "https://dadosabertos.bcb.gov.br", "Dados abertos (BCB)", "economia",
+    params={"anos": "Janela em anos (máx. 10)", "series": "Códigos SGS separados por vírgula"},
+    schedule_hint="diário"), bcb_sgs)
+_reg(ConnectorInfo(
+    "inpe_queimadas", "INPE — Focos de calor", "INPE / Programa Queimadas",
+    "Focos de calor diários detectados por satélite em todo o Brasil.",
+    "https://terrabrasilis.dpi.inpe.br/queimadas/portal/", "Dados abertos (INPE)", "ambiente",
+    params={"dias": "Número de dias recentes (1–10)"}, schedule_hint="a cada 3 horas"), inpe_queimadas)
+_reg(ConnectorInfo(
+    "aneel_usinas", "ANEEL — Usinas (SIGA)", "ANEEL",
+    "Empreendimentos de geração em operação acima de uma potência mínima.",
+    "https://dadosabertos.aneel.gov.br/dataset/siga-sistema-de-informacoes-de-geracao-da-aneel",
+    "Dados abertos (ANEEL)", "energia",
+    params={"tipos": "UHE,UTN,EOL,UFV,UTE", "min_mw": "Potência mínima em MW (padrão 300)"},
+    schedule_hint="semanal"), aneel_usinas)
+_reg(ConnectorInfo(
+    "usgs_terremotos", "USGS — Terremotos", "U.S. Geological Survey",
+    "Sismos recentes no mundo (feeds GeoJSON).",
+    "https://earthquake.usgs.gov/earthquakes/feed/", "Domínio público (USGS)", "ambiente",
+    params={"feed": "4.5_month | 4.5_week | 2.5_week | significant_month | all_day"},
+    schedule_hint="horário"), usgs_terremotos)
+_reg(ConnectorInfo(
+    "nasa_eonet", "NASA — EONET", "NASA Earth Observatory",
+    "Eventos naturais em curso: incêndios, tempestades, vulcões, enchentes.",
+    "https://eonet.gsfc.nasa.gov/docs/v3", "Domínio público (NASA)", "ambiente",
+    params={"dias": "Janela em dias"}, schedule_hint="a cada 6 horas"), nasa_eonet)
+_reg(ConnectorInfo(
+    "gdelt_noticias", "GDELT — Notícias", "The GDELT Project",
+    "Monitoramento de notícias em tempo quase real (DOC API 2.0).",
+    "https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/", "Uso livre com atribuição", "eventos",
+    params={"query": "Consulta GDELT", "periodo": "ex.: 1d, 3d, 1w", "max": "máx. 250"},
+    schedule_hint="a cada 30 min"), gdelt_noticias)
+_reg(ConnectorInfo(
+    "worldbank", "Banco Mundial — WDI", "World Bank",
+    "Indicadores de desenvolvimento: PIB, crescimento, inflação, desemprego, exportações, renováveis.",
+    "https://datahelpdesk.worldbank.org/knowledgebase/articles/889392", "CC BY 4.0", "economia",
+    schedule_hint="mensal"), worldbank)
+_reg(ConnectorInfo(
+    "open_meteo", "Open-Meteo — Clima nas capitais", "Open-Meteo",
+    "Condições atuais e previsão de 7 dias para as 27 capitais.",
+    "https://open-meteo.com/en/docs", "CC BY 4.0 (uso não comercial gratuito)", "clima",
+    schedule_hint="horário"), open_meteo)
+_reg(ConnectorInfo(
+    "osm_aeroportos", "OpenStreetMap — Aeroportos", "OpenStreetMap (Overpass API)",
+    "Aeródromos com código IATA no território brasileiro.",
+    "https://wiki.openstreetmap.org/wiki/Overpass_API", "ODbL", "infraestrutura",
+    params={"endpoint": "URL do servidor Overpass"}, schedule_hint="mensal"), osm_aeroportos)
+
+# Fontes catalogadas para próximas versões (contribuições são bem-vindas — veja docs/conectores.md)
+for key, name, provider, desc, url, lic, cat, status in [
+    ("transparencia", "Portal da Transparência", "CGU", "Despesas, contratos e convênios federais.",
+     "https://api.portaldatransparencia.gov.br/swagger-ui/index.html", "Dados abertos (CGU)", "governo",
+     "requires_key"),
+    ("dados_gov_br", "Dados.gov.br", "Governo Federal", "Catálogo CKAN de bases públicas brasileiras.",
+     "https://dados.gov.br/swagger-ui/index.html", "Dados abertos", "catalogo", "requires_key"),
+    ("datasus", "DataSUS", "Ministério da Saúde", "Indicadores públicos de saúde (TabNet / OpenDataSUS).",
+     "https://opendatasus.saude.gov.br", "Dados abertos", "saude", "planned"),
+    ("anp_precos", "ANP — Preços de combustíveis", "ANP", "Levantamento semanal de preços de combustíveis.",
+     "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos", "Dados abertos", "energia", "planned"),
+    ("copernicus", "Copernicus", "União Europeia / ESA",
+     "Imagens Sentinel e produtos de observação da Terra (requer conta gratuita).",
+     "https://dataspace.copernicus.eu", "Licença Copernicus (livre)", "observacao_terra", "requires_key"),
+]:
+    _reg(ConnectorInfo(key, name, provider, desc, url, lic, cat, status=status))
+
+# Pipeline padrão usado na primeira carga e pelos fluxos do Node-RED
+DEFAULT_PIPELINE = ["ibge_populacao", "bcb_sgs", "worldbank", "usgs_terremotos", "nasa_eonet",
+                    "inpe_queimadas", "aneel_usinas", "open_meteo", "gdelt_noticias"]

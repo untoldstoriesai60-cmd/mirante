@@ -1,0 +1,345 @@
+"""Rotas: IA (copiloto e agentes), Data Hub, analytics, cenários, riscos, governança e automações."""
+
+import json
+from typing import Any
+
+import httpx
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from ..auth import POLICIES, ROLES, User, current_user, require
+from ..config import get_settings
+from ..connectors import CONNECTORS, DEFAULT_PIPELINE
+from ..db import get_db
+from ..models import Agent, AuditLog, Indicator, IngestionRun, Scenario
+from ..services import agents as agents_svc
+from ..services import analytics, copilot, ingest, llm, risk, scenarios
+from ..services.risk import RiskParams
+
+router = APIRouter(prefix="/api")
+
+
+# --------------------------------------------------------------------------- IA: copiloto
+class ChatIn(BaseModel):
+    question: str = Field(min_length=1)
+    history: list[dict[str, str]] = []
+    model: str | None = None
+
+
+@router.get("/ai/status")
+def ai_status(_: User = Depends(current_user)):
+    return llm.status()
+
+
+@router.post("/ai/chat")
+def ai_chat(body: ChatIn, db: Session = Depends(get_db), _: User = Depends(require("viewer"))):
+    """Server-Sent Events: `refs` (fontes usadas), `token` (texto incremental), `error`, `done`."""
+    stream, refs = copilot.answer_stream(db, body.question, body.history, body.model)
+
+    def sse():
+        yield f"event: refs\ndata: {json.dumps(refs, ensure_ascii=False)}\n\n"
+        try:
+            for piece in stream:
+                yield f"event: token\ndata: {json.dumps(piece, ensure_ascii=False)}\n\n"
+        except llm.LLMUnavailable as exc:
+            msg = (f"{exc}. Instale o Ollama (https://ollama.com) e rode `ollama pull "
+                   f"{get_settings().ollama_model}`.")
+            yield f"event: error\ndata: {json.dumps(msg, ensure_ascii=False)}\n\n"
+        yield "event: done\ndata: {}\n\n"
+
+    return StreamingResponse(sse(), media_type="text/event-stream",
+                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+# --------------------------------------------------------------------------- IA: agentes
+class AgentIn(BaseModel):
+    name: str
+    description: str = ""
+    system_prompt: str
+    tools: list[str] = []
+    model: str | None = None
+
+
+class AgentRunIn(BaseModel):
+    task: str = Field(min_length=1)
+    max_steps: int = Field(6, ge=1, le=12)
+
+
+def _agent_dict(a: Agent) -> dict[str, Any]:
+    return {"id": a.id, "name": a.name, "description": a.description, "system_prompt": a.system_prompt,
+            "tools": a.tools, "model": a.model, "created_by": a.created_by}
+
+
+@router.get("/agents/tools")
+def agent_tools(_: User = Depends(current_user)):
+    return [{"name": t.name, "description": t.description, "parameters": t.parameters}
+            for t in agents_svc.TOOLS.values()]
+
+
+@router.get("/agents")
+def list_agents(db: Session = Depends(get_db), _: User = Depends(current_user)):
+    return [_agent_dict(a) for a in db.scalars(select(Agent).order_by(Agent.id))]
+
+
+@router.post("/agents", status_code=201)
+def create_agent(body: AgentIn, db: Session = Depends(get_db), user: User = Depends(require("analyst"))):
+    bad = [t for t in body.tools if t not in agents_svc.TOOLS]
+    if bad:
+        raise HTTPException(400, f"Ferramentas desconhecidas: {bad}")
+    a = Agent(**body.model_dump(), created_by=user.username)
+    db.add(a)
+    db.commit()
+    return _agent_dict(a)
+
+
+@router.put("/agents/{agent_id}")
+def update_agent(agent_id: int, body: AgentIn, db: Session = Depends(get_db), _: User = Depends(require("analyst"))):
+    a = db.get(Agent, agent_id)
+    if a is None:
+        raise HTTPException(404, "Agente não encontrado")
+    for k, v in body.model_dump().items():
+        setattr(a, k, v)
+    db.commit()
+    return _agent_dict(a)
+
+
+@router.delete("/agents/{agent_id}")
+def delete_agent(agent_id: int, db: Session = Depends(get_db), _: User = Depends(require("admin"))):
+    a = db.get(Agent, agent_id)
+    if a:
+        db.delete(a)
+        db.commit()
+    return {"ok": True}
+
+
+@router.post("/agents/{agent_id}/run")
+def run_agent(agent_id: int, body: AgentRunIn, db: Session = Depends(get_db), _: User = Depends(require("analyst"))):
+    a = db.get(Agent, agent_id)
+    if a is None:
+        raise HTTPException(404, "Agente não encontrado")
+    try:
+        return agents_svc.run_agent(db, a, body.task, body.max_steps)
+    except llm.LLMUnavailable as exc:
+        raise HTTPException(503, str(exc)) from exc
+
+
+# --------------------------------------------------------------------------- Data Hub
+class RunIn(BaseModel):
+    params: dict[str, Any] = {}
+
+
+class PipelineIn(BaseModel):
+    connectors: list[str] = []
+
+
+def _run_dict(r: IngestionRun) -> dict[str, Any]:
+    return {"id": r.id, "connector": r.connector, "status": r.status, "params": r.params, "stats": r.stats,
+            "message": r.message, "triggered_by": r.triggered_by, "started_at": r.started_at.isoformat(),
+            "finished_at": r.finished_at.isoformat() if r.finished_at else None}
+
+
+@router.get("/connectors")
+def list_connectors(db: Session = Depends(get_db), _: User = Depends(current_user)):
+    out = []
+    for c in CONNECTORS.values():
+        last = db.scalar(select(IngestionRun).where(IngestionRun.connector == c.info.key)
+                         .order_by(IngestionRun.started_at.desc()).limit(1))
+        out.append({**c.info.__dict__, "last_run": _run_dict(last) if last else None})
+    return out
+
+
+@router.post("/connectors/{key}/run", status_code=202)
+def run_connector(key: str, bg: BackgroundTasks, body: RunIn | None = None, db: Session = Depends(get_db),
+                  user: User = Depends(require("analyst"))):
+    try:
+        run = ingest.start_run(db, key, (body.params if body else {}), user.username)
+    except KeyError as exc:
+        raise HTTPException(404, "Conector desconhecido") from exc
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    bg.add_task(ingest.execute_run, run.id)
+    return _run_dict(run)
+
+
+@router.post("/pipelines/run", status_code=202)
+def run_pipeline(bg: BackgroundTasks, body: PipelineIn | None = None, db: Session = Depends(get_db),
+                 user: User = Depends(require("analyst"))):
+    keys = (body.connectors if body and body.connectors else DEFAULT_PIPELINE)
+    runs = []
+    for k in keys:
+        try:
+            runs.append(ingest.start_run(db, k, {}, user.username))
+        except (KeyError, ValueError) as exc:
+            raise HTTPException(400, f"{k}: {exc}") from exc
+    bg.add_task(ingest.execute_pipeline, [r.id for r in runs])
+    return [_run_dict(r) for r in runs]
+
+
+@router.get("/ingest/runs")
+def list_runs(limit: int = Query(50, le=500), connector: str | None = None, db: Session = Depends(get_db),
+              _: User = Depends(current_user)):
+    q = select(IngestionRun)
+    if connector:
+        q = q.where(IngestionRun.connector == connector)
+    return [_run_dict(r) for r in db.scalars(q.order_by(IngestionRun.id.desc()).limit(limit))]
+
+
+@router.get("/ingest/runs/{run_id}")
+def get_run(run_id: int, db: Session = Depends(get_db), _: User = Depends(current_user)):
+    r = db.get(IngestionRun, run_id)
+    if r is None:
+        raise HTTPException(404, "Execução não encontrada")
+    return _run_dict(r)
+
+
+# --------------------------------------------------------------------------- Analytics
+class SqlIn(BaseModel):
+    sql: str
+
+
+@router.get("/analytics/summary")
+def analytics_summary(db: Session = Depends(get_db), _: User = Depends(current_user)):
+    return analytics.summary(db)
+
+
+@router.get("/analytics/indicators")
+def analytics_indicators(db: Session = Depends(get_db), _: User = Depends(current_user)):
+    return [{"key": i.key, "label": i.label, "unit": i.unit, "source": i.source, "frequency": i.frequency,
+             "description": i.description} for i in db.scalars(select(Indicator).order_by(Indicator.key))]
+
+
+@router.get("/analytics/series")
+def analytics_series(indicator: str, entity_id: str = "pais:BR", start: str | None = None,
+                     db: Session = Depends(get_db), _: User = Depends(current_user)):
+    return analytics.series(db, indicator, entity_id, start)
+
+
+@router.get("/analytics/schema")
+def analytics_schema(_: User = Depends(current_user)):
+    return {"tables": analytics.SCHEMA_DOC, "examples": [{"title": t, "sql": s} for t, s in analytics.EXAMPLES]}
+
+
+@router.post("/analytics/sql")
+def analytics_sql(body: SqlIn, db: Session = Depends(get_db), _: User = Depends(require("analyst"))):
+    try:
+        return analytics.run_sql(db, body.sql)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    except Exception as exc:  # erro de sintaxe do DuckDB etc.
+        raise HTTPException(400, str(exc).splitlines()[0]) from exc
+
+
+# --------------------------------------------------------------------------- Scenario Lab
+class ScenarioIn(BaseModel):
+    name: str | None = None
+    params: dict[str, Any] = {}
+    save: bool = True
+
+
+@router.post("/scenarios/{kind}/run")
+def run_scenario(kind: str, body: ScenarioIn, db: Session = Depends(get_db), user: User = Depends(require("analyst"))):
+    runner = scenarios.RUNNERS.get(kind)
+    if runner is None:
+        raise HTTPException(404, f"Tipo de cenário desconhecido. Opções: {list(scenarios.RUNNERS)}")
+    result = runner(db, body.params)
+    sid = None
+    if body.save:
+        sc = Scenario(name=body.name or f"{kind} {len(body.params)} parâmetros", kind=kind, params=body.params,
+                      result=result, created_by=user.username)
+        db.add(sc)
+        db.commit()
+        sid = sc.id
+    return {"id": sid, "kind": kind, "result": result}
+
+
+@router.get("/scenarios")
+def list_scenarios(db: Session = Depends(get_db), _: User = Depends(current_user)):
+    return [{"id": s.id, "name": s.name, "kind": s.kind, "params": s.params, "created_by": s.created_by,
+             "created_at": s.created_at.isoformat()}
+            for s in db.scalars(select(Scenario).order_by(Scenario.id.desc()).limit(100))]
+
+
+@router.get("/scenarios/{scenario_id}")
+def get_scenario(scenario_id: int, db: Session = Depends(get_db), _: User = Depends(current_user)):
+    s = db.get(Scenario, scenario_id)
+    if s is None:
+        raise HTTPException(404, "Cenário não encontrado")
+    return {"id": s.id, "name": s.name, "kind": s.kind, "params": s.params, "result": s.result,
+            "created_at": s.created_at.isoformat()}
+
+
+# --------------------------------------------------------------------------- Riscos
+@router.get("/risk/ranking")
+def risk_ranking(types: str = "usina,porto,aeroporto", raio_fogo_km: float = 50, limit: int = 50,
+                 db: Session = Depends(get_db), _: User = Depends(current_user)):
+    return risk.ranking(db, [t for t in types.split(",") if t], RiskParams(raio_fogo_km=raio_fogo_km), limit)
+
+
+@router.get("/risk/entity/{entity_id}")
+def risk_entity(entity_id: str, db: Session = Depends(get_db), _: User = Depends(current_user)):
+    try:
+        return risk.score_one(db, entity_id)
+    except KeyError as exc:
+        raise HTTPException(404, "Entidade não encontrada") from exc
+
+
+# --------------------------------------------------------------------------- Governança
+@router.get("/auth/config")
+def auth_config():
+    """Configuração pública de login lida pelo frontend em tempo de execução (sem rebuild)."""
+    s = get_settings()
+    return {"enabled": s.auth_enabled, "url": s.keycloak_public_url or s.keycloak_url, "realm": s.keycloak_realm,
+            "client_id": s.keycloak_client_id}
+
+
+@router.get("/governance/me")
+def me(user: User = Depends(current_user)):
+    return {"username": user.username, "roles": user.roles, "email": user.email, "name": user.name,
+            "auth_enabled": get_settings().auth_enabled}
+
+
+@router.get("/governance/policies")
+def policies(_: User = Depends(current_user)):
+    return {"roles": ROLES, "policies": POLICIES}
+
+
+@router.get("/governance/audit")
+def audit(limit: int = Query(200, le=2000), username: str | None = None, db: Session = Depends(get_db),
+          _: User = Depends(require("admin"))):
+    q = select(AuditLog)
+    if username:
+        q = q.where(AuditLog.username == username)
+    return [{"id": a.id, "at": a.at.isoformat(), "username": a.username, "roles": a.roles, "method": a.method,
+             "path": a.path, "status_code": a.status_code, "duration_ms": a.duration_ms, "client": a.client}
+            for a in db.scalars(q.order_by(AuditLog.id.desc()).limit(limit))]
+
+
+# --------------------------------------------------------------------------- Workflow Studio (Node-RED)
+@router.get("/workflows/nodered")
+def nodered_status(_: User = Depends(current_user)):
+    s = get_settings()
+    url = s.nodered_url
+    try:
+        with httpx.Client(timeout=4) as c:
+            flows = c.get(f"{url}/flows", headers={"Node-RED-API-Version": "v2"}).raise_for_status().json()
+        nodes = flows.get("flows", flows) if isinstance(flows, dict) else flows
+        tabs = [n for n in nodes if n.get("type") == "tab"]
+        return {"online": True, "url": s.nodered_public_url, "tabs": [{"id": t["id"], "label": t.get("label")} for t in tabs],
+                "nodes": len(nodes)}
+    except Exception as exc:
+        return {"online": False, "url": s.nodered_public_url, "error": str(exc)}
+
+
+@router.get("/workflows/schedules")
+def schedules(_: User = Depends(current_user)):
+    return [{"connector": c.info.key, "name": c.info.name, "schedule_hint": c.info.schedule_hint}
+            for c in CONNECTORS.values() if c.run]
+
+
+@router.post("/workflows/webhook/{name}")
+def webhook(name: str, payload: dict[str, Any] | None = None, _: User = Depends(require("analyst"))):
+    """Ponto de entrada genérico para automações externas (fica registrado na auditoria)."""
+    return {"received": name, "keys": sorted((payload or {}).keys())}

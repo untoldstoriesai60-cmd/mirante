@@ -1,0 +1,65 @@
+# Conectores de dados
+
+Cada conector busca uma fonte pública e grava no modelo canônico do Mirante (entidades, relações, observações e eventos). Todos aparecem no **Data Hub**, com link para a documentação oficial, licença e parâmetros.
+
+## Conectores prontos
+
+| Chave | Fonte | Grava | Frequência sugerida | Observações |
+| --- | --- | --- | --- | --- |
+| `ibge_municipios` | IBGE Localidades | 5.571 entidades `municipio` ligadas às UFs | mensal | parâmetro `uf` restringe a um estado |
+| `ibge_populacao` | IBGE SIDRA (agregado 6579) | série `ibge.populacao` por UF e Brasil | anual | |
+| `bcb_sgs` | Banco Central — SGS | `bcb.selic`, `bcb.ipca`, `bcb.ipca_12m`, `bcb.dolar`, `bcb.ibc_br` | diário | o SGS limita consultas diárias a 10 anos |
+| `inpe_queimadas` | INPE — CSV diário de focos | eventos `fire` com FRP, bioma e UF | a cada 3 h | `dias` de 1 a 10 |
+| `aneel_usinas` | ANEEL — SIGA (CKAN) | entidades `usina` ≥ `min_mw` em operação | semanal | une com as usinas do seed num raio de 15 km |
+| `usgs_terremotos` | USGS GeoJSON | eventos `earthquake` | horário | |
+| `nasa_eonet` | NASA EONET v3 | eventos `natural_event` | a cada 6 h | |
+| `gdelt_noticias` | GDELT DOC 2.0 | eventos `news` | a cada 30 min | limite agressivo por IP; use intervalos longos |
+| `worldbank` | Banco Mundial — WDI | `wb.*` (PIB, crescimento, inflação, desemprego, exportações, renováveis) | mensal | CC BY 4.0 |
+| `open_meteo` | Open-Meteo | clima atual e previsão por UF (propriedades) | horário | uso gratuito não comercial, ~10 mil chamadas/dia |
+| `osm_aeroportos` | OpenStreetMap — Overpass | entidades `aeroporto` com IATA | mensal | servidores públicos Overpass têm cota por IP |
+
+Execute pela interface (Data Hub), pela API ou pelo Node-RED:
+
+```bash
+curl -X POST localhost:3000/api/connectors/bcb_sgs/run -H 'Content-Type: application/json' -d '{"params": {"anos": 5}}'
+```
+
+O pipeline padrão (`POST /api/pipelines/run`) roda, nesta ordem: `ibge_populacao`, `bcb_sgs`, `worldbank`, `usgs_terremotos`, `nasa_eonet`, `inpe_queimadas`, `aneel_usinas`, `open_meteo`, `gdelt_noticias`.
+
+## Catalogados (contribuições bem-vindas)
+
+| Chave | Fonte | Situação |
+| --- | --- | --- |
+| `transparencia` | Portal da Transparência (CGU) | exige chave gratuita (cadastro por e-mail) |
+| `dados_gov_br` | dados.gov.br (CKAN) | exige token gratuito do gov.br |
+| `copernicus` | Copernicus Data Space | exige conta gratuita |
+| `datasus` | OpenDataSUS / TabNet | planejado |
+| `anp_precos` | ANP — levantamento de preços | planejado |
+
+Para fontes com chave, a ideia é ler a chave de uma variável de ambiente (`MIRANTE_<FONTE>_KEY`) e marcar o conector como `ready` apenas quando ela existir. Nunca versione chaves.
+
+## Como escrever um conector
+
+1. Crie uma função em `backend/app/connectors/brasil.py` (fontes brasileiras) ou `globais.py`:
+
+```python
+def minha_fonte(ctx: IngestContext, params: dict[str, Any]) -> dict[str, Any]:
+    ensure_indicator(ctx.db, "minha.serie", "Minha série", unit="%", source="Fonte", frequency="mensal")
+    data = ctx.get_json("https://api.exemplo.gov.br/serie", params={"formato": "json"})
+    rows = [("pais:BR", date.fromisoformat(d["data"]), br_float(d["valor"])) for d in data]
+    n = upsert_observations(ctx.db, "minha.serie", [r for r in rows if r[2] is not None])
+    ctx.note(f"{n} observações")
+    return {"observacoes": n}
+```
+
+2. Registre em `backend/app/connectors/__init__.py` com um `ConnectorInfo` (nome, fornecedor, descrição, link da documentação, **licença**, categoria, parâmetros, frequência sugerida).
+3. Escreva um teste em `backend/tests/test_connectors.py` com `respx`, simulando a resposta da API real (nunca dependa da rede nos testes).
+4. Se fizer sentido agendar, adicione um nó em `infra/node-red/flows.json`.
+
+### Regras
+
+- Use sempre `ctx.get_json` (ou `ctx.http` para CSV): já tem timeout, retentativas e User-Agent identificável.
+- Grave com as funções de `services/store.py` (`upsert_entity`, `upsert_relation`, `upsert_observations`, `upsert_event`); elas são idempotentes, então rodar o conector duas vezes não duplica dados.
+- Ids de entidade são estáveis e legíveis: `tipo:fonte:codigo_oficial`.
+- **Não colete dados pessoais.** Se uma base tiver CPF, nomes de pessoas físicas ou similares, agregue ou descarte esses campos antes de gravar.
+- Respeite os limites de requisição e os termos de uso da fonte e documente-os no `ConnectorInfo`.

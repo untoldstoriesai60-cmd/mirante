@@ -1,0 +1,100 @@
+{
+  "types": [
+    {
+      "key": "pais", "label": "País", "icon": "flag", "color": "#22c55e",
+      "description": "Estado nacional.",
+      "properties_schema": {
+        "iso3": {"type": "string", "label": "Código ISO3", "required": true},
+        "capital": {"type": "string", "label": "Capital"}
+      },
+      "actions": ["resumo_indicadores"]
+    },
+    {
+      "key": "regiao", "label": "Região", "icon": "layers", "color": "#14b8a6",
+      "description": "Grande região do IBGE.",
+      "properties_schema": {"sigla": {"type": "string", "label": "Sigla", "required": true}},
+      "actions": []
+    },
+    {
+      "key": "uf", "label": "Unidade da Federação", "icon": "map", "color": "#38bdf8",
+      "description": "Estado ou Distrito Federal.",
+      "properties_schema": {
+        "sigla": {"type": "string", "label": "Sigla", "required": true},
+        "codigo_ibge": {"type": "integer", "label": "Código IBGE", "required": true},
+        "capital": {"type": "string", "label": "Capital"},
+        "populacao": {"type": "number", "label": "População estimada", "unit": "pessoas"}
+      },
+      "actions": ["resumo_indicadores", "calcular_risco"]
+    },
+    {
+      "key": "municipio", "label": "Município", "icon": "building", "color": "#818cf8",
+      "description": "Município brasileiro (malha IBGE).",
+      "properties_schema": {
+        "codigo_ibge": {"type": "integer", "label": "Código IBGE", "required": true},
+        "uf": {"type": "string", "label": "UF"},
+        "microrregiao": {"type": "string", "label": "Microrregião"}
+      },
+      "actions": []
+    },
+    {
+      "key": "bioma", "label": "Bioma", "icon": "trees", "color": "#84cc16",
+      "description": "Bioma brasileiro.",
+      "properties_schema": {"area_km2": {"type": "number", "label": "Área aproximada", "unit": "km²"}},
+      "actions": []
+    },
+    {
+      "key": "usina", "label": "Usina de Energia", "icon": "zap", "color": "#facc15",
+      "description": "Empreendimento de geração elétrica.",
+      "properties_schema": {
+        "tipo": {"type": "string", "label": "Tipo de geração", "required": true},
+        "potencia_mw": {"type": "number", "label": "Potência", "unit": "MW"},
+        "fonte": {"type": "string", "label": "Fonte"},
+        "fase": {"type": "string", "label": "Fase"},
+        "uf": {"type": "string", "label": "UF"}
+      },
+      "actions": ["calcular_risco", "ativos_proximos"]
+    },
+    {
+      "key": "porto", "label": "Porto", "icon": "anchor", "color": "#f97316",
+      "description": "Porto organizado ou terminal de uso privado relevante.",
+      "properties_schema": {
+        "uf": {"type": "string", "label": "UF"},
+        "perfil": {"type": "string", "label": "Perfil de carga"}
+      },
+      "actions": ["calcular_risco", "ativos_proximos"]
+    },
+    {
+      "key": "aeroporto", "label": "Aeroporto", "icon": "plane", "color": "#e879f9",
+      "description": "Aeródromo com código IATA (OpenStreetMap).",
+      "properties_schema": {
+        "iata": {"type": "string", "label": "IATA"},
+        "icao": {"type": "string", "label": "ICAO"}
+      },
+      "actions": ["calcular_risco"]
+    },
+    {
+      "key": "corredor", "label": "Corredor Logístico", "icon": "route", "color": "#fb7185",
+      "description": "Rodovia, ferrovia ou hidrovia estruturante.",
+      "properties_schema": {
+        "modal": {"type": "string", "label": "Modal", "required": true},
+        "extensao_km": {"type": "number", "label": "Extensão aproximada", "unit": "km"}
+      },
+      "actions": ["impacto_interrupcao"]
+    },
+    {
+      "key": "orgao", "label": "Órgão Público", "icon": "landmark", "color": "#a78bfa",
+      "description": "Órgão regulador, autarquia ou instituição pública.",
+      "properties_schema": {"sigla": {"type": "string", "label": "Sigla"}, "site": {"type": "string", "label": "Site"}},
+      "actions": []
+    }
+  ],
+  "relation_kinds": {
+    "pertence_a": "Pertence a (hierarquia territorial)",
+    "localizado_em": "Localizado em",
+    "faz_fronteira": "Faz fronteira com",
+    "conecta": "Conecta (logística)",
+    "regula": "Regula / fiscaliza",
+    "abrange": "Abrange (bioma ⟶ UF)",
+    "fornece_dados": "Fornece dados sobre"
+  }
+}

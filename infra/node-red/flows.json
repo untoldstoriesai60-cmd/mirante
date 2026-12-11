@@ -1,0 +1,483 @@
+[
+  {
+    "id": "tab_coletas",
+    "type": "tab",
+    "label": "Coletas agendadas",
+    "disabled": false,
+    "info": "Dispara os conectores do Data Hub em intervalos compatíveis com cada fonte pública."
+  },
+  {
+    "id": "tab_alertas",
+    "type": "tab",
+    "label": "Alertas de risco",
+    "disabled": false,
+    "info": "Consulta o ranking de riscos e emite alerta quando um ativo passa do limiar."
+  },
+  {
+    "id": "inj_inpe_queimadas",
+    "type": "inject",
+    "z": "tab_coletas",
+    "name": "INPE queimadas (3h)",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "10800",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "30",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 160,
+    "y": 60,
+    "wires": [
+      [
+        "fn_inpe_queimadas"
+      ]
+    ]
+  },
+  {
+    "id": "fn_inpe_queimadas",
+    "type": "function",
+    "z": "tab_coletas",
+    "name": "POST inpe_queimadas",
+    "func": "msg.method = 'POST';\nmsg.url = env.get('MIRANTE_API') + '/api/connectors/inpe_queimadas/run';\nmsg.headers = { 'Content-Type': 'application/json', 'X-Mirante-Token': env.get('MIRANTE_TOKEN') };\nmsg.payload = {};\nreturn msg;",
+    "outputs": 1,
+    "x": 400,
+    "y": 60,
+    "wires": [
+      [
+        "http_coletas"
+      ]
+    ]
+  },
+  {
+    "id": "inj_usgs_terremotos",
+    "type": "inject",
+    "z": "tab_coletas",
+    "name": "USGS terremotos (1h)",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "3600",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "30",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 160,
+    "y": 120,
+    "wires": [
+      [
+        "fn_usgs_terremotos"
+      ]
+    ]
+  },
+  {
+    "id": "fn_usgs_terremotos",
+    "type": "function",
+    "z": "tab_coletas",
+    "name": "POST usgs_terremotos",
+    "func": "msg.method = 'POST';\nmsg.url = env.get('MIRANTE_API') + '/api/connectors/usgs_terremotos/run';\nmsg.headers = { 'Content-Type': 'application/json', 'X-Mirante-Token': env.get('MIRANTE_TOKEN') };\nmsg.payload = {};\nreturn msg;",
+    "outputs": 1,
+    "x": 400,
+    "y": 120,
+    "wires": [
+      [
+        "http_coletas"
+      ]
+    ]
+  },
+  {
+    "id": "inj_nasa_eonet",
+    "type": "inject",
+    "z": "tab_coletas",
+    "name": "NASA EONET (6h)",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "21600",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "30",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 160,
+    "y": 180,
+    "wires": [
+      [
+        "fn_nasa_eonet"
+      ]
+    ]
+  },
+  {
+    "id": "fn_nasa_eonet",
+    "type": "function",
+    "z": "tab_coletas",
+    "name": "POST nasa_eonet",
+    "func": "msg.method = 'POST';\nmsg.url = env.get('MIRANTE_API') + '/api/connectors/nasa_eonet/run';\nmsg.headers = { 'Content-Type': 'application/json', 'X-Mirante-Token': env.get('MIRANTE_TOKEN') };\nmsg.payload = {};\nreturn msg;",
+    "outputs": 1,
+    "x": 400,
+    "y": 180,
+    "wires": [
+      [
+        "http_coletas"
+      ]
+    ]
+  },
+  {
+    "id": "inj_bcb_sgs",
+    "type": "inject",
+    "z": "tab_coletas",
+    "name": "BCB séries (diário)",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "86400",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "30",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 160,
+    "y": 240,
+    "wires": [
+      [
+        "fn_bcb_sgs"
+      ]
+    ]
+  },
+  {
+    "id": "fn_bcb_sgs",
+    "type": "function",
+    "z": "tab_coletas",
+    "name": "POST bcb_sgs",
+    "func": "msg.method = 'POST';\nmsg.url = env.get('MIRANTE_API') + '/api/connectors/bcb_sgs/run';\nmsg.headers = { 'Content-Type': 'application/json', 'X-Mirante-Token': env.get('MIRANTE_TOKEN') };\nmsg.payload = {};\nreturn msg;",
+    "outputs": 1,
+    "x": 400,
+    "y": 240,
+    "wires": [
+      [
+        "http_coletas"
+      ]
+    ]
+  },
+  {
+    "id": "inj_open_meteo",
+    "type": "inject",
+    "z": "tab_coletas",
+    "name": "Open-Meteo capitais (1h)",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "3600",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "30",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 160,
+    "y": 300,
+    "wires": [
+      [
+        "fn_open_meteo"
+      ]
+    ]
+  },
+  {
+    "id": "fn_open_meteo",
+    "type": "function",
+    "z": "tab_coletas",
+    "name": "POST open_meteo",
+    "func": "msg.method = 'POST';\nmsg.url = env.get('MIRANTE_API') + '/api/connectors/open_meteo/run';\nmsg.headers = { 'Content-Type': 'application/json', 'X-Mirante-Token': env.get('MIRANTE_TOKEN') };\nmsg.payload = {};\nreturn msg;",
+    "outputs": 1,
+    "x": 400,
+    "y": 300,
+    "wires": [
+      [
+        "http_coletas"
+      ]
+    ]
+  },
+  {
+    "id": "inj_gdelt_noticias",
+    "type": "inject",
+    "z": "tab_coletas",
+    "name": "GDELT notícias (30 min)",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "1800",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "30",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 160,
+    "y": 360,
+    "wires": [
+      [
+        "fn_gdelt_noticias"
+      ]
+    ]
+  },
+  {
+    "id": "fn_gdelt_noticias",
+    "type": "function",
+    "z": "tab_coletas",
+    "name": "POST gdelt_noticias",
+    "func": "msg.method = 'POST';\nmsg.url = env.get('MIRANTE_API') + '/api/connectors/gdelt_noticias/run';\nmsg.headers = { 'Content-Type': 'application/json', 'X-Mirante-Token': env.get('MIRANTE_TOKEN') };\nmsg.payload = {};\nreturn msg;",
+    "outputs": 1,
+    "x": 400,
+    "y": 360,
+    "wires": [
+      [
+        "http_coletas"
+      ]
+    ]
+  },
+  {
+    "id": "inj_worldbank",
+    "type": "inject",
+    "z": "tab_coletas",
+    "name": "Banco Mundial (semanal)",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "604800",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "30",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 160,
+    "y": 420,
+    "wires": [
+      [
+        "fn_worldbank"
+      ]
+    ]
+  },
+  {
+    "id": "fn_worldbank",
+    "type": "function",
+    "z": "tab_coletas",
+    "name": "POST worldbank",
+    "func": "msg.method = 'POST';\nmsg.url = env.get('MIRANTE_API') + '/api/connectors/worldbank/run';\nmsg.headers = { 'Content-Type': 'application/json', 'X-Mirante-Token': env.get('MIRANTE_TOKEN') };\nmsg.payload = {};\nreturn msg;",
+    "outputs": 1,
+    "x": 400,
+    "y": 420,
+    "wires": [
+      [
+        "http_coletas"
+      ]
+    ]
+  },
+  {
+    "id": "inj_aneel_usinas",
+    "type": "inject",
+    "z": "tab_coletas",
+    "name": "ANEEL usinas (semanal)",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "604800",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "30",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 160,
+    "y": 480,
+    "wires": [
+      [
+        "fn_aneel_usinas"
+      ]
+    ]
+  },
+  {
+    "id": "fn_aneel_usinas",
+    "type": "function",
+    "z": "tab_coletas",
+    "name": "POST aneel_usinas",
+    "func": "msg.method = 'POST';\nmsg.url = env.get('MIRANTE_API') + '/api/connectors/aneel_usinas/run';\nmsg.headers = { 'Content-Type': 'application/json', 'X-Mirante-Token': env.get('MIRANTE_TOKEN') };\nmsg.payload = {};\nreturn msg;",
+    "outputs": 1,
+    "x": 400,
+    "y": 480,
+    "wires": [
+      [
+        "http_coletas"
+      ]
+    ]
+  },
+  {
+    "id": "http_coletas",
+    "type": "http request",
+    "z": "tab_coletas",
+    "name": "",
+    "method": "use",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "x": 640,
+    "y": 260,
+    "wires": [
+      [
+        "dbg_coletas"
+      ]
+    ]
+  },
+  {
+    "id": "dbg_coletas",
+    "type": "debug",
+    "z": "tab_coletas",
+    "name": "execução enfileirada",
+    "active": true,
+    "tosidebar": true,
+    "console": true,
+    "tostatus": true,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 860,
+    "y": 260,
+    "wires": []
+  },
+  {
+    "id": "inj_risk",
+    "type": "inject",
+    "z": "tab_alertas",
+    "name": "a cada 30 min",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "1800",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "30",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 150,
+    "y": 100,
+    "wires": [
+      [
+        "fn_risk"
+      ]
+    ]
+  },
+  {
+    "id": "fn_risk",
+    "type": "function",
+    "z": "tab_alertas",
+    "name": "GET ranking de riscos",
+    "func": "msg.method = 'GET';\nmsg.url = env.get('MIRANTE_API') + '/api/risk/ranking?limit=20';\nmsg.headers = { 'Content-Type': 'application/json', 'X-Mirante-Token': env.get('MIRANTE_TOKEN') };\nmsg.payload = {};\nreturn msg;",
+    "outputs": 1,
+    "x": 380,
+    "y": 100,
+    "wires": [
+      [
+        "http_risk"
+      ]
+    ]
+  },
+  {
+    "id": "http_risk",
+    "type": "http request",
+    "z": "tab_alertas",
+    "name": "",
+    "method": "use",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "x": 600,
+    "y": 100,
+    "wires": [
+      [
+        "fn_filter"
+      ]
+    ]
+  },
+  {
+    "id": "fn_filter",
+    "type": "function",
+    "z": "tab_alertas",
+    "name": "score ≥ 45 (alto)",
+    "func": "const altos = (msg.payload || []).filter(a => (a.score || 0) >= 45);\nif (!altos.length) { node.status({fill:'green',shape:'dot',text:'sem alertas'}); return null; }\nnode.status({fill:'red',shape:'dot',text: altos.length + ' alerta(s)'});\nmsg.payload = altos.map(a => `${a.name}: risco ${a.nivel} (${a.score})`).join('\\n');\nreturn msg;",
+    "outputs": 1,
+    "x": 820,
+    "y": 100,
+    "wires": [
+      [
+        "dbg_alert"
+      ]
+    ]
+  },
+  {
+    "id": "dbg_alert",
+    "type": "debug",
+    "z": "tab_alertas",
+    "name": "ALERTA",
+    "active": true,
+    "tosidebar": true,
+    "console": true,
+    "tostatus": true,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 1020,
+    "y": 100,
+    "wires": []
+  },
+  {
+    "id": "cmt_alert",
+    "type": "comment",
+    "z": "tab_alertas",
+    "name": "Conecte aqui: e-mail, Telegram, Matrix, webhook…",
+    "info": "Substitua/adicione nós de saída após 'ALERTA'.",
+    "x": 900,
+    "y": 160,
+    "wires": []
+  }
+]
