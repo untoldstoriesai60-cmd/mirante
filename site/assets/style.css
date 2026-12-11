@@ -10,7 +10,7 @@
   --ink: #16150f;
   --muted: #6b675c;
   --rule: #d8d3c6;
-  --accent: #0f6b5f;
+  --accent: #16150f;
   --sun: #e8930c;
   --sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
@@ -53,7 +53,7 @@ code { font: 0.86em var(--mono); }
 /* Botões retos, sem arredondar */
 .btn { display: inline-block; font: 400 15px/1 var(--sans); padding: 9px 12px 10px; border: 1px solid var(--ink); text-decoration: none; transition: background .15s, color .15s; }
 .btn-solid { background: var(--ink); color: var(--paper); }
-.btn-solid:hover { background: var(--accent); border-color: var(--accent); }
+.btn-solid:hover { background: #3a3832; border-color: #3a3832; }
 .btn-line:hover { background: var(--ink); color: var(--paper); }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
 

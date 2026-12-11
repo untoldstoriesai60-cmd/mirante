@@ -6,11 +6,11 @@ import { fmtDateTime } from "../lib/format";
 import type { Connector, IngestRun } from "../lib/types";
 import { Badge, Button, Card, ErrorBox, Loading, Page } from "../components/ui";
 
-const STATUS_COLOR: Record<string, string> = { success: "#22c55e", error: "#ef4444", running: "#eab308", queued: "#60a5fa" };
+const STATUS_COLOR: Record<string, string> = { success: "#22c55e", error: "#ef4444", running: "#eab308", queued: "#e5e5e5" };
 const AVAIL: Record<string, [string, string]> = {
   ready: ["pronto", "#22c55e"],
   requires_key: ["requer chave gratuita", "#eab308"],
-  planned: ["planejado", "#64748b"],
+  planned: ["planejado", "#737373"],
 };
 
 function ConnectorCard({ c, onRun }: { c: Connector; onRun: (key: string, params: Record<string, string>) => void }) {

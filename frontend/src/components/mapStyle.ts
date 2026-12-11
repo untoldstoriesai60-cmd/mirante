@@ -19,12 +19,12 @@ export const darkOsmStyle: StyleSpecification = {
     },
   },
   layers: [
-    { id: "bg", type: "background", paint: { "background-color": "#0b1220" } },
+    { id: "bg", type: "background", paint: { "background-color": "#000000" } },
     {
       id: "osm",
       type: "raster",
       source: "osm",
-      paint: { "raster-saturation": -0.75, "raster-brightness-max": 0.5, "raster-contrast": 0.15, "raster-hue-rotate": 180 },
+      paint: { "raster-saturation": -1, "raster-brightness-max": 0.42, "raster-contrast": 0.2 },
     },
   ],
 };

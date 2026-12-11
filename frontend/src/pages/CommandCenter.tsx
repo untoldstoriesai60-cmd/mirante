@@ -65,7 +65,7 @@ export default function CommandCenter() {
             ))}
             <Stat label="Focos de calor (7 dias)" value={fmtCompact(s.counts.focos_7d)} hint="INPE" accent="#f97316" />
             <Stat label="Sismos M4.5+ (30 dias)" value={fmtCompact(s.counts.sismos_30d)} hint="USGS · mundo" accent="#a78bfa" />
-            <Stat label="Entidades na ontologia" value={fmtCompact(s.counts.entidades)} hint={`${fmtCompact(s.counts.relacoes)} relações`} accent="#60a5fa" />
+            <Stat label="Entidades na ontologia" value={fmtCompact(s.counts.entidades)} hint={`${fmtCompact(s.counts.relacoes)} relações`} accent="#e5e5e5" />
             <Stat label="Eventos monitorados" value={fmtCompact(s.counts.eventos)} hint={`${s.counts.eventos_naturais} naturais · ${s.counts.noticias} notícias`} accent="#f472b6" />
           </div>
 

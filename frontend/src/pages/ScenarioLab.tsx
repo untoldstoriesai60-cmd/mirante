@@ -38,11 +38,11 @@ function bandOption(title: string, meses: number[], b: Band, unit: string, color
   const lower = b.p10;
   const width = b.p90.map((v, i) => v - lower[i]);
   return {
-    title: { text: title, textStyle: { color: "#c8d5e8", fontSize: 13 }, left: 0 },
+    title: { text: title, textStyle: { color: "#d4d4d4", fontSize: 13 }, left: 0 },
     tooltip: { trigger: "axis" },
     grid: { left: 44, right: 16, top: 40, bottom: 30 },
     xAxis: { type: "category", data: meses.map((m) => `m${m}`), ...axisStyle },
-    yAxis: { type: "value", scale: true, axisLabel: { color: "#8193ad", formatter: `{value}${unit}` }, axisLine: axisStyle.axisLine, splitLine: axisStyle.splitLine },
+    yAxis: { type: "value", scale: true, axisLabel: { color: "#8f8f8f", formatter: `{value}${unit}` }, axisLine: axisStyle.axisLine, splitLine: axisStyle.splitLine },
     series: [
       { type: "line", data: lower, stack: "band", lineStyle: { opacity: 0 }, symbol: "none", name: "p10" },
       { type: "line", data: width, stack: "band", lineStyle: { opacity: 0 }, symbol: "none", areaStyle: { color, opacity: 0.18 }, name: "faixa p10–p90", tooltip: { show: false } },
@@ -96,12 +96,12 @@ function Macro() {
             <div className="grid g4">
               <Stat label="IPCA 12m base" value={`${fmt(res.base.ipca_12m)}%`} />
               <Stat label={`IPCA ao fim (central)`} value={`${fmt(res.ipca.central.at(-1))}%`} hint={`p10 ${fmt(res.ipca.p10.at(-1))} · p90 ${fmt(res.ipca.p90.at(-1))}`} accent="#f59e0b" />
-              <Stat label="PIB ao fim (central)" value={`${fmt(res.pib.central.at(-1))}%`} hint={`base ${fmt(res.base.pib_crescimento)}%`} accent="#60a5fa" />
+              <Stat label="PIB ao fim (central)" value={`${fmt(res.pib.central.at(-1))}%`} hint={`base ${fmt(res.base.pib_crescimento)}%`} accent="#e5e5e5" />
               <Stat label="Selic / Dólar projetados" value={`${fmt(res.selic_projetada)}% · R$ ${fmt(res.dolar_projetado)}`} accent="#a78bfa" />
             </div>
             <div className="grid g2">
               <Card><EChart option={bandOption("Inflação (IPCA 12m, %)", res.meses, res.ipca, "%", "#f59e0b")} /></Card>
-              <Card><EChart option={bandOption("Crescimento do PIB (%)", res.meses, res.pib, "%", "#60a5fa")} /></Card>
+              <Card><EChart option={bandOption("Crescimento do PIB (%)", res.meses, res.pib, "%", "#e5e5e5")} /></Card>
             </div>
             <span className="muted small">{res.aviso} Elasticidades e premissas estão documentadas em docs/cenarios.md.</span>
           </>

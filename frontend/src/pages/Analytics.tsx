@@ -22,11 +22,11 @@ export default function Analytics() {
   const [busy, setBusy] = useState(false);
 
   const option = useMemo(() => ({
-    legend: { textStyle: { color: "#9fb0c8" }, top: 0 },
+    legend: { textStyle: { color: "#a3a3a3" }, top: 0 },
     tooltip: { trigger: "axis" },
     xAxis: { type: "time", ...axisStyle },
-    yAxis: series.data?.map((s, i) => ({ type: "value", name: s.unit, scale: true, position: i === 0 ? "left" : "right", ...axisStyle, splitLine: { show: i === 0, lineStyle: { color: "#1a2538" } } })) ?? [{}],
-    dataZoom: [{ type: "inside" }, { type: "slider", height: 18, bottom: 4, textStyle: { color: "#8193ad" } }],
+    yAxis: series.data?.map((s, i) => ({ type: "value", name: s.unit, scale: true, position: i === 0 ? "left" : "right", ...axisStyle, splitLine: { show: i === 0, lineStyle: { color: "#1c1c1c" } } })) ?? [{}],
+    dataZoom: [{ type: "inside" }, { type: "slider", height: 18, bottom: 4, textStyle: { color: "#8f8f8f" } }],
     grid: { left: 56, right: 56, top: 40, bottom: 56 },
     series: series.data?.map((s, i) => ({ name: `${s.label} (${s.unit})`, type: "line", showSymbol: false, yAxisIndex: Math.min(i, 1), data: s.points })) ?? [],
   }), [series.data]);

@@ -12,24 +12,24 @@ const STYLE: cytoscape.StylesheetJson = [
   {
     selector: "node",
     style: {
-      "background-color": "data(color)", label: "data(label)", color: "#c8d5e8", "font-size": 9,
-      "text-valign": "bottom", "text-margin-y": 4, width: 16, height: 16, "border-width": 1.5, "border-color": "#0b1220",
-      "text-outline-color": "#0a101c", "text-outline-width": 2, "min-zoomed-font-size": 9,
+      "background-color": "data(color)", label: "data(label)", color: "#d4d4d4", "font-size": 9,
+      "text-valign": "bottom", "text-margin-y": 4, width: 16, height: 16, "border-width": 1.5, "border-color": "#000000",
+      "text-outline-color": "#000000", "text-outline-width": 2, "min-zoomed-font-size": 9,
     },
   },
   { selector: "node[type = 'pais'], node[type = 'regiao']", style: { width: 26, height: 26, "font-size": 11 } },
   { selector: "node[type = 'corredor']", style: { shape: "round-rectangle", width: 22, height: 12 } },
-  { selector: "node:selected", style: { "border-color": "#2dd4bf", "border-width": 3 } },
+  { selector: "node:selected", style: { "border-color": "#fafafa", "border-width": 3 } },
   { selector: "node.path", style: { "border-color": "#f59e0b", "border-width": 4 } },
   {
     selector: "edge",
     style: {
-      width: 1, "line-color": "#2a3a57", "curve-style": "bezier", "target-arrow-shape": "triangle",
-      "target-arrow-color": "#2a3a57", "arrow-scale": 0.6, label: "", "font-size": 7, color: "#6b7f9c",
+      width: 1, "line-color": "#3a3a3a", "curve-style": "bezier", "target-arrow-shape": "triangle",
+      "target-arrow-color": "#3a3a3a", "arrow-scale": 0.6, label: "", "font-size": 7, color: "#7a7a7a",
     },
   },
   { selector: "edge.path", style: { "line-color": "#f59e0b", "target-arrow-color": "#f59e0b", width: 3 } },
-  { selector: "edge:selected", style: { label: "data(kind)", "line-color": "#2dd4bf" } },
+  { selector: "edge:selected", style: { label: "data(kind)", "line-color": "#fafafa" } },
 ];
 
 export default function KnowledgeGraph() {
@@ -189,7 +189,7 @@ export default function KnowledgeGraph() {
           </div>
           {metrics.data && <span className="muted small">{metrics.data.nodes} nós · {metrics.data.edges} arestas na rede logística</span>}
         </Card>
-        <Card title="Cypher (Apache AGE)" extra={<Badge color={status.data?.database.age ? "#22c55e" : "#64748b"}>{status.data?.database.age ? "ativo" : "indisponível"}</Badge>}>
+        <Card title="Cypher (Apache AGE)" extra={<Badge color={status.data?.database.age ? "#22c55e" : "#737373"}>{status.data?.database.age ? "ativo" : "indisponível"}</Badge>}>
           <div className="stack">
             <textarea className="mono" rows={4} value={cypher} onChange={(e) => setCypher(e.target.value)} />
             <span className="muted small">Somente leitura. Retorne uma única expressão (use um mapa). Sincronize o grafo em Governance.</span>

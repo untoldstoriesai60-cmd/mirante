@@ -83,7 +83,7 @@ export async function loadLayers(map: MLMap, opts: { days: number; onSelect?: (i
             ? ["interpolate", ["linear"], ["coalesce", ["get", "potencia_mw"], 300], 300, 5, 14000, 14]
             : t === "uf" ? 5 : 6,
         "circle-color": LAYER_DEFS[t].color,
-        "circle-stroke-color": "#0b1220",
+        "circle-stroke-color": "#000000",
         "circle-stroke-width": 1.5,
       },
     });
@@ -97,10 +97,10 @@ export async function loadLayers(map: MLMap, opts: { days: number; onSelect?: (i
       const p = f.properties as Record<string, unknown>;
       const isEntity = ["uf", "usina", "porto", "aeroporto", "corridors"].includes(id);
       const html = isEntity
-        ? `<b>${esc(p.name)}</b><br/><span style="color:#8193ad">${esc(p.type ?? p.modal ?? "")}</span>` +
+        ? `<b>${esc(p.name)}</b><br/><span style="color:#8f8f8f">${esc(p.type ?? p.modal ?? "")}</span>` +
           (p.potencia_mw ? `<br/>${esc(p.potencia_mw)} MW` : "") +
           `<br/><a href="/entity/${encodeURIComponent(String(p.id))}">abrir ficha →</a>`
-        : `<b>${esc(p.title)}</b><br/><span style="color:#8193ad">${esc(p.source)} · ${new Date(String(p.time)).toLocaleString("pt-BR")}</span>` +
+        : `<b>${esc(p.title)}</b><br/><span style="color:#8f8f8f">${esc(p.source)} · ${new Date(String(p.time)).toLocaleString("pt-BR")}</span>` +
           (p.magnitude ? `<br/>Magnitude/FRP: ${esc(p.magnitude)}` : "") +
           (p.bioma ? `<br/>Bioma: ${esc(p.bioma)}` : "") +
           (p.url ? `<br/><a href="${esc(p.url)}" target="_blank" rel="noreferrer">fonte ↗</a>` : "");

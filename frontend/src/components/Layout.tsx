@@ -35,7 +35,7 @@ const NAV = [
 function Dot({ ok, label, title }: { ok: boolean; label: string; title?: string }) {
   return (
     <span className="status-dot" title={title}>
-      <i style={{ background: ok ? "#22c55e" : "#64748b" }} /> {label}
+      <i style={{ background: ok ? "#22c55e" : "#737373" }} /> {label}
     </span>
   );
 }

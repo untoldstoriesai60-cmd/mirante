@@ -21,13 +21,17 @@ export default function Globe3D() {
       if (cancelled || !el.current) return;
       Cesium.Ion.defaultAccessToken = "";
       viewer = new Cesium.Viewer(el.current, {
-        baseLayer: new Cesium.ImageryLayer(new Cesium.OpenStreetMapImageryProvider({ url: "https://tile.openstreetmap.org/" })),
+        baseLayer: new Cesium.ImageryLayer(new Cesium.OpenStreetMapImageryProvider({ url: "https://tile.openstreetmap.org/" }),
+          { saturation: 0, brightness: 0.55, contrast: 1.25 }),
         baseLayerPicker: false, geocoder: false, timeline: false, animation: false, sceneModePicker: true,
         navigationHelpButton: false, homeButton: true, fullscreenButton: false, infoBox: true, selectionIndicator: true,
         terrainProvider: new Cesium.EllipsoidTerrainProvider(),
       });
       viewer.scene.globe.enableLighting = false;
-      viewer.scene.skyAtmosphere!.show = true;
+      viewer.scene.skyAtmosphere!.show = false;
+      viewer.scene.globe.showGroundAtmosphere = false;
+      viewer.scene.globe.baseColor = Cesium.Color.BLACK;
+      viewer.scene.backgroundColor = Cesium.Color.BLACK;
       viewer.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(-52, -15, 9_000_000), duration: 0 });
 
       const [ents, quakes, fires] = await Promise.all([

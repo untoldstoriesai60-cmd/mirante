@@ -42,14 +42,14 @@ export default function Governance() {
           <div className="grid g3">
             {pol.data && pol.data.roles.map((r) => (
               <div key={r}>
-                <Badge color={r === "admin" ? "#ef4444" : r === "analyst" ? "#2dd4bf" : "#60a5fa"}>{r}</Badge>
+                <Badge color={r === "admin" ? "#ef4444" : r === "analyst" ? "#f5a524" : "#a3a3a3"}>{r}</Badge>
                 <ul className="muted small" style={{ paddingLeft: 18 }}>{pol.data!.policies[r].map((p) => <li key={p}>{p}</li>)}</ul>
               </div>
             ))}
           </div>
         </Card>
       </div>
-      <Card title="Grafo Apache AGE" extra={<Badge color={status.data?.database.age ? "#22c55e" : "#64748b"}>{status.data?.database.age ? "disponível" : "indisponível"}</Badge>}>
+      <Card title="Grafo Apache AGE" extra={<Badge color={status.data?.database.age ? "#22c55e" : "#737373"}>{status.data?.database.age ? "disponível" : "indisponível"}</Badge>}>
         <div className="row gap">
           <Button onClick={syncAge} disabled={!status.data?.database.age}><RefreshCw size={14} /> Sincronizar ontologia → AGE</Button>
           <span className="muted">{syncMsg ?? "Espelha entidades e relações no grafo 'mirante' para consultas Cypher."}</span>
