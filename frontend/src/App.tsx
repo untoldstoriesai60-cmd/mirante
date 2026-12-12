@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import Layout from "./components/Layout";
 import { Loading } from "./components/ui";
 
+const Continuity = lazy(() => import("./pages/Continuity"));
 const Research = lazy(() => import("./pages/Research"));
 const Situation = lazy(() => import("./pages/Situation"));
 const Defense = lazy(() => import("./pages/Defense"));
@@ -50,6 +51,9 @@ export default function App() {
             <Route path="atlas/municipios" element={<Municipal />} />
             <Route path="atlas" element={<CommandCenter />} />
             <Route path="atlas/linha-do-tempo" element={<Timeline />} />
+            <Route path="defesa/prontidao" element={<Continuity view="board" />} />
+            <Route path="nucleo/continuidade" element={<Continuity view="graph" />} />
+            <Route path="ia/relatorios" element={<Continuity view="report" />} />
             <Route path="defesa/sala" element={<Situation />} />
             <Route path="defesa/turnos" element={<Situation history />} />
             <Route path="defesa" element={<Defense />} />

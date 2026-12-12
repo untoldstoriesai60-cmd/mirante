@@ -90,6 +90,7 @@ export default function Ontology() {
     <Page title="Ontology Engine" subtitle="Tipos, propriedades, relações e ações do catálogo compartilhado." actions={<div className="row wrap gap">
       {admin && <Button variant="primary" onClick={()=>setEditor("create")}><Plus size={15}/>Criar tipo</Button>}
       {admin && type && <Button onClick={()=>setEditor("edit")}>Editar tipo</Button>}
+      <Link to="/nucleo/continuidade">Objetos de continuidade por projeto</Link>
       <Button onClick={()=>setEditor("links")}>Relações</Button>
     </div>}>
       {editor === "links" && types.data && <Relations types={types.data} kinds={kinds.data || {}} selected={sel} refresh={kinds.reload} close={()=>setEditor(undefined)} />}

@@ -8,7 +8,7 @@ O Mirante atende equipes que precisam conferir dados públicos brasileiros e reg
 | Núcleo | `/nucleo` | Data Hub, Centro de operações, plano de ação, soluções setoriais, contratações públicas, [pesquisa de preços](precos.md), linhagem, ontologia, pipelines, aprovações, Analytics, painéis, monitores e aplicativos |
 | IA | `/ia` | Copilot, leitor de PDF, agentes, laboratório de preços e avaliação da busca de evidências |
 | Infra | `/infra` | Monitoramento, projetos, permissões e auditoria |
-| Defesa | `/defesa/sala` | [Sala de situação](sala.md) com cinco abrigos, exercício por turnos, boletim, revisão e recebimento por projeto. [Oficina de kits](defesa.md) em `/defesa` |
+| Defesa | `/defesa/prontidao` | [Prontidão institucional](prontidao.md), acompanhamento de unidades e exercícios, [Sala de situação](sala.md) em `/defesa/sala` e [Oficina de kits](defesa.md) em `/defesa` |
 
 Um único backend e um único banco atendem as cinco áreas. A sessão é compartilhada. A separação de acesso continua nos [papéis e permissões de projeto](seguranca.md). Uma pessoa com acesso a um indicador global pode consultar sua origem, mas só vê os painéis e pipelines que já tem permissão para abrir.
 

@@ -1,0 +1,29 @@
+MIRANTE · PRONTIDÃO INSTITUCIONAL
+EXERCÍCIO FICTÍCIO
+Continuidade da rede hospitalar · Sala #2 · Corte 1 · 06h
+2026-12-12T20:09:09.645042+00:00 · Três hospitais da rede militar comunicam indisponibilidade dos prontuários digitais. O arquivo ainda não confirmou o volume pendente.
+Relatório #4 · local · 2026-12-12T20:09:29.946935+00:00
+Conferência continuidade/v1 · 4 de 4 serviços consistentes
+Aceito por local · 2026-12-12T20:09:31.694704+00:00 · Conferência individual · Conferidas as quatro referências e a lacuna do arquivo.
+
+C1.1 · Regulação hospitalar · solicitações · Central de regulação
+Base · Capacidade 80 · Demanda 104 · Falta 24
+Relato · C1.1 · Déficit · Falta 24
+Conferido
+
+C1.2 · Atendimento ambulatorial · consultas · Coordenação clínica
+Base · Capacidade 190 · Demanda 221 · Falta 31
+Relato · C1.2 · Déficit · Falta 31
+Conferido
+
+C1.3 · Farmácia hospitalar · prescrições · Consolidação da farmácia
+Base · Capacidade 360 · Demanda 340 · Falta 0
+Relato · C1.3 · Coberto · Falta 0
+Conferido
+
+C1.4 · Arquivo clínico · prontuários · Serviço de registro
+Base · Capacidade 120 · Demanda ND · Falta ND
+Relato · C1.4 · Sem dado · Falta ND
+Conferido
+
+ND indica ausência de dado. A nota verifica consistência com o corte. Não autentica as fontes.

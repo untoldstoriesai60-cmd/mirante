@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Acompanhe como a equipe confere um relatório de continuidade hospitalar entre Defesa, Núcleo e IA.">
+<title>Prontidão institucional · Mirante Defesa</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{font:15px/1.55 system-ui,sans-serif;background:#070d12;color:#edf4fb;width:min(94%,1510px);margin:auto}
+a{color:#91e5d6;text-underline-offset:4px}header,footer,.actions,nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+header,footer{padding:18px 0;justify-content:space-between}header{border-bottom:1px solid #27414b}
+header b{font-size:20px;letter-spacing:-.5px}header a{text-decoration:none}
+main{display:grid;grid-template-columns:minmax(270px, .6fr) minmax(0,1.75fr);gap:3vw;margin:30px auto}
+p,small,footer{color:#aec1d0}
+small{display:block;font-size:13px}h1{font-size:clamp(25px,2.35vw,41px);letter-spacing:-.04em;line-height:1.12;margin:12px 0}
+h2{font-size:19px;margin:0}
+figure{margin:0}figcaption,footer{font-size:13px}
+img{display:block;width:100%;height:auto;border-radius:9px;border:1px solid #2a3f4b;margin-bottom:10px}
+button{font:inherit;color:inherit;background:#0e1b26;border:1px solid #314453;cursor:pointer;border-radius:6px;padding:7px 13px}
+button[aria-pressed=true],button:hover{border-color:#78e3cf;background:#123332;color:#93eadc}
+nav{gap:6px;margin:20px 0}
+nav button{font-size:13px}
+.actions button:last-child{background:#78e3cf;color:#082523;font-weight:600}
+button:disabled{opacity:.42;cursor:default}
+aside{background:#101d27;padding:15px;border-radius:8px;margin:14px 0}
+aside p{margin:7px 0}aside form{margin:10px 0}
+input{background:#081115;color:#fafafa;font:inherit;border:1px solid #42606d;width:85px;border-radius:6px;padding:7px}
+[hidden]{display:none}output{display:block;margin-top:7px;color:#90e8d6}
+footer{border-top:1px solid #27414b}
+@media(max-width:860px){main{grid-template-columns:1fr;gap:16px;margin-top:17px}nav{margin:12px 0}button{padding:7px 10px}header{gap:7px}}
+</style>
+</head>
+<body>
+<header><a href="../../"><b>Mirante</b> / Defesa</a><a href="https://github.com/untoldstoriesai60-cmd/mirante/blob/main/docs/prontidao.md">Instalação e roteiro</a></header>
+<main>
+<section>
+<small>PRONTIDÃO INSTITUCIONAL &nbsp; / &nbsp; EXERCÍCIO FICTÍCIO</small>
+<h1>Três hospitais sem acesso aos prontuários</h1>
+<p>A rede de saúde militar precisa conferir quais serviços mantêm o atendimento. Acompanhe o mesmo informe em cinco capturas da instalação do Mirante.</p>
+<nav aria-label="Etapas da demonstração"></nav>
+<aside>
+<div aria-live="polite"><h2 id="title">01 · A primeira contagem</h2><p id="text">A central registra 104 solicitações e capacidade de atendimento para 80. A demanda do arquivo clínico ainda é desconhecida.</p></div>
+<form hidden><label for="answer">Qual é o déficit da regulação?</label><div class="actions"><input type="number" min="0" max="104" required id="answer"><button>Conferir</button></div><output aria-live="polite"></output></form>
+</aside>
+<div class="actions"><button id="prev">Anterior</button><button id="next">Próxima tela →</button></div>
+<p><small>As funções colaborativas estão na instalação. O acompanhamento de serviços também aceita unidades de um projeto, separadas dos exercícios.</small></p>
+</section>
+<figure><a id="full" href="mirante-prontidao.png" target="_blank" rel="noopener"><img width="1500" height="1140" src="mirante-prontidao.png" alt="Defesa com quadro de capacidade dos quatro serviços"></a><figcaption><small>Selecione a captura para ampliar em outra aba.</small></figcaption></figure>
+</main>
+<footer><span>Arquivos da sala de exemplo · dados fictícios</span><div class="actions"><a href="mirante-relatorio-continuidade.txt" download>Relatório corrigido · TXT</a><a href="mirante-continuidade.json" download>Histórico e relações · JSON</a></div></footer>
+<script>
+const find=s=>document.querySelector(s)
+const steps=[
+ ["Quadro","",find("#title").textContent,find("#text").textContent,find("img").alt],
+ ["Evidência","-nucleo","02 · Seguir a origem","O Núcleo liga a medição C1.1 à regulação hospitalar, à central que produziu a contagem e ao comentário da equipe. A leitura preserva a situação das 06h.","Núcleo com as três relações da medição C1.1"],
+ ["Avaliação","-ia","03 · Encontrar o erro","A equipe declarou falta zero para a regulação. A verificação automática apontou uma divergência entre quatro serviços. A nota de 75% mede a consistência do relatório.","Relatório estruturado com uma divergência de quantidade"],
+ ["Parecer","-vinculos","04 · Conferir o relatório","Com o valor corrigido, o relatório #4 liga as quatro medições ao parecer humano. A demonstração usa a conta local. Com autenticação, quem assina o parecer precisa ser outra pessoa.","Relações entre o relatório, quatro medições e o parecer"],
+ ["Revisão","-revisao","05 · Rever o dia","Às 18h, três serviços cobrem a demanda. O arquivo ainda tem déficit de 25 prontuários. O quadro preserva os informes anteriores, mesmo quando um horário terminou sem relatório.","Encerramento dos quatro cortes e déficit residual no arquivo clínico"]
+]
+let index=0
+const buttons=steps.map(([label],i)=>{
+ const b=document.createElement("button")
+ b.textContent=label
+ b.onclick=()=>show(i)
+ find("nav").append(b)
+ return b
+})
+function show(i){
+ index=i
+ const [,suffix,title,text,alt]=steps[i]
+ buttons.forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)))
+ find("#title").textContent=title
+ find("#text").textContent=text
+ find("img").alt=alt
+ find("#full").href=find("img").src="mirante-prontidao"+suffix+".png"
+ find("form").hidden=i!==2
+ find("#prev").disabled=i===0
+ find("#next").textContent=i===4?"Recomeçar":"Próxima tela →"
+}
+find("#prev").onclick=()=>show(index-1)
+find("#next").onclick=()=>show((index+1)%steps.length)
+find("form").onsubmit=e=>{
+ e.preventDefault()
+ find("output").textContent=Number(find("#answer").value)===24?"Correto. Faltam 24 atendimentos. Com essa correção, o relatório fica consistente nos quatro serviços.":"Confira a demanda de 104 e desconte a capacidade de 80."
+}
+show(0)
+</script>
+</body>
+</html>

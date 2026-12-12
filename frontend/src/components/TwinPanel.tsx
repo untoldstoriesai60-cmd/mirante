@@ -703,6 +703,11 @@ export default function TwinPanel({ project, m }: { project: Project; m: Solutio
                     Criar ação
                   </Link>
                 )}
+                {project.can_edit && !m.exercise && (
+                  <Link className="btn btn-sm" to={"/defesa/prontidao?project="+project.id+"&unidade="+twin.id}>
+                    Acompanhar na Defesa
+                  </Link>
+                )}
                 <Button
                   small
                   onClick={() => {

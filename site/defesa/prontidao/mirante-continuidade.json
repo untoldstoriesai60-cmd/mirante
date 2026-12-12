@@ -1,0 +1,833 @@
+{
+  "format": "mirante.continuidade/v1",
+  "project": 1,
+  "id": 2,
+  "title": "Continuidade da rede hospitalar",
+  "mode": "health",
+  "status": "closed",
+  "version": 11,
+  "frames": [
+    {
+      "number": 1,
+      "at": "2026-12-12T20:09:09.645042+00:00",
+      "label": "06h",
+      "message": "Três hospitais da rede militar comunicam indisponibilidade dos prontuários digitais. O arquivo ainda não confirmou o volume pendente.",
+      "rows": [
+        {
+          "key": "s0",
+          "name": "Regulação hospitalar",
+          "unit": "solicitações",
+          "source": "Central de regulação",
+          "gap": 24,
+          "state": "gap",
+          "capacity": 80,
+          "demand": 104,
+          "ref": "C1.1"
+        },
+        {
+          "key": "s1",
+          "name": "Atendimento ambulatorial",
+          "unit": "consultas",
+          "source": "Coordenação clínica",
+          "gap": 31,
+          "state": "gap",
+          "capacity": 190,
+          "demand": 221,
+          "ref": "C1.2"
+        },
+        {
+          "key": "s2",
+          "name": "Farmácia hospitalar",
+          "unit": "prescrições",
+          "source": "Consolidação da farmácia",
+          "gap": 0,
+          "state": "ok",
+          "capacity": 360,
+          "demand": 340,
+          "ref": "C1.3"
+        },
+        {
+          "key": "s3",
+          "name": "Arquivo clínico",
+          "unit": "prontuários",
+          "source": "Serviço de registro",
+          "gap": null,
+          "state": "unknown",
+          "capacity": 120,
+          "demand": null,
+          "ref": "C1.4"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "at": "2026-12-12T20:09:42.464728+00:00",
+      "label": "09h",
+      "message": "O arquivo consolidou as pendências. A coordenação clínica retirou uma contagem duplicada e a farmácia não confirmou sua capacidade.",
+      "rows": [
+        {
+          "key": "s0",
+          "name": "Regulação hospitalar",
+          "unit": "solicitações",
+          "source": "Central de regulação",
+          "gap": 23,
+          "state": "gap",
+          "capacity": 92,
+          "demand": 115,
+          "ref": "C2.1"
+        },
+        {
+          "key": "s1",
+          "name": "Atendimento ambulatorial",
+          "unit": "consultas",
+          "source": "Coordenação clínica",
+          "gap": 0,
+          "state": "ok",
+          "capacity": 190,
+          "demand": 180,
+          "ref": "C2.2"
+        },
+        {
+          "key": "s2",
+          "name": "Farmácia hospitalar",
+          "unit": "prescrições",
+          "source": "Consolidação da farmácia",
+          "gap": null,
+          "state": "unknown",
+          "capacity": null,
+          "demand": 395,
+          "ref": "C2.3"
+        },
+        {
+          "key": "s3",
+          "name": "Arquivo clínico",
+          "unit": "prontuários",
+          "source": "Serviço de registro",
+          "gap": 190,
+          "state": "gap",
+          "capacity": 120,
+          "demand": 310,
+          "ref": "C2.4"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "at": "2026-12-12T20:09:49.677685+00:00",
+      "label": "12h",
+      "message": "O atendimento foi parcialmente retomado. A fila de prontuários segue alta, mesmo com aumento da capacidade de conferência.",
+      "rows": [
+        {
+          "key": "s0",
+          "name": "Regulação hospitalar",
+          "unit": "solicitações",
+          "source": "Central de regulação",
+          "gap": 0,
+          "state": "ok",
+          "capacity": 108,
+          "demand": 105,
+          "ref": "C3.1"
+        },
+        {
+          "key": "s1",
+          "name": "Atendimento ambulatorial",
+          "unit": "consultas",
+          "source": "Coordenação clínica",
+          "gap": 16,
+          "state": "gap",
+          "capacity": 200,
+          "demand": 216,
+          "ref": "C3.2"
+        },
+        {
+          "key": "s2",
+          "name": "Farmácia hospitalar",
+          "unit": "prescrições",
+          "source": "Consolidação da farmácia",
+          "gap": 15,
+          "state": "gap",
+          "capacity": 380,
+          "demand": 395,
+          "ref": "C3.3"
+        },
+        {
+          "key": "s3",
+          "name": "Arquivo clínico",
+          "unit": "prontuários",
+          "source": "Serviço de registro",
+          "gap": 110,
+          "state": "gap",
+          "capacity": 190,
+          "demand": 300,
+          "ref": "C3.4"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "at": "2026-12-12T20:09:51.727098+00:00",
+      "label": "18h",
+      "message": "A rede voltou a registrar atendimentos. Verifique qual pendência continua aberta antes de encerrar o exercício.",
+      "rows": [
+        {
+          "key": "s0",
+          "name": "Regulação hospitalar",
+          "unit": "solicitações",
+          "source": "Central de regulação",
+          "gap": 0,
+          "state": "ok",
+          "capacity": 110,
+          "demand": 95,
+          "ref": "C4.1"
+        },
+        {
+          "key": "s1",
+          "name": "Atendimento ambulatorial",
+          "unit": "consultas",
+          "source": "Coordenação clínica",
+          "gap": 0,
+          "state": "ok",
+          "capacity": 220,
+          "demand": 219,
+          "ref": "C4.2"
+        },
+        {
+          "key": "s2",
+          "name": "Farmácia hospitalar",
+          "unit": "prescrições",
+          "source": "Consolidação da farmácia",
+          "gap": 0,
+          "state": "ok",
+          "capacity": 395,
+          "demand": 392,
+          "ref": "C4.3"
+        },
+        {
+          "key": "s3",
+          "name": "Arquivo clínico",
+          "unit": "prontuários",
+          "source": "Serviço de registro",
+          "gap": 25,
+          "state": "gap",
+          "capacity": 245,
+          "demand": 270,
+          "ref": "C4.4"
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": 1,
+      "kind": "open",
+      "frame": 1,
+      "author": "local",
+      "at": "2026-12-12T20:09:09.645059+00:00"
+    },
+    {
+      "id": 2,
+      "kind": "note",
+      "frame": 1,
+      "author": "local",
+      "at": "2026-12-12T20:09:13.660778+00:00",
+      "ref": "C1.1",
+      "text": "A central confirmou 104 solicitações. Aguardamos a contagem do arquivo clínico."
+    },
+    {
+      "id": 3,
+      "kind": "ack",
+      "frame": 1,
+      "author": "local",
+      "at": "2026-12-12T20:09:16.063101+00:00"
+    },
+    {
+      "id": 4,
+      "kind": "report",
+      "frame": 1,
+      "author": "local",
+      "at": "2026-12-12T20:09:29.946935+00:00",
+      "rows": [
+        {
+          "key": "s0",
+          "ref": "C1.1",
+          "state": "gap",
+          "gap": 24
+        },
+        {
+          "key": "s1",
+          "ref": "C1.2",
+          "state": "gap",
+          "gap": 31
+        },
+        {
+          "key": "s2",
+          "ref": "C1.3",
+          "state": "ok",
+          "gap": 0
+        },
+        {
+          "key": "s3",
+          "ref": "C1.4",
+          "state": "unknown",
+          "gap": null
+        }
+      ],
+      "evaluation": {
+        "score": 100,
+        "correct": 4,
+        "total": 4,
+        "checks": [
+          {
+            "key": "s0",
+            "errors": []
+          },
+          {
+            "key": "s1",
+            "errors": []
+          },
+          {
+            "key": "s2",
+            "errors": []
+          },
+          {
+            "key": "s3",
+            "errors": []
+          }
+        ],
+        "rule": "continuidade/v1"
+      }
+    },
+    {
+      "id": 5,
+      "kind": "review",
+      "frame": 1,
+      "author": "local",
+      "at": "2026-12-12T20:09:31.694704+00:00",
+      "report": 4,
+      "decision": "accepted",
+      "text": "Conferidas as quatro referências e a lacuna do arquivo.",
+      "independent": false
+    },
+    {
+      "id": 6,
+      "kind": "pause",
+      "frame": 1,
+      "author": "local",
+      "at": "2026-12-12T20:09:37.598667+00:00"
+    },
+    {
+      "id": 7,
+      "kind": "resume",
+      "frame": 1,
+      "author": "local",
+      "at": "2026-12-12T20:09:40.426933+00:00"
+    },
+    {
+      "id": 8,
+      "kind": "advance",
+      "frame": 2,
+      "author": "local",
+      "at": "2026-12-12T20:09:42.462594+00:00"
+    },
+    {
+      "id": 9,
+      "kind": "advance",
+      "frame": 3,
+      "author": "local",
+      "at": "2026-12-12T20:09:49.676319+00:00"
+    },
+    {
+      "id": 10,
+      "kind": "advance",
+      "frame": 4,
+      "author": "local",
+      "at": "2026-12-12T20:09:51.725081+00:00"
+    },
+    {
+      "id": 11,
+      "kind": "close",
+      "frame": 4,
+      "author": "local",
+      "at": "2026-12-12T20:09:54.962524+00:00"
+    }
+  ],
+  "graphs": [
+    {
+      "nodes": [
+        {
+          "id": "s0",
+          "kind": "service",
+          "label": "Regulação hospitalar"
+        },
+        {
+          "id": "src-C1.1",
+          "kind": "source",
+          "label": "Central de regulação"
+        },
+        {
+          "id": "C1.1",
+          "kind": "reading",
+          "label": "C1.1 · Regulação hospitalar"
+        },
+        {
+          "id": "s1",
+          "kind": "service",
+          "label": "Atendimento ambulatorial"
+        },
+        {
+          "id": "src-C1.2",
+          "kind": "source",
+          "label": "Coordenação clínica"
+        },
+        {
+          "id": "C1.2",
+          "kind": "reading",
+          "label": "C1.2 · Atendimento ambulatorial"
+        },
+        {
+          "id": "s2",
+          "kind": "service",
+          "label": "Farmácia hospitalar"
+        },
+        {
+          "id": "src-C1.3",
+          "kind": "source",
+          "label": "Consolidação da farmácia"
+        },
+        {
+          "id": "C1.3",
+          "kind": "reading",
+          "label": "C1.3 · Farmácia hospitalar"
+        },
+        {
+          "id": "s3",
+          "kind": "service",
+          "label": "Arquivo clínico"
+        },
+        {
+          "id": "src-C1.4",
+          "kind": "source",
+          "label": "Serviço de registro"
+        },
+        {
+          "id": "C1.4",
+          "kind": "reading",
+          "label": "C1.4 · Arquivo clínico"
+        },
+        {
+          "id": "e2",
+          "kind": "note",
+          "label": "Comentário #2 · local"
+        },
+        {
+          "id": "e4",
+          "kind": "report",
+          "label": "Relatório #4 · local"
+        },
+        {
+          "id": "e5",
+          "kind": "review",
+          "label": "Parecer #5 · local"
+        }
+      ],
+      "links": [
+        {
+          "start": "C1.1",
+          "verb": "mede",
+          "end": "s0"
+        },
+        {
+          "start": "C1.1",
+          "verb": "provém de",
+          "end": "src-C1.1"
+        },
+        {
+          "start": "C1.2",
+          "verb": "mede",
+          "end": "s1"
+        },
+        {
+          "start": "C1.2",
+          "verb": "provém de",
+          "end": "src-C1.2"
+        },
+        {
+          "start": "C1.3",
+          "verb": "mede",
+          "end": "s2"
+        },
+        {
+          "start": "C1.3",
+          "verb": "provém de",
+          "end": "src-C1.3"
+        },
+        {
+          "start": "C1.4",
+          "verb": "mede",
+          "end": "s3"
+        },
+        {
+          "start": "C1.4",
+          "verb": "provém de",
+          "end": "src-C1.4"
+        },
+        {
+          "start": "e2",
+          "verb": "comenta",
+          "end": "C1.1"
+        },
+        {
+          "start": "e4",
+          "verb": "avalia",
+          "end": "C1.1"
+        },
+        {
+          "start": "e4",
+          "verb": "avalia",
+          "end": "C1.2"
+        },
+        {
+          "start": "e4",
+          "verb": "avalia",
+          "end": "C1.3"
+        },
+        {
+          "start": "e4",
+          "verb": "avalia",
+          "end": "C1.4"
+        },
+        {
+          "start": "e5",
+          "verb": "revisa",
+          "end": "e4"
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "s0",
+          "kind": "service",
+          "label": "Regulação hospitalar"
+        },
+        {
+          "id": "src-C2.1",
+          "kind": "source",
+          "label": "Central de regulação"
+        },
+        {
+          "id": "C2.1",
+          "kind": "reading",
+          "label": "C2.1 · Regulação hospitalar"
+        },
+        {
+          "id": "s1",
+          "kind": "service",
+          "label": "Atendimento ambulatorial"
+        },
+        {
+          "id": "src-C2.2",
+          "kind": "source",
+          "label": "Coordenação clínica"
+        },
+        {
+          "id": "C2.2",
+          "kind": "reading",
+          "label": "C2.2 · Atendimento ambulatorial"
+        },
+        {
+          "id": "s2",
+          "kind": "service",
+          "label": "Farmácia hospitalar"
+        },
+        {
+          "id": "src-C2.3",
+          "kind": "source",
+          "label": "Consolidação da farmácia"
+        },
+        {
+          "id": "C2.3",
+          "kind": "reading",
+          "label": "C2.3 · Farmácia hospitalar"
+        },
+        {
+          "id": "s3",
+          "kind": "service",
+          "label": "Arquivo clínico"
+        },
+        {
+          "id": "src-C2.4",
+          "kind": "source",
+          "label": "Serviço de registro"
+        },
+        {
+          "id": "C2.4",
+          "kind": "reading",
+          "label": "C2.4 · Arquivo clínico"
+        }
+      ],
+      "links": [
+        {
+          "start": "C2.1",
+          "verb": "mede",
+          "end": "s0"
+        },
+        {
+          "start": "C2.1",
+          "verb": "provém de",
+          "end": "src-C2.1"
+        },
+        {
+          "start": "C2.2",
+          "verb": "mede",
+          "end": "s1"
+        },
+        {
+          "start": "C2.2",
+          "verb": "provém de",
+          "end": "src-C2.2"
+        },
+        {
+          "start": "C2.3",
+          "verb": "mede",
+          "end": "s2"
+        },
+        {
+          "start": "C2.3",
+          "verb": "provém de",
+          "end": "src-C2.3"
+        },
+        {
+          "start": "C2.4",
+          "verb": "mede",
+          "end": "s3"
+        },
+        {
+          "start": "C2.4",
+          "verb": "provém de",
+          "end": "src-C2.4"
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "s0",
+          "kind": "service",
+          "label": "Regulação hospitalar"
+        },
+        {
+          "id": "src-C3.1",
+          "kind": "source",
+          "label": "Central de regulação"
+        },
+        {
+          "id": "C3.1",
+          "kind": "reading",
+          "label": "C3.1 · Regulação hospitalar"
+        },
+        {
+          "id": "s1",
+          "kind": "service",
+          "label": "Atendimento ambulatorial"
+        },
+        {
+          "id": "src-C3.2",
+          "kind": "source",
+          "label": "Coordenação clínica"
+        },
+        {
+          "id": "C3.2",
+          "kind": "reading",
+          "label": "C3.2 · Atendimento ambulatorial"
+        },
+        {
+          "id": "s2",
+          "kind": "service",
+          "label": "Farmácia hospitalar"
+        },
+        {
+          "id": "src-C3.3",
+          "kind": "source",
+          "label": "Consolidação da farmácia"
+        },
+        {
+          "id": "C3.3",
+          "kind": "reading",
+          "label": "C3.3 · Farmácia hospitalar"
+        },
+        {
+          "id": "s3",
+          "kind": "service",
+          "label": "Arquivo clínico"
+        },
+        {
+          "id": "src-C3.4",
+          "kind": "source",
+          "label": "Serviço de registro"
+        },
+        {
+          "id": "C3.4",
+          "kind": "reading",
+          "label": "C3.4 · Arquivo clínico"
+        }
+      ],
+      "links": [
+        {
+          "start": "C3.1",
+          "verb": "mede",
+          "end": "s0"
+        },
+        {
+          "start": "C3.1",
+          "verb": "provém de",
+          "end": "src-C3.1"
+        },
+        {
+          "start": "C3.2",
+          "verb": "mede",
+          "end": "s1"
+        },
+        {
+          "start": "C3.2",
+          "verb": "provém de",
+          "end": "src-C3.2"
+        },
+        {
+          "start": "C3.3",
+          "verb": "mede",
+          "end": "s2"
+        },
+        {
+          "start": "C3.3",
+          "verb": "provém de",
+          "end": "src-C3.3"
+        },
+        {
+          "start": "C3.4",
+          "verb": "mede",
+          "end": "s3"
+        },
+        {
+          "start": "C3.4",
+          "verb": "provém de",
+          "end": "src-C3.4"
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "s0",
+          "kind": "service",
+          "label": "Regulação hospitalar"
+        },
+        {
+          "id": "src-C4.1",
+          "kind": "source",
+          "label": "Central de regulação"
+        },
+        {
+          "id": "C4.1",
+          "kind": "reading",
+          "label": "C4.1 · Regulação hospitalar"
+        },
+        {
+          "id": "s1",
+          "kind": "service",
+          "label": "Atendimento ambulatorial"
+        },
+        {
+          "id": "src-C4.2",
+          "kind": "source",
+          "label": "Coordenação clínica"
+        },
+        {
+          "id": "C4.2",
+          "kind": "reading",
+          "label": "C4.2 · Atendimento ambulatorial"
+        },
+        {
+          "id": "s2",
+          "kind": "service",
+          "label": "Farmácia hospitalar"
+        },
+        {
+          "id": "src-C4.3",
+          "kind": "source",
+          "label": "Consolidação da farmácia"
+        },
+        {
+          "id": "C4.3",
+          "kind": "reading",
+          "label": "C4.3 · Farmácia hospitalar"
+        },
+        {
+          "id": "s3",
+          "kind": "service",
+          "label": "Arquivo clínico"
+        },
+        {
+          "id": "src-C4.4",
+          "kind": "source",
+          "label": "Serviço de registro"
+        },
+        {
+          "id": "C4.4",
+          "kind": "reading",
+          "label": "C4.4 · Arquivo clínico"
+        }
+      ],
+      "links": [
+        {
+          "start": "C4.1",
+          "verb": "mede",
+          "end": "s0"
+        },
+        {
+          "start": "C4.1",
+          "verb": "provém de",
+          "end": "src-C4.1"
+        },
+        {
+          "start": "C4.2",
+          "verb": "mede",
+          "end": "s1"
+        },
+        {
+          "start": "C4.2",
+          "verb": "provém de",
+          "end": "src-C4.2"
+        },
+        {
+          "start": "C4.3",
+          "verb": "mede",
+          "end": "s2"
+        },
+        {
+          "start": "C4.3",
+          "verb": "provém de",
+          "end": "src-C4.3"
+        },
+        {
+          "start": "C4.4",
+          "verb": "mede",
+          "end": "s3"
+        },
+        {
+          "start": "C4.4",
+          "verb": "provém de",
+          "end": "src-C4.4"
+        }
+      ]
+    }
+  ],
+  "types": {
+    "service": "Serviço",
+    "source": "Fonte",
+    "reading": "Medição",
+    "report": "Relatório",
+    "note": "Comentário",
+    "review": "Parecer"
+  }
+}

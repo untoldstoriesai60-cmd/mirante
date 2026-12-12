@@ -463,3 +463,20 @@ class ShelterPlan(Base):
     receipt: Mapped[dict | None] = mapped_column(JSON)
     version: Mapped[int] = mapped_column(default=1)
     __mapper_args__ = {"version_id_col": version}
+
+
+class ReadinessRoom(Base):
+    """Quadro de continuidade restrito ao projeto. Cada corte preserva suas evidências."""
+
+    __tablename__ = "project_readiness_rooms"
+    __table_args__ = (Index("ix_readiness_project", "project_id", "id"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"))
+    title: Mapped[str] = mapped_column(String(100))
+    owner: Mapped[str] = mapped_column(String(160))
+    mode: Mapped[str] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(16), default="active")
+    version: Mapped[int] = mapped_column(default=1)
+    frames: Mapped[list] = mapped_column(JSON, deferred=True)
+    journal: Mapped[list] = mapped_column(JSON, deferred=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

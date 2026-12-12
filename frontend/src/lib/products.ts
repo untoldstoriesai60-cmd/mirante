@@ -1,5 +1,5 @@
 import {
-  ReceiptText, TestTubes, HandHeart, ClipboardList, PackageOpen, ListChecks, MapPinned, Boxes, AppWindow, BellRing, Building2, FileSearch, Activity, BarChart3, Bot, BrainCircuit, ChartNoAxesGantt, CircleCheckBig, Compass, Cpu, Database,
+  ReceiptText, TestTubes, ClipboardList, PackageOpen, ListChecks, MapPinned, Boxes, AppWindow, BellRing, Building2, FileSearch, Activity, BarChart3, Bot, BrainCircuit, ChartNoAxesGantt, CircleCheckBig, Compass, Cpu, Database,
   FlaskConical, Globe, Globe2, Landmark, LayoutDashboard, LibraryBig, Network, PanelsTopLeft, Search,
   Shapes, ShieldCheck, Sparkles, Split, Workflow, type LucideIcon,
 } from "lucide-react";
@@ -31,6 +31,7 @@ export const products: Product[] = [
     description: "Conecte fontes, rastreie indicadores e crie painéis e fluxos de aprovação.",
     items: [
       { path: "/nucleo", name: "Data Hub", icon: Database, aliases: ["/data"] },
+      { path: "/nucleo/continuidade", name: "Ontologia de continuidade", icon: Network },
       { path: "/nucleo/operacoes", name: "Centro de operações", icon: Activity },
       { path: "/nucleo/acoes", name: "Plano de ação", icon: ListChecks },
       { path: "/solucoes", name: "Soluções setoriais", icon: Boxes },
@@ -48,6 +49,7 @@ export const products: Product[] = [
     description: "Consulte evidências, configure agentes e avalie a busca do Copilot.",
     items: [
       { path: "/ia", name: "AI Copilot", icon: BrainCircuit, aliases: ["/copilot"] },
+      { path: "/ia/relatorios", name: "Avaliar relatórios", icon: ClipboardList },
       { path: "/ia/laboratorio", name: "Laboratório de IA", icon: TestTubes },
       { path: "/ia/documentos", name: "Leitor de PDF", icon: FileSearch },
       { path: "/agents", name: "Agent Studio", icon: Bot },
@@ -59,9 +61,10 @@ export const products: Product[] = [
       { path: "/infra", name: "Monitoramento", icon: Activity },
       { path: "/governance", name: "Governance", icon: ShieldCheck },
     ] },
-  { id: "defesa", name: "Defesa", category: "Proteção e defesa civil", icon: HandHeart,
-    description: "Reproduza uma cheia de 48 horas, compare o atendimento em cinco abrigos e treine a passagem de turno.",
+  { id: "defesa", name: "Defesa", category: "Prontidão e continuidade", icon: ShieldCheck,
+    description: "Acompanhe serviços essenciais, coordene exercícios de crise e revise as evidências com outra equipe.",
     items: [
+      { path: "/defesa/prontidao", name: "Prontidão institucional", icon: Activity },
       { path: "/defesa/sala", name: "Sala de situação", icon: MapPinned },
       { path: "/defesa/turnos", name: "Planos e turnos", icon: ListChecks },
       { path: "/defesa", name: "Oficina humanitária", icon: PackageOpen },

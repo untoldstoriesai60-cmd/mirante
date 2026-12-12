@@ -37,3 +37,24 @@ def test_public_prices_use_the_same_ledger():
 def test_public_situation_matches_application():
     build = runpy.run_path(str(ROOT / "tools/sala.py"))["build"]
     assert build() == (ROOT / "site/defesa/sala/index.html").read_text(encoding="utf-8")
+
+
+def test_readiness_tour_matches_released_snapshots():
+    from app.services import readiness as r
+
+    base = ROOT / "site/defesa/prontidao"
+    sample = json.loads((base / "mirante-continuidade.json").read_bytes())
+    assert sample["mode"] == "health" and sample["status"] == "closed"
+    assert len(sample["frames"]) == len(r.EXERCISES["health"]["stages"])
+    for i, frame in enumerate(sample["frames"]):
+        expected = r.snapshot(None, None, "health", i, [])
+        assert frame == expected | {"at": frame["at"]}
+        assert sample["graphs"][i] == r.graph(frame, sample["events"])
+    first = sample["frames"][0]
+    event = next(e for e in sample["events"] if e["kind"] == "report")
+    claims = r.Claims(rows=event["rows"])
+    assert r.grade(first, claims) == event["evaluation"]
+    assert claims.rows[0].gap == 24
+    claims.rows[0].gap = 0
+    assert r.grade(first, claims)["score"] == 75
+    assert sample["frames"][-1]["rows"][-1]["gap"] == 25
