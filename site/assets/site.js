@@ -37,3 +37,28 @@
     pre.appendChild(b);
   });
 })();
+
+// Mesmas premissas do exemplo de 14 dias documentado em docs/solucoes.md.
+(() => {
+  const controls = document.querySelector('#simulate-inputs');
+  if (!controls) return;
+  const extra = document.querySelector('#extra');
+  const start = document.querySelector('#from-day');
+  function calculate() {
+    const gaps = Array.from({ length: 14 }, (_, index) => {
+      const day = index + 1;
+      const demand = Math.ceil(109 * 1.02 ** day);
+      const capacity = 120 + (day >= start.valueAsNumber ? extra.valueAsNumber : 0);
+      return Math.max(0, demand - capacity);
+    });
+    const peak = Math.max(...gaps);
+    for (const input of [extra, start]) {
+      controls.querySelector('output[for="' + input.id + '"]').value = input.value;
+    }
+    document.querySelector('#peak').textContent = peak + (peak === 1 ? ' leito' : ' leitos');
+    document.querySelector('#critical').textContent = gaps.filter(gap => gap > 0).length + ' de 14';
+  }
+  controls.hidden = false;
+  controls.addEventListener('input', calculate);
+  calculate();
+})();

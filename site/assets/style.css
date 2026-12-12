@@ -172,3 +172,31 @@ figcaption { font: 12px/1.5 var(--mono); color: var(--muted); margin-top: 12px; 
   .hero .meta { font-size: 11px; }
   .foot-in { grid-template-columns: 1fr; padding: 32px 20px 56px; }
 }
+
+/* Aplicações e exemplo interativo */
+.hero { padding-top: clamp(55px, 8vw, 110px); }
+.sector-layout, .example { display: grid; grid-template-columns: 1fr 1.42fr; gap: 32px; align-items: start; }
+.example { grid-template-columns: 1.28fr 1fr; }
+.sector-layout figure, .example figure { margin: 0; }
+.sector-layout img, .example img { width: 100%; }
+.sector-questions { border-top: 1px solid var(--rule); }
+.sector-questions details { border-bottom: 1px solid var(--rule); }
+.sector-questions summary { cursor: pointer; font: 500 18px/1.3 var(--sans); display: flex; justify-content: space-between; padding: 12px 0; }
+.sector-questions summary::-webkit-details-marker { display: none; }
+.sector-questions summary::after { content: "+"; }
+.sector-questions details[open] summary::after { content: "−"; }
+.sector-questions p { font-size: 16px; }
+.try { padding: 24px; background: var(--paper-2); border-top: 3px solid var(--sun); }
+.try h3 { margin: 0 0 8px; font: 500 22px/1.2 var(--sans); }
+.try p { font-size: 15px; margin-bottom: 16px; }
+.try p:last-child { margin-bottom: 0; }
+.try label { display: flex; justify-content: space-between; font: 15px var(--sans); }
+.try output { font-family: var(--mono); }
+.try input { width: 100%; margin: 6px 0 12px; accent-color: var(--ink); cursor: pointer; }
+.impact { display: flex; flex-wrap: wrap; gap: 10px; border-top: 1px solid var(--rule); padding-top: 14px; }
+.impact div { flex: 1 0 105px; font: 13px var(--sans); }
+.impact strong { display: block; font: 500 26px var(--sans); margin-top: 4px; }
+.strip img.current { object-fit: contain; background: #090909; width:100%; }
+@media (max-width: 1100px) { .example, .sector-layout { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 760px) { .try { padding: 17px; } .hero { padding-top: 36px; } }
+@media (max-height: 585px) { .rail { position: relative; height: auto; padding-top: 28px; } }

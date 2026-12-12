@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mirante — inteligência estratégica do Brasil, no seu computador</title>
-  <meta name="description" content="Plataforma open source que junta dados públicos reais do Brasil num grafo de conhecimento, com mapas, simulação de cenários e IA local. Roda inteira no seu computador, custo R$ 0.">
+  <title>Mirante — dados públicos brasileiros para planejar e decidir</title>
+  <meta name="description" content="Cruze dados públicos brasileiros, explore o mapa de hospitais do CNES e simule decisões em sete setores. Software de código aberto com instalação local.">
   <meta name="theme-color" content="#f4f2ec">
   <link rel="icon" href="assets/img/mirante.svg" type="image/svg+xml">
   <link rel="canonical" href="https://mirante-gilt.vercel.app/">
   <meta property="og:url" content="https://mirante-gilt.vercel.app/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Mirante — inteligência estratégica do Brasil, no seu computador">
-  <meta property="og:description" content="Dados públicos reais, grafo de conhecimento, mapas, cenários e IA local. Open source, 100% local, R$ 0.">
+  <meta property="og:title" content="Mirante — dados públicos brasileiros para planejar e decidir">
+  <meta property="og:description" content="Conheça sete soluções de código aberto e experimente uma simulação de capacidade hospitalar no navegador.">
   <meta property="og:image" content="https://mirante-gilt.vercel.app/assets/img/og.png">
   <meta property="og:locale" content="pt_BR">
   <meta name="twitter:card" content="summary_large_image">
@@ -30,6 +30,8 @@
     </a>
     <nav aria-label="Seções">
       <a href="#inicio">Início</a>
+      <a href="#solucoes">Soluções</a>
+      <a href="#simular">Simulador</a>
       <a href="#dados">Dados</a>
       <a href="#modulos">Produtos</a>
       <a href="#telas">Telas</a>
@@ -45,33 +47,113 @@
     <section id="inicio" class="sec hero">
       <span class="num">01</span>
       <div class="body">
-        <h1>Inteligência estratégica do Brasil, rodando inteira no <em>seu</em> computador.</h1>
-        <p>O Mirante é uma plataforma open source que junta dados públicos reais — IBGE, Banco Central, INPE, ANEEL, NASA e outras fontes oficiais — num grafo de conhecimento com mapas, análise de risco, simulação de cenários e um assistente de IA que roda localmente.</p>
-        <p>Sem nuvem contratada, sem conta, sem enviar seus dados para terceiros. Feito para analistas, pesquisadores, jornalistas e gestores que precisam cruzar economia, território, energia e meio ambiente com ferramentas abertas.</p>
+        <h1>Dados públicos do Brasil para <em>planejar</em> e decidir.</h1>
+        <p>Onde faltam leitos? Quantos editais a equipe consegue analisar por dia? O Mirante reúne mapas, dados oficiais e simulações para ajudar você a responder a essas perguntas.</p>
+        <p>Instale no seu computador, confira a origem dos dados e crie ferramentas para sua equipe. O código é aberto e a IA local é opcional.</p>
         <div class="actions">
-          <a class="btn btn-solid" href="https://github.com/untoldstoriesai60-cmd/mirante">Ver no GitHub</a>
+          <a class="btn btn-solid" href="#simular">Experimentar o simulador ↓</a>
           <a class="btn btn-line" href="#instalar">Como instalar</a>
         </div>
-        <p class="meta">Apache-2.0 &nbsp;·&nbsp; v0.1 (alfa) &nbsp;·&nbsp; roda com 8 GB de RAM &nbsp;·&nbsp; R$ 0</p>
+        <p class="meta">Apache-2.0 &nbsp;·&nbsp; versão alfa &nbsp;·&nbsp; instalação local &nbsp;·&nbsp; 7&nbsp;setores</p>
       </div>
     </section>
 
-    <section class="sec shot" aria-label="Tela principal">
+    <section id="solucoes" class="sec">
       <span class="num">02</span>
+      <div class="body">
+        <h2>Sete setores, sete perguntas</h2>
+        <p>No Núcleo, escolha um setor para comparar territórios e planejar a capacidade de uma unidade. Explore os exemplos abaixo.</p>
+      </div>
+      <div class="body wide sector-layout">
+        <div class="sector-questions">
+          <details name="setor" open>
+            <summary>Saúde</summary>
+            <p><strong>Onde ficam os hospitais e quando faltariam leitos?</strong> Compare municípios no mapa e simule a ampliação de uma unidade.</p>
+          </details>
+          <details name="setor">
+            <summary>Ambiental</summary>
+            <p><strong>Onde concentrar as próximas vistorias?</strong> Consulte os focos de calor do INPE por estado e estime quantos pedidos a equipe consegue atender por dia.</p>
+          </details>
+          <details name="setor">
+            <summary>Governo</summary>
+            <p><strong>Quantos processos a equipe consegue analisar?</strong> Acompanhe pregões eletrônicos do PNCP e teste como a demanda afeta o setor de compras.</p>
+          </details>
+          <details name="setor">
+            <summary>Energia</summary>
+            <p><strong>O que muda quando uma usina perde capacidade?</strong> Veja a potência das usinas cadastradas e simule uma redução temporária da oferta em megawatts.</p>
+          </details>
+          <details name="setor">
+            <summary>Logística</summary>
+            <p><strong>Qual terminal tem capacidade para receber carga?</strong> Localize portos no catálogo e compare o volume previsto com a capacidade diária de cada terminal.</p>
+          </details>
+          <details name="setor">
+            <summary>Agro</summary>
+            <p><strong>Há espaço para a próxima safra?</strong> Consulte a produção estadual de soja do IBGE e teste a capacidade de armazenagem em toneladas.</p>
+          </details>
+          <details name="setor">
+            <summary>Indústria</summary>
+            <p><strong>Quantas peças a linha poderá entregar?</strong> Compare índices de produção industrial do IBGE e simule o efeito de um novo turno nas encomendas.</p>
+          </details>
+        </div>
+        <figure>
+          <a href="assets/img/mirante-solucoes.png"><img width="1440" height="1060" src="assets/img/mirante-solucoes.png" alt="Biblioteca do Mirante com os sete modelos setoriais e opção para exportar JSON."></a>
+          <figcaption>Abra a imagem para ampliar. Os modelos podem ser adaptados e compartilhados em JSON.</figcaption>
+        </figure>
+      </div>
+      <div class="body"><a href="https://github.com/untoldstoriesai60-cmd/mirante/blob/main/docs/solucoes.md">Guia das soluções</a> &nbsp;·&nbsp; <a href="https://github.com/untoldstoriesai60-cmd/mirante/tree/main/biblioteca">Biblioteca aberta</a> &nbsp;·&nbsp; <a href="https://github.com/untoldstoriesai60-cmd/mirante/tree/main/sdk/python">SDK Python</a></div>
+    </section>
+
+    <section id="simular" class="sec">
+      <span class="num">03</span>
+      <div class="body">
+        <h2>Quando abrir mais leitos?</h2>
+        <p>O mapa de Saúde cobre os 5.571 municípios do país. No recorte de abril de 2026 do CNES, 3.138 deles tinham ao menos um dos 6.574 hospitais gerais e especializados. O cadastro informa a localização aproximada dos hospitais. As vagas disponíveis precisam ser medidas pela rede de saúde.</p>
+      </div>
+      <div class="body wide example">
+        <figure>
+          <a href="assets/img/mirante-saude-pa.png"><img loading="lazy" width="1440" height="1060" src="assets/img/mirante-saude-pa.png" alt="Mapa dos 267 hospitais gerais e especializados no Pará e tabela com totais municipais."></a>
+          <figcaption>Pará · 267 hospitais no recorte. Fonte <a href="https://github.com/untoldstoriesai60-cmd/mirante/blob/main/docs/solucoes.md#fontes-e-reprodução">Ministério da Saúde e Ipea/geobr</a>.</figcaption>
+        </figure>
+        <div class="try">
+          <h3>Teste uma unidade fictícia</h3>
+          <p>Há 120 leitos em operação. A demanda inicial é de 109 leitos e cresce 2% ao dia durante 14 dias.</p>
+          <div id="simulate-inputs" hidden>
+            <label for="extra">Leitos extras <output for="extra">35</output></label>
+            <input id="extra" type="range" min="0" max="50" value="35">
+            <label for="from-day">A partir do dia <output for="from-day">6</output></label>
+            <input id="from-day" type="range" min="1" max="14" value="6">
+          </div>
+          <noscript>Com 35 leitos extras a partir do dia 6, o déficit máximo cai de 24 para 1.</noscript>
+          <div class="impact" aria-live="polite" aria-atomic="true">
+            <div>Déficit máximo <strong id="peak">1 leito</strong></div>
+            <div>Dias com déficit <strong id="critical">1 de 14</strong></div>
+          </div>
+          <p class="note">Sem reforço, faltariam até 24 leitos. A simulação compara a oferta e a demanda de cada dia, sem acumular filas. Uso didático.</p>
+        </div>
+      </div>
+      <div class="body"><a href="https://github.com/untoldstoriesai60-cmd/mirante/blob/main/docs/solucoes.md#cálculo-do-cenário">Conferir o cálculo e suas limitações</a></div>
+    </section>
+
+    <section class="sec shot" aria-label="Tela principal">
+      <span class="num">04</span>
       <figure class="body wide">
         <video src="assets/video/demo.mp4" poster="assets/video/poster.jpg" width="1440" height="900" controls muted playsinline preload="none" aria-label="Demonstração de 84 segundos do Mirante com dados reais: Command Center, mapa de queimadas, globo 3D, grafo de conhecimento, simulação de cenários e Copilot com IA local."></video>
-        <figcaption>84 segundos com dados reais: indicadores do Banco Central, 13 mil focos de calor do INPE, o caminho do Mato Grosso ao porto de Santos no grafo, uma simulação de Selic e dólar, e o Copilot respondendo com IA local.</figcaption>
+        <figcaption>Nesta demonstração de uma versão anterior, veja indicadores do Banco Central, 13 mil focos de calor do INPE, o caminho do Mato Grosso ao porto de Santos no grafo, uma simulação de Selic e dólar, e o Copilot respondendo com IA local.</figcaption>
       </figure>
     </section>
 
     <section id="dados" class="sec">
-      <span class="num">03</span>
+      <span class="num">05</span>
       <div class="body">
         <h2>Dados públicos reais</h2>
-        <p>Conectores prontos coletam fontes oficiais e abertas, respeitando os limites de cada serviço. Tudo vira entidades, relações, séries e eventos num modelo único — e nada de dados pessoais.</p>
+        <p>Explore referências incluídas na instalação e use os conectores para consultar novas séries. O histórico de coletas ajuda a conferir datas, fontes e alterações nos registros.</p>
       </div>
       <ul class="body wide sources">
+        <li><b>CNES</b><span>rede de saúde em 2015 e abril de 2026</span></li>
+        <li><b>PNCP</b><span>pregões, contratos e empenhos</span></li>
         <li><b>IBGE</b><span>municípios, população e IPCA</span></li>
+        <li><b>IBGE · AMS</b><span>leitos e tomógrafos em 2005 e 2009</span></li>
+        <li><b>IBGE · SIDRA</b><span>soja e produção industrial</span></li>
         <li><b>Tesouro</b><span>cadastro municipal do Siconfi</span></li>
         <li><b>BrasilAPI</b><span>feriados nacionais</span></li>
         <li><b>Banco Central</b><span>Selic, IPCA, câmbio, IBC-Br</span></li>
@@ -87,7 +169,7 @@
     </section>
 
     <section id="modulos" class="sec">
-      <span class="num">04</span>
+      <span class="num">06</span>
       <div class="body">
         <h2>Quatro produtos, uma instalação</h2>
         <p>Escolha uma área ao entrar no Mirante. Você pode partir do mapa, conferir os dados de um indicador e examinar as fontes usadas pelo Copilot com o mesmo login.</p>
@@ -96,9 +178,9 @@
         <table class="mods">
           <thead><tr><th scope="col">Produto</th><th scope="col">O que você pode fazer</th><th scope="col">Entrada</th></tr></thead>
           <tbody>
-            <tr><td>Mirante Atlas</td><td>Investigar casos no mapa, filtrar a linha do tempo, explorar o grafo e simular cenários.</td><td>/atlas</td></tr>
-            <tr><td>Mirante Núcleo</td><td>Importar séries, rastrear a origem dos dados, criar painéis e configurar fluxos com aprovação humana.</td><td>/nucleo</td></tr>
-            <tr><td>Mirante IA</td><td>Consultar o Copilot, abrir as evidências citadas, testar a busca e configurar agentes.</td><td>/ia</td></tr>
+            <tr><td>Mirante Atlas</td><td>Investigar casos, cadastrar ativos, filtrar a linha do tempo e explorar relações no grafo.</td><td>/atlas</td></tr>
+            <tr><td>Mirante Núcleo</td><td>Criar aplicativos, configurar alertas, acompanhar compras públicas e simular a capacidade de unidades em sete setores.</td><td>/nucleo</td></tr>
+            <tr><td>Mirante IA</td><td>Consultar o Copilot, conferir trechos de PDFs e avaliar a busca de evidências.</td><td>/ia</td></tr>
             <tr><td>Mirante Infra</td><td>Monitorar a fila e os serviços, definir permissões por projeto e consultar o histórico de auditoria.</td><td>/infra</td></tr>
           </tbody>
         </table>
@@ -107,12 +189,14 @@
     </section>
 
     <section id="telas" class="sec">
-      <span class="num">05</span>
+      <span class="num">07</span>
       <div class="body">
         <h2>Telas</h2>
         <p>Conheça o seletor de produtos e veja exemplos de análise de dados públicos. Algumas capturas mostram versões anteriores.</p>
       </div>
       <div class="strip" tabindex="0" aria-label="Galeria de telas (role para o lado)">
+        <figure><a href="assets/img/mirante-ontologia.png"><img class="current" src="assets/img/mirante-ontologia.png" width="1440" height="1060" loading="lazy" alt="Editor visual de um tipo de usina com campos, formatos e ações de análise."></a><figcaption>Ontologia<span>tipos, propriedades e ações no catálogo</span></figcaption></figure>
+        <figure><a href="assets/img/mirante-gemeos.png"><img class="current" src="assets/img/mirante-gemeos.png" width="1440" height="1060" loading="lazy" alt="Simulação de 14 dias com capacidade e demanda por dia."></a><figcaption>Gêmeos digitais<span>capacidade, demanda e cenários de uma unidade</span></figcaption></figure>
         <figure><img src="assets/img/produtos.png" width="1366" height="864" loading="lazy" alt="Seletor do Mirante com Atlas, Núcleo, IA e Infra."><figcaption>Áreas de trabalho<span>escolha de produto e atalhos</span></figcaption></figure>
         <figure><img src="assets/img/linhagem.png" width="1366" height="864" loading="lazy" alt="Diagrama da origem do IPCA do IBGE e dos usos da série em um painel e um pipeline de exemplo."><figcaption>Núcleo<span>linhagem de um indicador do IBGE</span></figcaption></figure>
         <figure><img src="assets/img/geo.webp" width="1440" height="900" loading="lazy" alt="Mapa com focos de calor, usinas, portos, sismos e corredores logísticos."><figcaption>Geo Intelligence<span>focos de calor, usinas, portos e corredores</span></figcaption></figure>
@@ -124,38 +208,38 @@
     </section>
 
     <section id="instalar" class="sec">
-      <span class="num">06</span>
+      <span class="num">08</span>
       <div class="body">
         <h2>Comece em três comandos</h2>
-        <p>Precisa de <a href="https://podman.io">Podman</a> (ou Docker) e Git. Depois, abra <code>localhost:3000</code> e rode o pipeline padrão em Núcleo → Data Hub para baixar os dados.</p>
+        <p>Precisa de <a href="https://podman.io">Podman</a> (ou Docker) e Git. Depois, abra <code>localhost:3000/solucoes</code> e escolha Saúde. A base municipal do CNES já vem na instalação. Use o Data Hub para coletar outras fontes.</p>
         <ol class="steps">
           <li><pre><code>git clone https://github.com/untoldstoriesai60-cmd/mirante.git</code></pre></li>
           <li><pre><code>cd mirante &amp;&amp; cp .env.example .env</code></pre></li>
-          <li><pre><code>podman compose --profile ai up -d --build</code></pre></li>
+          <li><pre><code>podman compose up -d --build</code></pre></li>
         </ol>
-        <p class="note">Sem <code>--profile ai</code> a plataforma sobe sem a IA e roda bem com 8 GB de RAM. Com IA local, 16 GB é o confortável; GPU é opcional. <a href="https://github.com/untoldstoriesai60-cmd/mirante#readme">Guia completo</a>.</p>
+        <p class="note">Para usar Docker, troque <code>podman</code> por <code>docker</code>. Para ativar a IA local, consulte as instruções de instalação do Ollama e do modelo. <a href="https://github.com/untoldstoriesai60-cmd/mirante#readme">Guia completo</a>.</p>
       </div>
     </section>
 
     <section id="principios" class="sec">
-      <span class="num">07</span>
+      <span class="num">09</span>
       <div class="body">
         <h2>Princípios</h2>
         <dl class="principles">
-          <div><dt>Local primeiro</dt><dd>Banco, IA, mapas e automações rodam na sua máquina. As portas ficam fechadas para a rede por padrão.</dd></div>
-          <div><dt>R$ 0 de verdade</dt><dd>Só software livre e fontes de dados abertas. Nenhuma etapa exige cartão ou plano pago.</dd></div>
-          <div><dt>Dados abertos, nada pessoal</dt><dd>Cada conector declara fonte e licença, respeita limites de uso e não guarda dados de pessoas físicas.</dd></div>
-          <div><dt>Premissas à mostra</dt><dd>Modelos de risco e cenários têm fórmulas documentadas e resultados reprodutíveis — nada de caixa-preta.</dd></div>
+          <div><dt>Instalação local</dt><dd>O banco e a aplicação rodam na sua infraestrutura. Novas coletas, alguns mapas e o download de modelos usam a internet.</dd></div>
+          <div><dt>Código aberto</dt><dd>A licença Apache 2.0 permite estudar e adaptar o software. Cada fonte de dados tem seus próprios termos de uso.</dd></div>
+          <div><dt>Privacidade</dt><dd>Use dados públicos ou agregados. Em uma instalação compartilhada, ative a autenticação e confira as permissões de cada projeto.</dd></div>
+          <div><dt>Decisões verificáveis</dt><dd>Confira as premissas dos cenários e revise os efeitos de uma ação antes de confirmá-la no projeto.</dd></div>
         </dl>
       </div>
     </section>
 
     <section id="contribuir" class="sec">
-      <span class="num">08</span>
+      <span class="num">10</span>
       <div class="body">
         <h2>Estado atual e como ajudar</h2>
         <p>O Mirante está em <em>alfa</em>. Os conectores do IBGE, Tesouro, BrasilAPI, Banco Central, INPE, ANEEL, USGS, NASA e Banco Mundial já foram testados contra as APIs reais, e o backend tem testes automatizados em SQLite e PostgreSQL.</p>
-        <p>As próximas prioridades propostas incluem seleções de território compartilhadas entre mapas e eventos, compras públicas e avaliação de respostas da IA. Contribuições são bem-vindas.</p>
+        <p>Buscamos pessoas e instituições para testar os modelos setoriais, revisar a metodologia e contribuir com conectores. Integrações com sistemas restritos de governo dependem de autorização e homologação pelos órgãos responsáveis.</p>
         <div class="actions">
           <a class="btn btn-solid" href="https://github.com/untoldstoriesai60-cmd/mirante/blob/main/CONTRIBUTING.md">Guia de contribuição</a>
           <a class="btn btn-line" href="https://github.com/untoldstoriesai60-cmd/mirante/issues">Abrir uma issue</a>
