@@ -87,10 +87,10 @@ p { margin: 0 0 14px; }
 figcaption { font: 12px/1.5 var(--mono); color: var(--muted); margin-top: 12px; max-width: 70ch; }
 
 /* Fontes de dados — parede de nomes */
-.sources { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--paper-2); border: 1px solid var(--rule); }
+.sources { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--paper-2); border: 1px solid var(--rule); }
 .sources li { padding: 26px 18px 24px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; gap: 6px; min-height: 108px; }
-.sources li:nth-child(5n) { border-right: 0; }
-.sources li:nth-last-child(-n+5) { border-bottom: 0; }
+.sources li:nth-child(4n) { border-right: 0; }
+.sources li:nth-last-child(-n+4) { border-bottom: 0; }
 .sources b { font: 500 19px/1.1 var(--sans); letter-spacing: -0.015em; }
 .sources span { font: 11.5px/1.4 var(--mono); color: var(--muted); }
 
@@ -144,9 +144,9 @@ figcaption { font: 12px/1.5 var(--mono); color: var(--muted); margin-top: 12px; 
 @media (max-width: 1100px) {
   :root { --rail: 180px; --gutter: 56px; }
   .sources { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sources li:nth-child(5n) { border-right: 1px solid var(--rule); }
+  .sources li:nth-child(4n) { border-right: 1px solid var(--rule); }
   .sources li:nth-child(2n) { border-right: 0; }
-  .sources li:nth-last-child(-n+5) { border-bottom: 1px solid var(--rule); }
+  .sources li:nth-last-child(-n+4) { border-bottom: 1px solid var(--rule); }
   .sources li:nth-last-child(-n+2) { border-bottom: 0; }
   .foot-in { grid-template-columns: 1fr 1fr; }
 }

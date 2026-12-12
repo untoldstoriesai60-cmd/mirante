@@ -31,7 +31,7 @@
     <nav aria-label="Seções">
       <a href="#inicio">Início</a>
       <a href="#dados">Dados</a>
-      <a href="#modulos">Módulos</a>
+      <a href="#modulos">Produtos</a>
       <a href="#telas">Telas</a>
       <a href="#instalar">Instalar</a>
       <a href="#principios">Princípios</a>
@@ -71,7 +71,9 @@
         <p>Conectores prontos coletam fontes oficiais e abertas, respeitando os limites de cada serviço. Tudo vira entidades, relações, séries e eventos num modelo único — e nada de dados pessoais.</p>
       </div>
       <ul class="body wide sources">
-        <li><b>IBGE</b><span>municípios e população</span></li>
+        <li><b>IBGE</b><span>municípios, população e IPCA</span></li>
+        <li><b>Tesouro</b><span>cadastro municipal do Siconfi</span></li>
+        <li><b>BrasilAPI</b><span>feriados nacionais</span></li>
         <li><b>Banco Central</b><span>Selic, IPCA, câmbio, IBC-Br</span></li>
         <li><b>INPE</b><span>focos de calor diários</span></li>
         <li><b>ANEEL</b><span>usinas em operação</span></li>
@@ -87,27 +89,20 @@
     <section id="modulos" class="sec">
       <span class="num">04</span>
       <div class="body">
-        <h2>Doze módulos, um só lugar</h2>
-        <p>Cada módulo usa uma ferramenta livre consolidada. Nenhuma exige licença paga.</p>
+        <h2>Quatro produtos, uma instalação</h2>
+        <p>Escolha uma área ao entrar no Mirante. Você pode partir do mapa, conferir os dados de um indicador e examinar as fontes usadas pelo Copilot com o mesmo login.</p>
       </div>
       <div class="body wide">
         <table class="mods">
-          <thead><tr><th scope="col">Módulo</th><th scope="col">O que faz</th><th scope="col">Base</th></tr></thead>
+          <thead><tr><th scope="col">Produto</th><th scope="col">O que você pode fazer</th><th scope="col">Entrada</th></tr></thead>
           <tbody>
-            <tr><td>Command Center</td><td>Indicadores, riscos, eventos e coletas numa tela</td><td>ECharts</td></tr>
-            <tr><td>Geo Intelligence</td><td>Mapa 2D e globo 3D com infraestrutura e eventos</td><td>MapLibre · Cesium</td></tr>
-            <tr><td>Knowledge Graph</td><td>Rede de relações, centralidade, rotas e Cypher</td><td>Cytoscape · Apache AGE</td></tr>
-            <tr><td>AI Copilot</td><td>Perguntas respondidas com os dados locais</td><td>Ollama · Qwen</td></tr>
-            <tr><td>Agent Studio</td><td>Agentes com 11 ferramentas de consulta e simulação</td><td>LangGraph</td></tr>
-            <tr><td>Data Hub</td><td>Catálogo de conectores e histórico de coletas</td><td>FastAPI</td></tr>
-            <tr><td>Workflow Studio</td><td>Coletas agendadas e alertas visuais</td><td>Node-RED</td></tr>
-            <tr><td>Ontology Engine</td><td>Tipos, propriedades, relações e ações</td><td>PostgreSQL</td></tr>
-            <tr><td>Analytics</td><td>Séries temporais e SQL analítico seguro</td><td>DuckDB</td></tr>
-            <tr><td>Scenario Lab</td><td>Choques macro, interrupção logística, queimadas</td><td>NetworkX</td></tr>
-            <tr><td>Universal Search</td><td>Busca textual e semântica</td><td>pgvector</td></tr>
-            <tr><td>Governance</td><td>Papéis, permissões e trilha de auditoria</td><td>Keycloak</td></tr>
+            <tr><td>Mirante Atlas</td><td>Investigar casos no mapa, filtrar a linha do tempo, explorar o grafo e simular cenários.</td><td>/atlas</td></tr>
+            <tr><td>Mirante Núcleo</td><td>Importar séries, rastrear a origem dos dados, criar painéis e configurar fluxos com aprovação humana.</td><td>/nucleo</td></tr>
+            <tr><td>Mirante IA</td><td>Consultar o Copilot, abrir as evidências citadas, testar a busca e configurar agentes.</td><td>/ia</td></tr>
+            <tr><td>Mirante Infra</td><td>Monitorar a fila e os serviços, definir permissões por projeto e consultar o histórico de auditoria.</td><td>/infra</td></tr>
           </tbody>
         </table>
+        <p><a href="https://github.com/untoldstoriesai60-cmd/mirante/blob/main/docs/produtos.md">Guia dos produtos e próximas funcionalidades</a></p>
       </div>
     </section>
 
@@ -115,9 +110,11 @@
       <span class="num">05</span>
       <div class="body">
         <h2>Telas</h2>
-        <p>Capturas da versão atual, com dados coletados das fontes reais.</p>
+        <p>Conheça o seletor de produtos e veja exemplos de análise de dados públicos. Algumas capturas mostram versões anteriores.</p>
       </div>
       <div class="strip" tabindex="0" aria-label="Galeria de telas (role para o lado)">
+        <figure><img src="assets/img/produtos.png" width="1366" height="864" loading="lazy" alt="Seletor do Mirante com Atlas, Núcleo, IA e Infra."><figcaption>Áreas de trabalho<span>escolha de produto e atalhos</span></figcaption></figure>
+        <figure><img src="assets/img/linhagem.png" width="1366" height="864" loading="lazy" alt="Diagrama da origem do IPCA do IBGE e dos usos da série em um painel e um pipeline de exemplo."><figcaption>Núcleo<span>linhagem de um indicador do IBGE</span></figcaption></figure>
         <figure><img src="assets/img/geo.webp" width="1440" height="900" loading="lazy" alt="Mapa com focos de calor, usinas, portos, sismos e corredores logísticos."><figcaption>Geo Intelligence<span>focos de calor, usinas, portos e corredores</span></figcaption></figure>
         <figure><img src="assets/img/graph.webp" width="1440" height="900" loading="lazy" alt="Grafo de conhecimento com regiões, estados, portos e órgãos, e console Cypher."><figcaption>Knowledge Graph<span>centralidade, rotas e Cypher</span></figcaption></figure>
         <figure><img src="assets/img/globe.webp" width="1440" height="900" loading="lazy" alt="Globo 3D com eventos sobre a América do Sul."><figcaption>Globo 3D<span>as mesmas camadas em CesiumJS</span></figcaption></figure>
@@ -130,7 +127,7 @@
       <span class="num">06</span>
       <div class="body">
         <h2>Comece em três comandos</h2>
-        <p>Precisa de <a href="https://podman.io">Podman</a> (ou Docker) e Git. Depois, abra <code>localhost:3000</code> e rode o pipeline padrão no Data Hub para baixar os dados.</p>
+        <p>Precisa de <a href="https://podman.io">Podman</a> (ou Docker) e Git. Depois, abra <code>localhost:3000</code> e rode o pipeline padrão em Núcleo → Data Hub para baixar os dados.</p>
         <ol class="steps">
           <li><pre><code>git clone https://github.com/untoldstoriesai60-cmd/mirante.git</code></pre></li>
           <li><pre><code>cd mirante &amp;&amp; cp .env.example .env</code></pre></li>
@@ -157,8 +154,8 @@
       <span class="num">08</span>
       <div class="body">
         <h2>Estado atual e como ajudar</h2>
-        <p>O Mirante está em <em>alfa</em>. Os conectores do IBGE, Banco Central, INPE, ANEEL, USGS, NASA e Banco Mundial já foram testados contra as APIs reais, e o backend tem testes automatizados em SQLite e PostgreSQL.</p>
-        <p>Próximos passos: conectores do Portal da Transparência, dados.gov.br, DataSUS, ANP e Copernicus; testes da instalação em mais sistemas; modelos de cenário mais robustos. Contribuições são muito bem-vindas.</p>
+        <p>O Mirante está em <em>alfa</em>. Os conectores do IBGE, Tesouro, BrasilAPI, Banco Central, INPE, ANEEL, USGS, NASA e Banco Mundial já foram testados contra as APIs reais, e o backend tem testes automatizados em SQLite e PostgreSQL.</p>
+        <p>As próximas prioridades propostas incluem seleções de território compartilhadas entre mapas e eventos, compras públicas e avaliação de respostas da IA. Contribuições são bem-vindas.</p>
         <div class="actions">
           <a class="btn btn-solid" href="https://github.com/untoldstoriesai60-cmd/mirante/blob/main/CONTRIBUTING.md">Guia de contribuição</a>
           <a class="btn btn-line" href="https://github.com/untoldstoriesai60-cmd/mirante/issues">Abrir uma issue</a>

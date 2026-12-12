@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .api import cases, core, imports, intel, operations
+from .api import cases, core, imports, intel, operations, workspaces
 from .auth import AuditMiddleware
 from .config import get_settings
 from .db import SessionLocal, init_db
@@ -26,7 +26,8 @@ async def lifespan(app: FastAPI):
     if get_settings().seed_on_startup:
         with SessionLocal() as db:
             seed_all(db)
-    with ingest.worker(get_settings().ingest_worker):
+    with ingest.worker(get_settings().ingest_worker) as worker:
+        app.state.ingest_worker = worker
         yield
 
 
@@ -47,6 +48,7 @@ def create_app() -> FastAPI:
     app.include_router(cases.router)
     app.include_router(imports.router)
     app.include_router(operations.router)
+    app.include_router(workspaces.router)
 
     # Serve o frontend compilado (modo "tudo em um" sem Node.js em produção)
     dist = (Path(os.environ["MIRANTE_STATIC_DIR"]) if os.environ.get("MIRANTE_STATIC_DIR")

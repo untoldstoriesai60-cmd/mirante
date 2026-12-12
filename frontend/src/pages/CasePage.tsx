@@ -70,7 +70,7 @@ function CaseView({ id }: { id: string }) {
   return (
     <Page title={`Caso #${id} · ${item.asset_name}`} subtitle={`${item.uf} · ${statuses[item.status]} · ${item.assignee ?? "Sem responsável"}`}
       actions={<>
-        <Link className="btn" to={`/?project=${item.project_id}`}><ArrowLeft size={15} /> Triagem</Link>
+        <Link className="btn" to={`/atlas?project=${item.project_id}`}><ArrowLeft size={15} /> Triagem</Link>
         <Button onClick={download}><Download size={15} /> Exportar JSON</Button>
       </>}>
       <ErrorBox error={error} />

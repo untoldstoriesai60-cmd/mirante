@@ -58,7 +58,7 @@ function Evidence({ message, index }: { message: Msg; index: number }) {
           <div className="row gap wrap">
             {(r.type === "entity" || r.type === "risk") && <Link to={`/entity/${encodeURIComponent(r.id)}`}>Ficha da entidade</Link>}
             {r.type === "case" && <Link to={`/cases/${r.id}`}>Abrir caso</Link>}
-            {r.type === "summary" && <Link to="/">Visão nacional</Link>}
+            {r.type === "summary" && <Link to="/atlas">Visão nacional</Link>}
             {r.indicator && r.entity && <Link to={`/analytics?${new URLSearchParams({ indicator: r.indicator, entity: r.entity })}`}>Ver série</Link>}
             {r.run_id && <Link to={`/data?run=${r.run_id}`}>Coleta #{r.run_id}</Link>}
             {r.url && /^https?:\/\//i.test(r.url) && <a href={r.url} target="_blank" rel="noreferrer">Fonte externa ↗</a>}

@@ -188,7 +188,7 @@ def worker(enabled: bool):
     if enabled:
         thread.start()
     try:
-        yield
+        yield thread
     finally:
         stop.set()
         if enabled:

@@ -54,6 +54,7 @@ def exercise(page: Page, batch: int, params: dict):
         assert main.evaluate("e => e.scrollWidth <= e.clientWidth"), page.url
 
     page.goto("/")
+    page.get_by_role("link", name="Abrir Atlas").click()
     button("Abrir demonstração")
     page.locator(".case-row").first.click()
     button("Assumir caso")
@@ -214,6 +215,64 @@ def exercise_workspace(page: Page):
     show("Em análise")
 
 
+def exercise_products(page: Page):
+    def link(label):
+        return page.get_by_role("link", name=label, exact=True)
+
+    def button(label):
+        return page.get_by_role("button", name=label, exact=True)
+
+    def title(label):
+        expect(page.locator("main h1")).to_have_text(label)
+
+    page.goto("/")
+    title("Áreas de trabalho")
+    expect(page.get_by_role("navigation", name="Produtos").get_by_role("link")).to_have_count(4)
+    link("Abrir Atlas").click()
+    title("Command Center")
+    expect(link("Data Hub")).to_have_count(0)
+    link("Linha do tempo").click()
+    page.get_by_label("UF associada").select_option("PA")
+    page.get_by_label("Tipo de evento").select_option("fire")
+    button("Filtrar").click()
+    expect(page.locator(".timeline-row")).to_have_count(28)
+    page.locator(".timeline-row").first.get_by_role("link", name="Coleta #").click()
+    title("Data Hub")
+    expect(link("Linha do tempo")).to_have_count(0)
+    button("Trocar produto").click()
+    page.keyboard.press("Escape")
+    expect(page.get_by_role("dialog")).to_have_count(0)
+    link("Linhagem de dados").click()
+    title("Linhagem de dados")
+    page.get_by_role("combobox", name="Indicador", exact=True).select_option("local.producao_demo")
+    page.get_by_role("combobox", name="Entidade", exact=True).select_option("uf:PA")
+    expect(link("Triagem assistida")).to_be_visible()
+    link("Painel do Pará").click()
+    title("Painéis")
+    expect(page.get_by_label("Painel salvo").locator("option:checked")).to_contain_text("Painel do Pará")
+    link("Linhagem").click()
+    link("Testar busca").click()
+    title("Avaliações")
+    page.get_by_label("Pergunta").fill("Qual a produção de exemplo no Pará?")
+    button("Executar testes").click()
+    expect(page.get_by_text("Encontrou a evidência", exact=True)).to_be_visible()
+    button("Trocar produto").click()
+    page.get_by_role("dialog").get_by_role("link", name="Infra Infraestrutura").click()
+    title("Monitoramento")
+    expect(page.get_by_text("Desativado", exact=True)).to_be_visible()
+    link("Ver fila").click()
+    expect(page.get_by_label("Filtrar execução")).to_have_value("queued")
+    page.set_viewport_size({"width": 390, "height": 844})
+    button("Abrir navegação").click()
+    page.get_by_role("dialog").get_by_role("link", name="IA Inteligência artificial").click()
+    title("AI Copilot")
+    for path in ["/", "/atlas/linha-do-tempo", "/nucleo/linhagem", "/ia/avaliacoes", "/infra"]:
+        page.goto(path)
+        expect(page.locator("main h1")).to_be_visible()
+        page.wait_for_timeout(250)
+        assert page.locator("main").evaluate("e => e.scrollWidth <= e.clientWidth"), path
+
+
 def main():
     with TemporaryDirectory() as tmp, socket.socket() as sock:
         os.environ.update(
@@ -245,6 +304,7 @@ def main():
                 page.on("response", lambda r: errors.append(r.url) if r.status >= 400 and r.url.startswith(base) else None)
                 exercise(page, batch, params)
                 exercise_workspace(page)
+                exercise_products(page)
                 assert not errors, errors
                 browser.close()
             print("Fluxos do Mirante validados no Chromium.")

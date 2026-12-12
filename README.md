@@ -14,6 +14,21 @@ O Mirante reúne num só lugar dados públicos reais (IBGE, Banco Central, INPE,
 
 ---
 
+## Quatro produtos, uma instalação
+
+Abra o Mirante em `/` e escolha uma área. Para trocar de produto, use o nome no menu lateral ou o menu superior no celular. O login e os dados são compartilhados.
+
+| Produto | Entrada | Para que serve |
+| --- | --- | --- |
+| **Atlas** | `/atlas` | Acompanhar eventos na linha do tempo, abrir mapas, investigar relações e revisar casos. |
+| **Núcleo** | `/nucleo` | Integrar dados, consultar a linhagem dos indicadores, montar painéis e automatizar fluxos. |
+| **IA** | `/ia` | Consultar o Copilot, configurar agentes e testar a busca de evidências. |
+| **Infra** | `/infra` | Verificar a saúde da instalação, conferir filas, gerenciar acessos e consultar auditoria. |
+
+![Seletor de produtos do Mirante](site/assets/img/produtos.png)
+
+Veja o [guia dos quatro produtos e a pesquisa de funcionalidades](docs/produtos.md) e o [exemplo integrado com dados fictícios do Pará](docs/operacoes.md).
+
 ## Módulos
 
 | Módulo | O que faz | Tecnologia principal |
@@ -80,7 +95,7 @@ Se o ambiente de build usar uma autoridade certificadora própria, forneça o ar
 podman compose up -d --build
 ```
 
-Abra **http://localhost:3000**. Na primeira execução, vá em **Data Hub → Rodar pipeline padrão** para baixar os dados públicos (leva alguns minutos). O Node-RED fica em http://localhost:1880.
+Abra **http://localhost:3000**. Na primeira execução, vá em **Núcleo → Data Hub → Rodar pipeline padrão** para baixar os dados públicos (leva alguns minutos). O Node-RED fica em http://localhost:1880.
 
 **2. Com IA local** (baixa o Qwen 2.5 7B ≈ 4,7 GB e o nomic-embed-text ≈ 270 MB):
 
@@ -203,7 +218,9 @@ Princípios: respeitar os termos e limites de requisição de cada fonte, identi
 
 O que está verificado:
 
-- A suíte de 61 testes passou em SQLite e PostgreSQL 16 com pgvector. Os conectores usam respostas HTTP simuladas nos testes.
+- A suíte de 66 testes passou em SQLite e PostgreSQL 16 com pgvector. Os conectores usam respostas HTTP simuladas nos testes.
+- Em dezembro de 2026, a fila consultou as APIs reais do IBGE/SIDRA, Siconfi e BrasilAPI. Foram registradas 12 observações de IPCA, 5.570 códigos municipais distintos no Siconfi e 14 feriados nacionais para 2026.
+- O teste no Chromium passa pelo seletor, pelas quatro áreas, pela linhagem, pelo teste de busca do Copilot e pela navegação móvel.
 - A importação consultou uma tabela de teste real do PostgreSQL em modo de leitura. A suíte cobre CSV, Excel, SQLite, API JSON simulada, controle de acesso, versões e retomada de pipelines.
 - Em validações anteriores do projeto, foram consultadas as APIs reais de IBGE (municípios e população), Banco Central, INPE, ANEEL, USGS, NASA EONET e Banco Mundial.
 - A imagem da aplicação foi compilada com Docker e executada com SQLite. A triagem foi exercitada no Chromium, da abertura ao encerramento e à exportação. Os fluxos de simulações, SQL, grafo/Cypher, ações da ontologia e Copilot também têm verificações anteriores no navegador.
@@ -212,7 +229,6 @@ O que está verificado:
 O que ainda **não** foi verificado ou não existe:
 
 - A validação da imagem da aplicação deixou pendentes a composição completa com Keycloak e o build com Podman.
-- Os conectores de IPCA do SIDRA, municípios do Siconfi e feriados da BrasilAPI foram testados com respostas simuladas. O ambiente devolveu HTTP 403 nas consultas externas.
 - Em revisões anteriores, o ambiente bloqueou requisições externas ao INPE, à ANEEL e ao OpenStreetMap. A cobertura dos testes locais inclui arquivos parciais, erros de ingestão e mapa sem acesso a imagens externas.
 - **GDELT, Open-Meteo e Overpass** limitam requisições por IP; os conectores têm retentativas, mas podem falhar temporariamente.
 - **IA**: o fluxo (streaming, tool calling, embeddings) foi testado contra um servidor que imita a API do Ollama; a qualidade das respostas depende do modelo que você baixar.

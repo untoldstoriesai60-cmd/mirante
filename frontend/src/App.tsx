@@ -1,8 +1,13 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Layout from "./components/Layout";
 import { Loading } from "./components/ui";
 
+const Portal = lazy(() => import("./pages/Portal"));
+const Timeline = lazy(() => import("./pages/Timeline"));
+const Lineage = lazy(() => import("./pages/Lineage"));
+const Evaluations = lazy(() => import("./pages/Evaluations"));
+const Monitoring = lazy(() => import("./pages/Monitoring"));
 const CasePage = lazy(() => import("./pages/CasePage"));
 const CommandCenter = lazy(() => import("./pages/CommandCenter"));
 const GeoIntel = lazy(() => import("./pages/GeoIntel"));
@@ -19,13 +24,26 @@ const Analytics = lazy(() => import("./pages/Analytics"));
 const ScenarioLab = lazy(() => import("./pages/ScenarioLab"));
 const Governance = lazy(() => import("./pages/Governance"));
 
+function Start() {
+  const { search, hash } = useLocation();
+  if (new URLSearchParams(search).has("project")) return <Navigate to={"/atlas" + search + hash} replace />;
+  return <Portal />;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <Suspense fallback={<Loading />}>
         <Routes>
           <Route element={<Layout />}>
-            <Route index element={<CommandCenter />} />
+            <Route index element={<Start />} />
+            <Route path="atlas" element={<CommandCenter />} />
+            <Route path="atlas/linha-do-tempo" element={<Timeline />} />
+            <Route path="nucleo" element={<DataHub />} />
+            <Route path="nucleo/linhagem" element={<Lineage />} />
+            <Route path="ia" element={<Copilot />} />
+            <Route path="ia/avaliacoes" element={<Evaluations />} />
+            <Route path="infra" element={<Monitoring />} />
             <Route path="cases/:id" element={<CasePage />} />
             <Route path="geo" element={<GeoIntel />} />
             <Route path="geo/3d" element={<Globe3D />} />
@@ -41,7 +59,7 @@ export default function App() {
             <Route path="analytics" element={<Analytics />} />
             <Route path="scenarios" element={<ScenarioLab />} />
             <Route path="governance" element={<Governance />} />
-            <Route path="*" element={<div className="page"><h1>Página não encontrada</h1></div>} />
+            <Route path="*" element={<div className="page"><h1>Página não encontrada</h1><a href="/">Voltar aos produtos</a></div>} />
           </Route>
         </Routes>
       </Suspense>

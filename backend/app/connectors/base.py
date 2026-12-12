@@ -6,6 +6,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
+from urllib.request import getproxies
 
 import httpx
 from sqlalchemy.orm import Session
@@ -67,8 +68,11 @@ class RateLimited(RuntimeError):
 
 def make_http_client() -> httpx.Client:
     s = get_settings()
+    # Um transporte explícito desativa a seleção automática de proxy e NO_PROXY pelo HTTPX.
+    proxies = getproxies()
+    use_proxy = any(proxies.get(scheme) for scheme in ("http", "https", "all"))
     return httpx.Client(
-        transport=httpx.HTTPTransport(retries=3),
+        transport=None if use_proxy else httpx.HTTPTransport(retries=3),
         timeout=s.http_timeout,
         headers={"User-Agent": s.user_agent, "Accept": "application/json, text/csv, */*"},
         follow_redirects=True,

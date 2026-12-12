@@ -91,7 +91,7 @@ export default function ProjectSettings() {
               {list.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
             <span>{project.uf || "Brasil"} · {project.demo ? "Simulação" : project.reference_date || "Monitoramento contínuo"}</span>
-            <Link to={`/?project=${project.id}`}>Abrir triagem</Link>
+            <Link to={`/atlas?project=${project.id}`}>Abrir triagem</Link>
           </div>
           <Members key={project.id} project={project} reload={projects.reload} />
         </>}

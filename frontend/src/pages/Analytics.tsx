@@ -73,7 +73,10 @@ export default function Analytics() {
         <div className="row gap wrap small muted">
           <SeriesEntity indicators={picked} entity={entity} change={(value) => setParams({ ...Object.fromEntries(params), entity: value })} />
           <Link to={`/entity/${encodeURIComponent(entity)}`}>{entity}</Link>
-          {picked.map((p) => <Link key={p} to={`/copilot?${new URLSearchParams({ indicator: p, entity })}`}>Consultar {p} no Copilot</Link>)}
+          {picked.map((p) => <div key={p} className="row gap wrap">
+            <Link to={`/copilot?${new URLSearchParams({ indicator: p, entity })}`}>Consultar {p} no Copilot</Link>
+            <Link to={`/nucleo/linhagem?${new URLSearchParams({ indicator: p, entity })}`}>Linhagem de {p}</Link>
+          </div>)}
         </div>
         <ErrorBox error={series.error ?? indicators.error} />
         {series.loading && !series.data ? <Loading /> : series.data?.every((s) => s.points.length === 0) ? (

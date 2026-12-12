@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { useSearchParams } from "react-router-dom";
 import { ArrowDown, ArrowUp, Play, Plus, Save, Trash2 } from "lucide-react";
 import { api } from "../lib/api";
 import type { Project } from "../lib/cases";
@@ -36,7 +37,11 @@ function EditorForm<T>({ kind, project, initial, children, onRun, views, reload 
   const pipeline = kind === "pipeline";
   const label = pipeline ? "pipeline" : "painel";
   const defaultName = pipeline ? "Triagem assistida" : "Visão geral";
-  const [view, setView] = useState<View<T> | undefined>(views[0]);
+  const [params, setParams] = useSearchParams();
+  const requested = params.get("view");
+  const [view, setView] = useState<View<T> | undefined>(
+    requested ? views.find((v) => v.id === Number(requested)) : views[0]
+  );
   const [items, setItems] = useState<T[]>(view?.items ?? initial);
   const [name, setName] = useState(view?.name ?? defaultName);
   const [shared, setShared] = useState(view?.shared ?? pipeline);
@@ -46,6 +51,12 @@ function EditorForm<T>({ kind, project, initial, children, onRun, views, reload 
   const [notice, setNotice] = useState("");
 
   function open(v?: View<T>) {
+    if (v || requested) {
+      const next = new URLSearchParams(params);
+      if (v) next.set("view", String(v.id));
+      else next.delete("view");
+      setParams(next, { replace: true });
+    }
     setView(v);
     setItems(v?.items ?? initial);
     setName(v?.name ?? defaultName);
@@ -83,6 +94,10 @@ function EditorForm<T>({ kind, project, initial, children, onRun, views, reload 
     }
   }
 
+  if (requested && !view) return <div className="stack">
+    <Empty>Configuração indisponível neste projeto.</Empty>
+    <Button onClick={() => open(views[0])}>Ver configurações disponíveis</Button>
+  </div>;
   return <div className="stack">
     <div className="row gap wrap view-bar">
       {editing ? <>

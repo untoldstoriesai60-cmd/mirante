@@ -39,6 +39,7 @@ function Chart({ widget }: { widget: Widget }) {
       <span className="muted">{data.source} · {fmtDate(latest[0])}</span>
       <Link to={`/analytics?${qs}`}>Analytics</Link>
       <Link to={`/copilot?${qs}`}>Copilot</Link>
+      <Link to={`/nucleo/linhagem?${qs}`}>Linhagem</Link>
     </div>
   </div>;
 }
@@ -61,7 +62,7 @@ export default function Dashboard({ editor, project }: { editor: Editor<Widget>;
   function render(widget: Widget, replace: (v: Widget) => void) {
     switch (widget.type) {
       case "summary": return <div className="grid g3">
-        <Stat label="Casos em aberto" value={fmt(active?.length)} accent="#fb923c" hint={<Link to={`/?project=${project}`}>Abrir triagem</Link>} />
+        <Stat label="Casos em aberto" value={fmt(active?.length)} accent="#fb923c" hint={<Link to={`/atlas?project=${project}`}>Abrir triagem</Link>} />
         <Stat label="Sem responsável" value={fmt(active?.filter((c) => !c.assignee).length)} />
         <Stat label="Aprovações" value={pending.data?.length === 30 ? "30+" : fmt(pending.data?.length)} accent="#38bdf8"
           hint={<Link to={decisions}>Revisar propostas</Link>} />

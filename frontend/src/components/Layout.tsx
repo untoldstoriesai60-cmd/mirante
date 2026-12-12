@@ -1,116 +1,112 @@
-import { PanelsTopLeft } from "lucide-react";
-import { useState, type FormEvent } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import {
-  Activity, Bot, BrainCircuit, Database, FlaskConical, Globe2, LayoutDashboard, LogOut, Network, Search,
-  ShieldCheck, Shapes, Workflow, BarChart3,
-} from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { ArrowUpRight, ChevronsUpDown, Grid2X2, LogOut, Menu, Search, X } from "lucide-react";
 import { api } from "../lib/api";
 import { AUTH_ENABLED, logout } from "../lib/auth";
 import { useAsync } from "../lib/hooks";
+import { activeItem, products, type Product } from "../lib/products";
 import type { Status } from "../lib/types";
+import { ErrorBox } from "./ui";
 
-const NAV = [
-  { group: "Inteligência", items: [
-    { to: "/", label: "Command Center", icon: LayoutDashboard, end: true },
-    { to: "/dashboards", label: "Painéis", icon: PanelsTopLeft },
-    { to: "/geo", label: "Geo Intelligence", icon: Globe2 },
-    { to: "/graph", label: "Knowledge Graph", icon: Network },
-    { to: "/search", label: "Universal Search", icon: Search },
-  ]},
-  { group: "IA local", items: [
-    { to: "/copilot", label: "AI Copilot", icon: BrainCircuit },
-    { to: "/agents", label: "Agent Studio", icon: Bot },
-  ]},
-  { group: "Dados", items: [
-    { to: "/data", label: "Data Hub", icon: Database },
-    { to: "/ontology", label: "Ontology Engine", icon: Shapes },
-    { to: "/workflows", label: "Workflow Studio", icon: Workflow },
-  ]},
-  { group: "Análise", items: [
-    { to: "/analytics", label: "Analytics", icon: BarChart3 },
-    { to: "/scenarios", label: "Scenario Lab", icon: FlaskConical },
-    { to: "/governance", label: "Governance", icon: ShieldCheck },
-  ]},
-];
+function Brand() {
+  return <Link to="/" className="brand" aria-label="Mirante · Início">
+    <img src="/mirante.svg" alt="" width={35} height={35} /><strong>Mirante</strong>
+  </Link>;
+}
 
-function Dot({ ok, label, title }: { ok: boolean; label: string; title?: string }) {
-  return (
-    <span className="status-dot" title={title}>
-      <i style={{ background: ok ? "#22c55e" : "#737373" }} /> {label}
-    </span>
-  );
+function Navigation({ product }: { product: Product }) {
+  const { pathname } = useLocation();
+  const current = activeItem(product, pathname);
+  return <nav aria-label={product.name} className="nav-group">
+    <span className="nav-title">{product.category}</span>
+    {product.items.map((item) => (
+      <Link key={item.path} to={item.path} aria-current={item === current ? "page" : undefined}
+        className={`nav-item${current === item ? " active" : ""}`}>
+        <item.icon size={17} /> {item.name}
+      </Link>
+    ))}
+  </nav>;
+}
+
+function Switcher({ product, mobile = false }: { product: Product; mobile?: boolean }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const location = useLocation();
+  useEffect(() => { dialog.current?.close(); }, [location.key]);
+  return <>
+    <button className={mobile ? "mobile-switch" : "product-switch"} aria-label={mobile ? "Abrir navegação" : "Trocar produto"}
+      aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+      {mobile ? <Menu size={18} /> : <product.icon size={19} />}
+      {product.name}{!mobile && <ChevronsUpDown size={16} />}
+    </button>
+    <dialog className="chooser" ref={dialog} aria-label="Navegação do Mirante"
+      onClick={(e) => { if (e.target === dialog.current) dialog.current.close(); }}>
+      <div className="stack">
+        <div className="row spread">
+          <Brand /><button className="btn btn-ghost" aria-label="Fechar" onClick={() => dialog.current?.close()}><X size={17} /></button>
+        </div>
+        {mobile && <Navigation product={product} />}
+        <div>
+          <div className="nav-title">Trocar produto</div>
+          {products.map((p) => <Link key={p.id} className="product-pick" data-product={p.id} to={p.items[0].path}>
+            <p.icon size={21} /><div><strong>{p.name}</strong><small>{p.category}</small></div><ArrowUpRight size={15} />
+          </Link>)}
+        </div>
+        <Link to="/" className="nav-item"><Grid2X2 size={16} /> Todos os produtos</Link>
+      </div>
+    </dialog>
+  </>;
 }
 
 export default function Layout() {
   const nav = useNavigate();
+  const { pathname } = useLocation();
+  const product = products.find((p) => activeItem(p, pathname));
+  const main = useRef<HTMLElement>(null);
   const [q, setQ] = useState("");
-  const status = useAsync(() => api.get<Status>("/status"), [], 30_000);
   const me = useAsync(() => api.get<{ username: string; roles: string[] }>("/governance/me"), []);
+  const status = useAsync(() => api.get<Status>("/status"), [], 30000);
+  useEffect(() => {
+    main.current?.scrollTo(0, 0);
+    document.title = product ? `${activeItem(product, pathname)?.name} · Mirante ${product.name}` : "Mirante · Produtos";
+  }, [pathname, product]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (q.trim()) nav(`/search?q=${encodeURIComponent(q.trim())}`);
+    if (q.trim()) {
+      nav(`/search?q=${encodeURIComponent(q.trim())}`);
+      setQ("");
+    }
   };
 
-  const s = status.data;
-  return (
-    <div className="shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <img src="/mirante.svg" alt="" width={30} height={30} />
-          <div>
-            <strong>Mirante</strong>
-            <small>inteligência estratégica</small>
-          </div>
+  return <div className={`shell${product ? "" : " home-shell"}`} data-product={product?.id}>
+    {product && <aside className="sidebar">
+      <Brand />
+      <Switcher product={product} />
+      <Navigation product={product} />
+      <div className="sidebar-foot"><Link className="nav-item" to="/"><Grid2X2 size={16} /> Todos os produtos</Link></div>
+    </aside>}
+    <div className="main">
+      <header className="topbar">
+        {product ? <Switcher product={product} mobile /> : <Brand />}
+        <form onSubmit={submit} className="search-box" role="search">
+          <Search size={16} /><input aria-label="Pesquisar no Mirante" value={q} onChange={(e) => setQ(e.target.value)}
+            placeholder="Pesquisar casos, entidades, eventos…" />
+        </form>
+        <div className="row gap session">
+          {status.data && <Link to="/infra" className="status-dot" title="Ver monitoramento">
+            <i style={{ background: status.error ? "#f59e0b" : "#5ee3a4" }} />
+            {status.error ? "Verificar conexão" : status.data.database.dialect === "postgresql" ? "PostgreSQL" : "SQLite"}
+          </Link>}
+          {me.data && <span className="user-chip" title={me.data.roles.join(", ")}>
+            {me.data.username} · {me.data.roles[0] ?? "sem papel"}
+          </span>}
+          {AUTH_ENABLED && <button className="btn btn-ghost btn-sm" onClick={logout} title="Sair"><LogOut size={15} /></button>}
         </div>
-        <nav>
-          {NAV.map((g) => (
-            <div key={g.group} className="nav-group">
-              <span className="nav-title">{g.group}</span>
-              {g.items.map(({ to, label, icon: Icon, end }) => (
-                <NavLink key={to} to={to} end={end} title={label} aria-label={label} className={({ isActive }) => `nav-item${isActive ? " active" : ""}`}>
-                  <Icon size={17} /> {label}
-                </NavLink>
-              ))}
-            </div>
-          ))}
-        </nav>
-        <div className="sidebar-foot">
-          <Activity size={14} /> 100% local · R$ 0
-        </div>
-      </aside>
-      <div className="main">
-        <header className="topbar">
-          <form onSubmit={submit} className="search-box">
-            <Search size={16} />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Pesquisar casos, entidades, eventos…" />
-          </form>
-          <div className="row gap">
-            {s && (
-              <>
-                <Dot ok label={s.database.dialect === "postgresql" ? "PostgreSQL" : "SQLite"} />
-                <Dot ok={s.database.pgvector} label="pgvector" />
-                <Dot ok={s.database.age} label="AGE" />
-                <Dot ok={s.llm.online} label={s.llm.online ? s.llm.chat_model : "IA offline"} title={s.llm.error} />
-              </>
-            )}
-            {me.data && (
-              <span className="user-chip" title={me.data.roles.join(", ")}>
-                {me.data.username} · {me.data.roles[0] ?? "sem papel"}
-              </span>
-            )}
-            {AUTH_ENABLED && (
-              <button className="btn btn-ghost btn-sm" onClick={logout} title="Sair">
-                <LogOut size={15} />
-              </button>
-            )}
-          </div>
-        </header>
-        <main className="content">
-          <Outlet context={me.data?.roles ?? []} />
-        </main>
-      </div>
+      </header>
+      <main ref={main} className="content">
+        <ErrorBox error={me.error} />
+        <Outlet context={me.data?.roles ?? []} />
+      </main>
     </div>
-  );
+  </div>;
 }

@@ -33,7 +33,7 @@ A fila reaproveita a execução ativa quando o conector e os parâmetros são ig
 
 O pipeline padrão (`POST /api/pipelines/run`) roda, nesta ordem: `ibge_populacao`, `bcb_sgs`, `worldbank`, `usgs_terremotos`, `nasa_eonet`, `inpe_queimadas`, `aneel_usinas`, `open_meteo`, `gdelt_noticias`.
 
-Os três conectores de IPCA do IBGE, cadastro do Siconfi e feriados são opcionais. Selecione-os no catálogo ou adicione um bloco **Coletar dados** no Workflow Studio. A validação local usou respostas HTTP simuladas. Confira a primeira execução em **Data Hub → Execuções** antes de usar os resultados. A contagem do Siconfi representa o cadastro de entes municipais, sem valores de receitas ou despesas.
+Os três conectores de IPCA do IBGE, cadastro do Siconfi e feriados são opcionais. Selecione-os no catálogo ou adicione um bloco **Coletar dados** no Workflow Studio. A suíte usa respostas simuladas. Uma validação adicional na fila real consultou as três APIs com sucesso em dezembro de 2026. O cliente considera as variáveis de proxy HTTP do ambiente. Confira a primeira execução em **Data Hub → Execuções** antes de usar os resultados. A contagem do Siconfi representa o cadastro de entes municipais, sem valores de receitas ou despesas.
 
 O [guia de operações](operacoes.md) explica como importar suas séries, conferir as fontes e usar um indicador em uma decisão.
 

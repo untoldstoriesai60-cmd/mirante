@@ -2,12 +2,18 @@
 
 O Mirante é um monólito modular: uma API FastAPI que concentra o motor de ontologia e os serviços analíticos, uma SPA React servida pela mesma API em produção, e serviços auxiliares opcionais (Ollama, Node-RED, Keycloak) ligados por HTTP. Tudo roda localmente.
 
+## Áreas de trabalho
+
+O seletor em `/` leva a Atlas, Núcleo, IA e Infra. As rotas e telas carregadas sob demanda ficam em `frontend/src/App.tsx`. O catálogo visual e os atalhos estão em `frontend/src/lib/products.ts`. O mesmo componente de navegação resolve o produto a partir da rota, inclusive ao abrir um link direto. Os endereços antigos de coletas e Copilot funcionam e `/?project=ID` encaminha para o Atlas.
+
+As consultas complementares ficam em `backend/app/api/workspaces.py`. O monitoramento usa a thread do worker desta API. A linhagem aplica as permissões do projeto e a visibilidade dos painéis pessoais. A avaliação chama a mesma busca do Copilot sem enviar as respostas esperadas ao mecanismo de busca. Consulte [produtos e limites](produtos.md).
+
 ## Componentes
 
 | Camada | Onde | Papel |
 | --- | --- | --- |
-| Interface | `frontend/` (React 19, Vite) | 15 telas com mapas MapLibre, globo Cesium, grafo Cytoscape, gráficos ECharts |
-| API | `backend/app/api/core.py`, `intel.py` | REST em `/api/*`; SSE para o Copilot |
+| Interface | `frontend/` (React 19, Vite) | Quatro áreas com mapas MapLibre, globo Cesium, grafo Cytoscape, gráficos ECharts |
+| API | `backend/app/api/` | REST em `/api/*` e SSE para o Copilot |
 | Ontologia | `backend/app/services/ontology.py`, `seed/ontology.json` | Tipos, esquemas de propriedades, relações e ações |
 | Conectores | `backend/app/connectors/` | Coleta das fontes públicas para o modelo canônico |
 | Grafo | `services/graph.py` | NetworkX para métricas e caminhos; Apache AGE para Cypher |

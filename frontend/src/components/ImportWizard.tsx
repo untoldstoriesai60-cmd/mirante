@@ -81,6 +81,7 @@ export default function ImportWizard() {
         <Link to={`/data?run=${result.id}`}>Conferir coleta #{result.id}</Link>
         <Link to={`/analytics?${query}`}>Abrir no Analytics</Link>
         <Link to={`/copilot?${query}`}>Consultar no Copilot</Link>
+        <Link to={`/nucleo/linhagem?${query}`}>Ver linhagem</Link>
         <Button small onClick={() => reset(kind)}>Nova importação</Button>
       </div>
     </div></Card>;

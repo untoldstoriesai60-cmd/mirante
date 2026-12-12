@@ -1,0 +1,69 @@
+import {
+  Activity, BarChart3, Bot, BrainCircuit, ChartNoAxesGantt, CircleCheckBig, Compass, Cpu, Database,
+  FlaskConical, Globe, Globe2, LayoutDashboard, LibraryBig, Network, PanelsTopLeft, Search,
+  Shapes, ShieldCheck, Sparkles, Split, Workflow, type LucideIcon,
+} from "lucide-react";
+
+export interface Product {
+  id: "atlas" | "nucleo" | "ia" | "infra";
+  name: string;
+  category: string;
+  description: string;
+  icon: LucideIcon;
+  items: { path: string; name: string; icon: LucideIcon; aliases?: string[] }[];
+}
+
+export const products: Product[] = [
+  { id: "atlas", name: "Atlas", category: "Inteligência territorial", icon: Compass,
+    description: "Explore mapas, acompanhe eventos e investigue casos pelo território brasileiro.",
+    items: [
+      { path: "/atlas", name: "Command Center", icon: LayoutDashboard, aliases: ["/cases"] },
+      { path: "/geo", name: "Geo Intelligence", icon: Globe2 },
+      { path: "/geo/3d", name: "Globo 3D", icon: Globe },
+      { path: "/atlas/linha-do-tempo", name: "Linha do tempo", icon: ChartNoAxesGantt },
+      { path: "/graph", name: "Knowledge Graph", icon: Network, aliases: ["/entity"] },
+      { path: "/scenarios", name: "Scenario Lab", icon: FlaskConical },
+      { path: "/search", name: "Busca universal", icon: Search },
+    ] },
+  { id: "nucleo", name: "Núcleo", category: "Dados e operações", icon: LibraryBig,
+    description: "Conecte fontes, rastreie indicadores e crie painéis e fluxos de aprovação.",
+    items: [
+      { path: "/nucleo", name: "Data Hub", icon: Database, aliases: ["/data"] },
+      { path: "/nucleo/linhagem", name: "Linhagem de dados", icon: Split },
+      { path: "/ontology", name: "Ontology Engine", icon: Shapes },
+      { path: "/workflows", name: "Workflow Studio", icon: Workflow },
+      { path: "/analytics", name: "Analytics", icon: BarChart3 },
+      { path: "/dashboards", name: "Painéis", icon: PanelsTopLeft },
+    ] },
+  { id: "ia", name: "IA", category: "Inteligência artificial", icon: Sparkles,
+    description: "Consulte evidências, configure agentes e avalie a busca do Copilot.",
+    items: [
+      { path: "/ia", name: "AI Copilot", icon: BrainCircuit, aliases: ["/copilot"] },
+      { path: "/agents", name: "Agent Studio", icon: Bot },
+      { path: "/ia/avaliacoes", name: "Avaliações", icon: CircleCheckBig },
+    ] },
+  { id: "infra", name: "Infra", category: "Infraestrutura", icon: Cpu,
+    description: "Monitore os serviços e gerencie projetos, acessos e auditoria.",
+    items: [
+      { path: "/infra", name: "Monitoramento", icon: Activity },
+      { path: "/governance", name: "Governance", icon: ShieldCheck },
+    ] },
+];
+
+export function activeItem(product: Product, pathname: string) {
+  const path = pathname.replace(/\/+$/, "").toLowerCase();
+  return product.items.find((item) => item.path === path ||
+    item.aliases?.some((alias) => path === alias || path.startsWith(alias + "/")));
+}
+
+export interface Overview {
+  checked_at: string;
+  version: string;
+  worker: "online" | "disabled" | "stopped";
+  queued: number;
+  running: number;
+  success_24h: number;
+  errors_24h: number;
+  events: number;
+  indicators: number;
+}

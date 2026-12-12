@@ -24,9 +24,12 @@ def status() -> dict[str, Any]:
         with _client(5) as c:
             tags = c.get("/api/tags").raise_for_status().json()
         models = [m["name"] for m in tags.get("models", [])]
+        def tagged(name: str) -> str:
+            return name if ":" in name.rsplit("/", 1)[-1] else name + ":latest"
+
         return {"online": True, "url": s.ollama_url, "models": models, "chat_model": s.ollama_model,
                 "embed_model": s.ollama_embed_model,
-                "chat_model_ready": any(m.split(":")[0] == s.ollama_model.split(":")[0] for m in models)}
+                "chat_model_ready": any(tagged(m) == tagged(s.ollama_model) for m in models)}
     except Exception as exc:
         return {"online": False, "url": s.ollama_url, "error": str(exc), "models": [],
                 "chat_model": s.ollama_model, "embed_model": s.ollama_embed_model}
