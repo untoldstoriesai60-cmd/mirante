@@ -1,4 +1,4 @@
-// Destaca a seção visível no menu e adiciona botões "copiar" aos comandos.
+// Destaca a seção visível no trilho lateral e adiciona botões "copiar" aos comandos.
 (() => {
   const links = new Map([...document.querySelectorAll('.rail nav a')].map(a => [a.hash.slice(1), a]));
   const seen = new Map();

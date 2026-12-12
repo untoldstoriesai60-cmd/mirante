@@ -4,7 +4,7 @@
 
 **Exercício de mesa para defesa civil.** Uma cheia fictícia afeta o Vale do Cedro. Cinco abrigos precisam dividir uma reserva de vagas e kits de higiene. Duas contagens de pessoas ficam ausentes. A equipe precisa explicar o que sabia em cada horário e entregar um boletim que outra pessoa possa conferir.
 
-![Sala com cinco abrigos, duas faltas de vagas e uma contagem pendente às 18h](../site/assets/img/mirante-sala.png)
+![Sala com cinco abrigos, duas faltas de vagas e uma contagem pendente às 18h](media/mirante-sala.png)
 
 ## Exercício por turnos
 

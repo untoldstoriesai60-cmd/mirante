@@ -11,7 +11,7 @@ O Mirante está em alfa. Use dados públicos, agregados ou fictícios. A demonst
 5. Com Ollama configurado, marque **Gerar minuta com IA**. O modelo recebe uma instrução fixa e as quatro contagens, sem nomes, textos livres, ferramentas ou possibilidade de publicar. Um segundo analista autorizado ou administrador precisa justificar a aprovação ou recusa. Uma minuta recusada permanece disponível para os revisores autorizados até o vencimento. No modo individual não existe segundo revisor. Use informes manuais nesse modo.
 6. Em **Integridade e retenção**, exporte os recibos e guarde-os em local protegido. A administração pode eliminar o conteúdo de informes vencidos. A tela pede confirmação. A operação afeta todos os vencidos válidos desse projeto.
 
-![Demonstração do centro com dados fictícios de Belém](../site/assets/img/mirante-centro.png)
+![Demonstração do centro com dados fictícios de Belém](media/mirante-centro.png)
 
 ## Limites de acesso, privacidade e integridade
 

@@ -12,7 +12,7 @@ Uma equipe quer estimar o custo de 200 pacotes de papel A4 de 500 folhas. A prim
 4. Escreva a justificativa da amostra e clique em **Salvar memória**. A memória reúne cópia do lote normalizado, filtros, justificativas, cálculo e identificação SHA-256. Em **Memórias**, reabra a análise ou crie uma ação com prazo e responsável para conferir as condições. A revisão é realizada por uma pessoa.
 5. Escolha **Consultar assistente**. Pergunte “Qual é o total de processos distintos na pesquisa?” e depois “Qual o custo total da quantidade planejada?”. Confira a categoria escolhida e siga os links de volta aos itens no Núcleo.
 
-![Núcleo com as compras de Campinas e as condições de um item](../site/assets/img/mirante-precos.png)
+![Núcleo com as compras de Campinas e as condições de um item](media/mirante-precos.png)
 
 ## Por que o resultado muda
 
@@ -61,7 +61,7 @@ O script confere os identificadores do conteúdo e do lote e recalcula a mediana
 
 Em **IA → Laboratório de IA** (`/ia/laboratorio`), selecione a memória e **Testes e versões**. Há dois conjuntos iniciais, além de perguntas próprias. Para reproduzir o teste extra, baixe [este JSON](https://raw.githubusercontent.com/untoldstoriesai60-cmd/mirante/main/docs/exemplos/perguntas-precos.json), use **Abrir perguntas**, confira cada resposta esperada e clique em **Executar e guardar**. Troque o modo e repita. A comparação exige a mesma memória, perguntas na mesma ordem e mesmo gabarito. Clique em cada resultado para ver o texto e as referências.
 
-![Comparação do assistente básico com o híbrido](../site/assets/img/mirante-laboratorio.png)
+![Comparação do assistente básico com o híbrido](media/mirante-laboratorio.png)
 
 | Modo | Como escolhe a consulta |
 | --- | --- |

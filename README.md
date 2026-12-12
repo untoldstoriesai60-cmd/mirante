@@ -28,7 +28,7 @@ Abra o Mirante em `/` e escolha uma área. Para trocar de produto, use o nome no
 | **Infra** | `/infra` | Verificar a saúde da instalação, conferir filas, gerenciar acessos e consultar auditoria. |
 | **Defesa** | `/defesa/prontidao` | Acompanhar serviços do projeto e conduzir exercícios de saúde militar e continuidade de contratos. |
 
-![Seletor de produtos do Mirante](site/assets/img/produtos.png)
+![Seletor de produtos do Mirante](docs/media/produtos.png)
 
 Veja o [guia dos cinco produtos e a pesquisa de funcionalidades](docs/produtos.md) e o [exemplo integrado com dados fictícios do Pará](docs/operacoes.md).
 
