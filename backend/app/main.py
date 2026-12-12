@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .api import cases, core, imports, intel, operations, sector_data, solutions, studio, workspaces
+from .api import cases, center, core, imports, intel, operations, sector_data, solutions, studio, workspaces
 from .auth import AuditMiddleware
 from .config import get_settings
 from .db import SessionLocal, init_db
@@ -46,6 +46,7 @@ def create_app() -> FastAPI:
     app.include_router(core.router)
     app.include_router(intel.router)
     app.include_router(cases.router)
+    app.include_router(center.router)
     app.include_router(imports.router)
     app.include_router(operations.router)
     app.include_router(studio.router)

@@ -1,6 +1,6 @@
 """Catálogo de conectores do Data Hub."""
 
-from . import pncp, publicos, sectors
+from . import compras, pncp, publicos, sectors
 from .base import Connector, ConnectorInfo
 from .brasil import aneel_usinas, bcb_sgs, ibge_municipios, ibge_populacao, inpe_queimadas
 from .globais import gdelt_noticias, nasa_eonet, open_meteo, osm_aeroportos, usgs_terremotos, worldbank
@@ -10,6 +10,17 @@ CONNECTORS: dict[str, Connector] = {}
 
 def _reg(info: ConnectorInfo, fn=None) -> None:
     CONNECTORS[info.key] = Connector(info=info, run=fn)
+
+
+_reg(
+    ConnectorInfo(
+        "compras_uasg", "Compras.gov.br — Unidades ativas", "MGI",
+        "Total diário de UASGs ativas por estado, sem dados cadastrais individuais.",
+        "https://dadosabertos.compras.gov.br/swagger-ui/index.html", "Dados abertos (MGI)",
+        "governo", params={"uf":"Sigla da UF (obrigatória)"}, schedule_hint="diário",
+    ),
+    compras.uasg,
+)
 
 
 _reg(ConnectorInfo(

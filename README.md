@@ -29,6 +29,8 @@ Abra o Mirante em `/` e escolha uma área. Para trocar de produto, use o nome no
 
 Veja o [guia dos quatro produtos e a pesquisa de funcionalidades](docs/produtos.md) e o [exemplo integrado com dados fictícios do Pará](docs/operacoes.md).
 
+**Coordene um plantão em Belém.** Em **Núcleo → Centro de operações** (`/nucleo/operacoes`), reúna os casos, alertas, aprovações e déficits de um projeto. O [guia de uso no setor público](docs/governo.md) explica como testar informes restritos, revisão de minutas, demonstração offline e restauração de cópias.
+
 **Experimente o Mirante Saúde.** Abra **Núcleo → Soluções setoriais** em `/solucoes`, selecione o Pará e compare a distribuição dos hospitais. O [passo a passo](docs/solucoes.md) mostra como simular uma ampliação de leitos com dados fictícios. A referência local do CNES de abril de 2026 funciona sem internet. Consulte também a [biblioteca de modelos](biblioteca/) e o [SDK Python](sdk/python/).
 
 **Experimente com pregões do Pará.** O [guia de monitoramento](docs/monitoramento.md) mostra como criar um alerta, acompanhar retificações no PNCP e conferir a página de um edital. A pesquisa no PDF funciona sem modelo de IA.
@@ -37,6 +39,7 @@ Veja o [guia dos quatro produtos e a pesquisa de funcionalidades](docs/produtos.
 
 | Módulo | O que faz | Tecnologia principal |
 | --- | --- | --- |
+| **Centro de operações** | Informes e comentários por projeto, leitores autorizados, revisão independente de minutas de IA e recibos de integridade | React, FastAPI, HMAC opcional |
 | **Soluções setoriais** | Saúde, Ambiental, Governo, Energia, Logística, Agro e Indústria com comparação por território | FastAPI, React, SVG |
 | **Gêmeos e cenários** | Capacidade, demanda, redistribuição com prévia e histórico, simulação diária por projeto | SQLAlchemy, Decimal |
 | **Biblioteca aberta** | Extensões em JSON, modelos portáteis e cliente para Python | Pydantic, HTTPX |
@@ -214,6 +217,7 @@ GPU não é obrigatória: na CPU o Copilot responde, só que mais devagar. Mais 
 | Tesouro Nacional (Siconfi) | Contagem de municípios cadastrados por UF e Brasil | Dados abertos |
 | BrasilAPI | Feriados nacionais por ano | [Termos da BrasilAPI](https://brasilapi.com.br/docs) |
 | Banco Central (SGS) | Selic, IPCA, IPCA 12m, dólar PTAX, IBC-Br | Dados abertos |
+| [Compras.gov.br](docs/conectores.md#comprasgovbr) | Total diário de UASGs ativas por UF | Dados abertos |
 | PNCP | Pregões eletrônicos por UF e publicações de despesa por UF e município | Dados abertos |
 | INPE (Programa Queimadas) | Focos de calor diários com FRP | Dados abertos |
 | ANEEL (SIGA) | Usinas em operação ≥ 300 MW | Dados abertos |
@@ -232,7 +236,8 @@ Princípios: respeitar os termos e limites de requisição de cada fonte, identi
 
 O que está verificado:
 
-- A suíte de 85 testes passou em SQLite e PostgreSQL 16 com pgvector. Os conectores usam respostas HTTP simuladas nos testes.
+- A suíte de 94 testes passou em SQLite e PostgreSQL 16 com pgvector. Os conectores usam respostas HTTP simuladas nos testes.
+- Na consulta de 12/12/2026, o Compras.gov.br retornou 853 UASGs ativas no Pará em duas páginas. O Mirante gravou uma observação estadual.
 - O CNES de abril de 2026 cobre 5.571 municípios com 6.574 hospitais gerais e especializados no filtro descrito no guia. O cadastro não indica vagas. O planejamento usa medições informadas pelo usuário ou pela API.
 - O Chromium validou a criação de tipos, relações e extensões, o mapa do Pará, o histórico de uma ação e a simulação guardada em um aplicativo de teste.
 - Em uma coleta real de 10/09/2026, o PNCP devolveu 8.375 publicações em 17 páginas. A classificação resultou em 8.296 despesas e 79 receitas. Para 15/06/2026, o arquivo mensal do INPE forneceu 3.473 focos. Dados públicos podem receber retificações.
@@ -266,6 +271,7 @@ biblioteca/         Modelos de extensões, tipos, relações e pipelines
 tools/              Reprodução das referências municipais do CNES
 docs/               Arquitetura, conectores, cenários, hardware e segurança
 compose.yaml        Stack completa (perfis: ai, auth)
+compose.offline.yaml Demonstração local com SQLite e imagem pré-carregada
 ```
 
 ## Contribuindo

@@ -1,0 +1,37 @@
+# Demonstração individual com imagem pré-carregada e rede interna.
+name: mirante-offline
+services:
+  app:
+    image: mirante:offline
+    pull_policy: never
+    environment:
+      MIRANTE_DATABASE_URL: sqlite:////home/mirante/local.db
+      MIRANTE_LOCAL_MAPS: "true"
+      MIRANTE_AUTH_ENABLED: "false"
+      MIRANTE_INGEST_WORKER: "false"
+      MIRANTE_BULLETIN_KEY:
+    volumes:
+      - dados:/home/mirante
+    networks: [isolada]
+    restart: unless-stopped
+  # O Docker não publica portas de serviços ligados apenas a uma rede interna.
+  navegador:
+    image: mirante:offline
+    pull_policy: never
+    command: ["python", "-m", "app.local_gateway"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:8000"
+    networks: [entrada, isolada]
+    restart: unless-stopped
+networks:
+  entrada: {}
+  isolada:
+    internal: true
+volumes:
+  dados:

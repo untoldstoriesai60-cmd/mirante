@@ -150,6 +150,7 @@
       </div>
       <ul class="body wide sources">
         <li><b>CNES</b><span>rede de saúde em 2015 e abril de 2026</span></li>
+        <li><b>Compras.gov.br</b><span>unidades de serviços gerais ativas por UF</span></li>
         <li><b>PNCP</b><span>pregões, contratos e empenhos</span></li>
         <li><b>IBGE</b><span>municípios, população e IPCA</span></li>
         <li><b>IBGE · AMS</b><span>leitos e tomógrafos em 2005 e 2009</span></li>
@@ -179,7 +180,7 @@
           <thead><tr><th scope="col">Produto</th><th scope="col">O que você pode fazer</th><th scope="col">Entrada</th></tr></thead>
           <tbody>
             <tr><td>Mirante Atlas</td><td>Investigar casos, cadastrar ativos, filtrar a linha do tempo e explorar relações no grafo.</td><td>/atlas</td></tr>
-            <tr><td>Mirante Núcleo</td><td>Criar aplicativos, configurar alertas, acompanhar compras públicas e simular a capacidade de unidades em sete setores.</td><td>/nucleo</td></tr>
+            <tr><td>Mirante Núcleo</td><td>Reunir alertas e informes por projeto, criar aplicativos, acompanhar compras públicas e simular a capacidade de unidades em sete setores.</td><td>/nucleo</td></tr>
             <tr><td>Mirante IA</td><td>Consultar o Copilot, conferir trechos de PDFs e avaliar a busca de evidências.</td><td>/ia</td></tr>
             <tr><td>Mirante Infra</td><td>Monitorar a fila e os serviços, definir permissões por projeto e consultar o histórico de auditoria.</td><td>/infra</td></tr>
           </tbody>
@@ -195,6 +196,7 @@
         <p>Conheça o seletor de produtos e veja exemplos de análise de dados públicos. Algumas capturas mostram versões anteriores.</p>
       </div>
       <div class="strip" tabindex="0" aria-label="Galeria de telas (role para o lado)">
+        <figure><a href="assets/img/mirante-centro.png"><img class="current" src="assets/img/mirante-centro.png" width="1440" height="1000" loading="lazy" alt="Painel com um caso em aberto, uma unidade em déficit e um informe de plantão fictício em Belém."></a><figcaption>Centro de operações<span>informes, comentários e revisão humana no Núcleo</span></figcaption></figure>
         <figure><a href="assets/img/mirante-ontologia.png"><img class="current" src="assets/img/mirante-ontologia.png" width="1440" height="1060" loading="lazy" alt="Editor visual de um tipo de usina com campos, formatos e ações de análise."></a><figcaption>Ontologia<span>tipos, propriedades e ações no catálogo</span></figcaption></figure>
         <figure><a href="assets/img/mirante-gemeos.png"><img class="current" src="assets/img/mirante-gemeos.png" width="1440" height="1060" loading="lazy" alt="Simulação de 14 dias com capacidade e demanda por dia."></a><figcaption>Gêmeos digitais<span>capacidade, demanda e cenários de uma unidade</span></figcaption></figure>
         <figure><img src="assets/img/produtos.png" width="1366" height="864" loading="lazy" alt="Seletor do Mirante com Atlas, Núcleo, IA e Infra."><figcaption>Áreas de trabalho<span>escolha de produto e atalhos</span></figcaption></figure>
@@ -226,10 +228,10 @@
       <div class="body">
         <h2>Princípios</h2>
         <dl class="principles">
-          <div><dt>Instalação local</dt><dd>O banco e a aplicação rodam na sua infraestrutura. Novas coletas, alguns mapas e o download de modelos usam a internet.</dd></div>
+          <div><dt>Instalação local</dt><dd>O banco e a aplicação rodam na sua infraestrutura. A <a href="https://github.com/untoldstoriesai60-cmd/mirante/blob/main/docs/governo.md">demonstração offline</a> usa dados locais e os limites das UFs. Novas coletas e downloads de modelos precisam de internet.</dd></div>
           <div><dt>Código aberto</dt><dd>A licença Apache 2.0 permite estudar e adaptar o software. Cada fonte de dados tem seus próprios termos de uso.</dd></div>
           <div><dt>Privacidade</dt><dd>Use dados públicos ou agregados. Em uma instalação compartilhada, ative a autenticação e confira as permissões de cada projeto.</dd></div>
-          <div><dt>Decisões verificáveis</dt><dd>Confira as premissas dos cenários e revise os efeitos de uma ação antes de confirmá-la no projeto.</dd></div>
+          <div><dt>Decisões verificáveis</dt><dd>No Centro de Operações, as minutas geradas por IA só chegam à equipe após aprovação por outro analista autorizado.</dd></div>
         </dl>
       </div>
     </section>
@@ -238,7 +240,7 @@
       <span class="num">10</span>
       <div class="body">
         <h2>Estado atual e como ajudar</h2>
-        <p>O Mirante está em <em>alfa</em>. Os conectores do IBGE, Tesouro, BrasilAPI, Banco Central, INPE, ANEEL, USGS, NASA e Banco Mundial já foram testados contra as APIs reais, e o backend tem testes automatizados em SQLite e PostgreSQL.</p>
+        <p>O Mirante está em <em>alfa</em>. Os conectores de Compras.gov.br, IBGE, Tesouro, BrasilAPI, Banco Central, INPE, ANEEL, USGS, NASA e Banco Mundial já foram testados contra as APIs reais, e o backend tem testes automatizados em SQLite e PostgreSQL.</p>
         <p>Buscamos pessoas e instituições para testar os modelos setoriais, revisar a metodologia e contribuir com conectores. Integrações com sistemas restritos de governo dependem de autorização e homologação pelos órgãos responsáveis.</p>
         <div class="actions">
           <a class="btn btn-solid" href="https://github.com/untoldstoriesai60-cmd/mirante/blob/main/CONTRIBUTING.md">Guia de contribuição</a>

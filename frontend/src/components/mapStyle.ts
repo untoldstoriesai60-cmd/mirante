@@ -1,3 +1,4 @@
+import { LOCAL_MAPS } from "../lib/auth";
 import { setWorkerUrl, type StyleSpecification } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 
@@ -36,5 +37,10 @@ export const darkOsmStyle: StyleSpecification = {
     },
   ],
 };
+
+if (LOCAL_MAPS) {
+  delete darkOsmStyle.sources.osm;
+  darkOsmStyle.layers = darkOsmStyle.layers.filter((layer) => layer.id !== "osm");
+}
 
 export const BRAZIL_BOUNDS: [[number, number], [number, number]] = [[-74.5, -34.5], [-28.5, 6.0]];

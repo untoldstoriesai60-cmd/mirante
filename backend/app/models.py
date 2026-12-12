@@ -363,3 +363,17 @@ class HealthBatch(Base):
     checksum: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     rows: Mapped[list] = mapped_column(JSON, deferred=True)
+
+
+class Bulletin(Base):
+    """Informe da sala de operações. Conteúdo e permissões ficam fora do catálogo e do SQL público."""
+
+    __tablename__ = "operations_bulletins"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    content: Mapped[dict] = mapped_column(JSON)
+    history: Mapped[list] = mapped_column(JSON)
+    version: Mapped[int] = mapped_column(default=1)
+    __mapper_args__ = {"version_id_col": version}

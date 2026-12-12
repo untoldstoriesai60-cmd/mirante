@@ -442,11 +442,37 @@ def exercise_solutions(page):
         assert page.locator("main").evaluate("e => e.scrollWidth <= e.clientWidth"), path
 
 
+def exercise_center(page):
+    page.set_viewport_size({"width": 1440, "height": 960})
+    page.goto("/nucleo/operacoes")
+    expect(page.get_by_role("heading", name="Centro de operações")).to_be_visible()
+    page.get_by_label("Título", exact=True).fill("Turno da tarde")
+    page.get_by_label("Finalidade", exact=True).fill("Planejar a passagem de turno")
+    page.get_by_label("Mensagem", exact=True).fill("Validar dados do Pará")
+    page.get_by_role("combobox", name="Acesso").select_option("restricted")
+    page.get_by_label("Nota reservada ao autor").fill("Conteúdo reservado de teste")
+    page.get_by_role("button", name="Publicar informe").click()
+    expect(page.get_by_text("Turno da tarde", exact=True)).to_be_visible()
+    expect(page.get_by_text("Conteúdo reservado de teste")).to_be_hidden()
+    page.get_by_label("Comentário", exact=True).fill("Recebido no plantão seguinte")
+    page.get_by_role("button", name="Comentar", exact=True).click()
+    expect(page.locator("article .delta").filter(has_text="Recebido no plantão seguinte")).to_be_visible()
+    with page.expect_download() as download:
+        page.get_by_role("button", name="Exportar recibos").click()
+    receipt = json.loads(download.value.path().read_text(encoding="utf-8"))
+    assert receipt["documents"][0]["version"] == 2 and receipt["documents"][0]["valid"]
+    assert "reservado" not in str(receipt)
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.get_by_label("Gerar minuta com IA").check()
+    expect(page.get_by_text("Só os quatro totais", exact=False)).to_be_visible()
+    assert page.locator("main").evaluate("e => e.scrollWidth <= e.clientWidth")
+
+
 def main():
     with TemporaryDirectory() as tmp, socket.socket() as sock:
         os.environ.update(
             MIRANTE_DATABASE_URL=f"sqlite:///{tmp}/smoke.db", MIRANTE_AUTH_ENABLED="false",
-            MIRANTE_INGEST_WORKER="false", MIRANTE_SEED_ON_STARTUP="true",
+            MIRANTE_INGEST_WORKER="false", MIRANTE_SEED_ON_STARTUP="true", MIRANTE_LOCAL_MAPS="true",
             MIRANTE_OLLAMA_URL="http://127.0.0.1:1", MIRANTE_NODERED_URL="http://127.0.0.1:1",
             MIRANTE_STATIC_DIR=str(Path(__file__).resolve().parents[2] / "frontend/dist"),
         )
@@ -467,8 +493,13 @@ def main():
                                              args=["--enable-unsafe-swiftshader"])
                 page = browser.new_page(base_url=base, viewport={"width": 1440, "height": 960},
                                         timezone_id="America/Sao_Paulo")
-                page.route("https://tile.openstreetmap.org/**", lambda route: route.abort())
                 errors = []
+
+                def unexpected_tile(route):
+                    errors.append(route.request.url)
+                    route.abort()
+
+                page.route("https://tile.openstreetmap.org/**", unexpected_tile)
                 page.on("pageerror", lambda e: errors.append(str(e)))
                 page.on("response", lambda r: errors.append(r.url) if r.status >= 400 and r.url.startswith(base) else None)
                 exercise(page, batch, params)
@@ -476,6 +507,7 @@ def main():
                 exercise_products(page)
                 exercise_studio(page)
                 exercise_solutions(page)
+                exercise_center(page)
                 assert not errors, errors
                 browser.close()
             print("Fluxos do Mirante validados no Chromium.")

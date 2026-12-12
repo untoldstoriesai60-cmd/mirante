@@ -105,8 +105,7 @@ class AuditMiddleware(BaseHTTPMiddleware):
                 with SessionLocal() as db:
                     db.add(AuditLog(
                         username=user.username if user else "anônimo", roles=user.roles if user else [],
-                        method=request.method, path=str(request.url.path)
-                        + (f"?{request.url.query}" if request.url.query else ""),
+                        method=request.method, path=request.url.path,
                         status_code=response.status_code, duration_ms=round((time.perf_counter() - t0) * 1000, 1),
                         client=request.client.host if request.client else "",
                     ))

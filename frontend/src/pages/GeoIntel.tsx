@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import * as maplibregl from "maplibre-gl";
 import { Download, Globe, RefreshCw } from "lucide-react";
+import { LOCAL_MAPS } from "../lib/auth";
 import { BRAZIL_BOUNDS, darkOsmStyle } from "../components/mapStyle";
 import LayerPanel from "../components/LayerPanel";
 import { exportLayers, LAYER_DEFS, loadLayers, setLayerVisible, type LayerKey } from "../components/mapLayers";
@@ -22,7 +23,7 @@ export default function GeoIntel() {
 
   const [busy, setBusy] = useState(true);
   const [notice, setNotice] = useState("");
-  const [offline, setOffline] = useState(false);
+  const [offline, setOffline] = useState(LOCAL_MAPS);
   const [applied, setApplied] = useState<number>();
   const selection = useRef(0);
 

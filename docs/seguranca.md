@@ -53,9 +53,13 @@ Importar exige papel global de analista ou administrador. **Todo analista pode p
 - Para compartilhar, revise as definições exportadas. Textos, parâmetros, códigos de entidades e nomes de indicadores podem conter informações internas. Instalar uma extensão não executa scripts. Pipelines importados ficam compartilhados no projeto e aguardam execução manual.
 - Mantenha apenas agregados municipais sem identificação pessoal, inclusive nas justificativas e nomes das fontes. Os controles de formato não substituem revisão de privacidade, regras de retenção e análise de risco de reidentificação.
 
+## Centro de operações
+
+Consulte o [guia de acesso, privacidade, retenção e recuperação](governo.md). Configure `MIRANTE_BULLETIN_KEY` antes de criar o primeiro informe. Sem a chave, a cadeia usa SHA-256 sem autenticação. O controle por atributo abrange a nota reservada e a lista de leitores do informe. Informes vencidos saem de circulação na API e aguardam eliminação manual pela administração.
+
 ## Auditoria
 
-Todo `POST`, `PUT`, `PATCH` e `DELETE`, e toda resposta `401`/`403`, é registrado em `audit_log` (usuário, método, caminho, status, duração). Consulte em **Governance** ou `GET /api/governance/audit` (admin).
+Todo `POST`, `PUT`, `PATCH` e `DELETE`, e toda resposta `401`/`403`, é registrado em `audit_log` (usuário, método, caminho, status, duração). A aplicação omite os parâmetros de consulta em novos registros. Verifique também os logs do servidor HTTP e de proxies, que podem conservar URLs completas. Consulte em **Governance** ou `GET /api/governance/audit` (admin).
 
 ## Proteções embutidas
 

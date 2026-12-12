@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import Layout from "./components/Layout";
 import { Loading } from "./components/ui";
 
+const Center = lazy(() => import("./pages/Center"));
 const Solutions = lazy(() => import("./pages/Solutions"));
 const Studio = lazy(() => import("./pages/Studio"));
 const Documents = lazy(() => import("./pages/Documents"));
@@ -44,6 +45,7 @@ export default function App() {
             <Route path="atlas" element={<CommandCenter />} />
             <Route path="atlas/linha-do-tempo" element={<Timeline />} />
             <Route path="solucoes" element={<Solutions />} />
+            <Route path="nucleo/operacoes" element={<Center />} />
             <Route path="nucleo" element={<DataHub />} />
             <Route path="nucleo/contratos" element={<Contracts />} />
             <Route path="nucleo/linhagem" element={<Lineage />} />

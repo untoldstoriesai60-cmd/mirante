@@ -30,6 +30,7 @@ export const products: Product[] = [
     description: "Conecte fontes, rastreie indicadores e crie painéis e fluxos de aprovação.",
     items: [
       { path: "/nucleo", name: "Data Hub", icon: Database, aliases: ["/data"] },
+      { path: "/nucleo/operacoes", name: "Centro de operações", icon: Activity },
       { path: "/solucoes", name: "Soluções setoriais", icon: Boxes },
       { path: "/nucleo/contratos", name: "Contratações públicas", icon: Landmark },
       { path: "/nucleo/monitores", name: "Monitores", icon: BellRing },

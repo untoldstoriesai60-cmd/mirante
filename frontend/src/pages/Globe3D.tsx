@@ -4,6 +4,8 @@ import "cesium/Build/Cesium/Widgets/widgets.css";
 import { api } from "../lib/api";
 import { ErrorBox, Loading } from "../components/ui";
 
+import { LOCAL_MAPS } from "../lib/auth";
+
 type FC = GeoJSON.FeatureCollection<GeoJSON.Point>;
 
 /** Globo 3D com CesiumJS usando imagens do OpenStreetMap (sem Cesium ion, sem token). */
@@ -22,7 +24,7 @@ export default function Globe3D() {
       if (cancelled || !el.current) return;
       Cesium.Ion.defaultAccessToken = "";
       viewer = new Cesium.Viewer(el.current, {
-        baseLayer: new Cesium.ImageryLayer(new Cesium.OpenStreetMapImageryProvider({ url: "https://tile.openstreetmap.org/" }),
+        baseLayer: LOCAL_MAPS ? false : new Cesium.ImageryLayer(new Cesium.OpenStreetMapImageryProvider({ url: "https://tile.openstreetmap.org/" }),
           { saturation: 0, brightness: 0.55, contrast: 1.25 }),
         baseLayerPicker: false, geocoder: false, timeline: false, animation: false, sceneModePicker: true,
         navigationHelpButton: false, homeButton: true, fullscreenButton: false, infoBox: true, selectionIndicator: true,

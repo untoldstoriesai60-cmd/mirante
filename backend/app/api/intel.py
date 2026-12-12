@@ -349,7 +349,7 @@ def auth_config():
     """Configuração pública de login lida pelo frontend em tempo de execução (sem rebuild)."""
     s = get_settings()
     return {"enabled": s.auth_enabled, "url": s.keycloak_public_url or s.keycloak_url, "realm": s.keycloak_realm,
-            "client_id": s.keycloak_client_id}
+            "client_id": s.keycloak_client_id, "idp_hint": s.keycloak_idp_hint, "local_maps": s.local_maps}
 
 
 @router.get("/governance/me")
