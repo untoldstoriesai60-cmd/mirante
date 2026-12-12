@@ -25,11 +25,11 @@ export default function Analytics() {
   const [busy, setBusy] = useState(false);
 
   const option = useMemo(() => ({
-    legend: { textStyle: { color: "#a3a3a3" }, top: 0 },
+    legend: { textStyle: { color: "#4a6073" }, top: 0 },
     tooltip: { trigger: "axis" },
     xAxis: { type: "time", ...axisStyle },
-    yAxis: series.data?.map((s, i) => ({ type: "value", name: s.unit, scale: true, position: i === 0 ? "left" : "right", offset: i === 2 ? 52 : 0, ...axisStyle, splitLine: { show: i === 0, lineStyle: { color: "#1c1c1c" } } })) ?? [{}],
-    dataZoom: [{ type: "inside" }, { type: "slider", height: 18, bottom: 4, textStyle: { color: "#8f8f8f" } }],
+    yAxis: series.data?.map((s, i) => ({ type: "value", name: s.unit, scale: true, position: i === 0 ? "left" : "right", offset: i === 2 ? 52 : 0, ...axisStyle, splitLine: { show: i === 0, lineStyle: { color: "#e2e9f0" } } })) ?? [{}],
+    dataZoom: [{ type: "inside" }, { type: "slider", height: 18, bottom: 4, textStyle: { color: "#526578" } }],
     grid: { left: 56, right: picked.length > 2 ? 104 : 56, top: 40, bottom: 56 },
     series: series.data?.map((s, i) => ({ name: `${s.label} (${s.unit})`, type: "line", showSymbol: s.points.length === 1, yAxisIndex: i, data: s.points })) ?? [],
   }), [series.data]);
@@ -58,9 +58,9 @@ export default function Analytics() {
   };
 
   return (
-    <Page title="Analytics" subtitle="Séries temporais de indicadores e SQL analítico com DuckDB sobre toda a base local.">
+    <Page title="Análise de séries" subtitle="Séries temporais de indicadores e SQL analítico com DuckDB sobre toda a base local.">
       <Card title="Indicadores" extra={
-        <select value="" onChange={(e) => e.target.value && setPicked([...picked.filter((p) => p !== e.target.value), e.target.value].slice(-3))}>
+        <select aria-label="Adicionar indicador à análise" value="" onChange={(e) => e.target.value && setPicked([...picked.filter((p) => p !== e.target.value), e.target.value].slice(-3))}>
           <option value="">+ adicionar indicador (máx. 3)</option>
           {indicators.data?.map((i) => <option key={i.key} value={i.key}>{i.label} — {i.source}</option>)}
         </select>
@@ -74,19 +74,19 @@ export default function Analytics() {
           <SeriesEntity indicators={picked} entity={entity} change={(value) => setParams({ ...Object.fromEntries(params), entity: value })} />
           <Link to={`/entity/${encodeURIComponent(entity)}`}>{entity}</Link>
           {picked.map((p) => <div key={p} className="row gap wrap">
-            <Link to={`/copilot?${new URLSearchParams({ indicator: p, entity })}`}>Consultar {p} no Copilot</Link>
+            <Link to={`/copilot?${new URLSearchParams({ indicator: p, entity })}`}>Consultar {p} no Assistente</Link>
             <Link to={`/nucleo/linhagem?${new URLSearchParams({ indicator: p, entity })}`}>Linhagem de {p}</Link>
           </div>)}
         </div>
         <ErrorBox error={series.error ?? indicators.error} />
         {series.loading && !series.data ? <Loading /> : series.data?.every((s) => s.points.length === 0) ? (
-          <span className="muted">Sem valores para esta seleção. Confira a entidade ou importe dados no Data Hub.</span>
+          <span className="muted">Sem valores para esta seleção. Confira a entidade ou importe dados no Catálogo de dados.</span>
         ) : <EChart option={option} height={340} />}
       </Card>
       <div className="grid sql-grid">
         <Card title="Console SQL (DuckDB)" extra={<Button variant="primary" small onClick={run} disabled={busy || !canAnalyze}><Play size={13} /> Executar</Button>}>
           <div className="stack">
-            <textarea className="mono" rows={6} value={sql} onChange={(e) => setSql(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) run(); }} />
+            <textarea aria-label="Consulta SQL" className="mono" rows={6} value={sql} onChange={(e) => setSql(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) run(); }} />
             {!canAnalyze && <span className="muted">Execução disponível para analistas e administradores.</span>}
             <ErrorBox error={error ?? schema.error} />
             {result && (

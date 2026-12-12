@@ -6,7 +6,7 @@ import { LOCAL_MAPS } from "../lib/auth";
 import { BRAZIL_BOUNDS, darkOsmStyle } from "../components/mapStyle";
 import LayerPanel from "../components/LayerPanel";
 import { exportLayers, LAYER_DEFS, loadLayers, setLayerVisible, type LayerKey } from "../components/mapLayers";
-import { Button } from "../components/ui";
+import { Badge, Button } from "../components/ui";
 import { api } from "../lib/api";
 import { fmt, RISK_COLORS } from "../lib/format";
 import type { RiskItem } from "../lib/types";
@@ -127,16 +127,16 @@ export default function GeoIntel() {
               <button className="btn btn-ghost btn-sm" aria-label="Fechar detalhes" onClick={() => { selection.current++; setSelected(null); }}>×</button>
             </div>
             {selected.score == null ? <span className="muted small">Sem dados recentes para estimar o risco.</span> : <>
-            <span style={{ color: RISK_COLORS[selected.nivel] }}>Risco {selected.nivel} · {fmt(selected.score, 1)}/100</span>
+            <Badge color={RISK_COLORS[selected.nivel]}>Risco {selected.nivel} · {fmt(selected.score, 1)}/100</Badge>
             {Object.entries(selected.componentes).map(([k, v]) => (
               <div key={k}>
                 <div className="row spread small"><span className="muted">{k}</span><span>{fmt(v, 1)}</span></div>
-                <div className="bar"><span style={{ width: `${(v / 40) * 100}%`, background: "#f59e0b" }} /></div>
+                <div className="bar"><span style={{ width: `${(v / 40) * 100}%`, background: "var(--accent-2)" }} /></div>
               </div>
             ))}
             <span className="muted small">{selected.evidencias.focos_proximos} focos em 50 km · FRP total {fmt(selected.evidencias.frp_total, 0)} MW</span>
             </>}
-            <Link to={`/entity/${encodeURIComponent(selected.id)}`}>abrir ficha da entidade →</Link>
+            <Link to={`/entity/${encodeURIComponent(selected.id)}`}>Abrir ficha da entidade →</Link>
           </div>
         )}
       </div>

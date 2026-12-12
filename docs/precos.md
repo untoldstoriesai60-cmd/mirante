@@ -93,7 +93,7 @@ Ollama 0.40.22 em CPU, Qwen2.5 1.5B Q4_K_M, temperatura zero. Pesos identificado
 
 Na primeira linha, o básico confundiu a contagem de processos com custo e recusou “referência unitária”. O híbrido resolveu duas expressões por terminologia, uma por limite de escopo e cinco com o modelo. Na segunda linha, o básico tratou uma comparação municipal como custo. Após a mudança, duas perguntas foram barradas e seis foram enviadas ao modelo em ambos os modos. A terceira linha é uma regressão sobre perguntas já vistas. Esses números não estimam a qualidade em produção. Falta testar perguntas inéditas de equipes de compras, inclusive pedidos ambíguos e erros de unidade.
 
-### Testar a busca do Copilot
+### Testar a busca do Assistente
 
 Em **IA → Avaliações** (`/ia/avaliacoes`), escolha até cinco perguntas e indique a série e a entidade esperadas. **Executar testes** faz uma conferência temporária. **Executar e salvar no projeto** preserva resultados, data, evidências e posições. Compare execuções do mesmo conjunto observando se a própria observação mais recente mudou. Essa avaliação é de recuperação de evidências e funciona sem Ollama.
 

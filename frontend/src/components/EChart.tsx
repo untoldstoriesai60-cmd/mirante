@@ -1,14 +1,14 @@
 import { useEffect, useRef } from "react";
 import * as echarts from "echarts";
 
-export const CHART_COLORS = ["#e5e5e5", "#f59e0b", "#a78bfa", "#f472b6", "#4ade80", "#fb7185", "#facc15", "#737373"];
+export const CHART_COLORS = ["#215e97", "#b35c1e", "#18716d", "#725791", "#a53546", "#64772f", "#924467", "#586270"];
 
 const base: echarts.EChartsCoreOption = {
   backgroundColor: "transparent",
   color: CHART_COLORS,
-  textStyle: { color: "#a3a3a3", fontFamily: "Inter, system-ui, sans-serif" },
+  textStyle: { color: "#4a6073", fontFamily: "IBM Plex Sans, system-ui, sans-serif" },
   grid: { left: 48, right: 18, top: 28, bottom: 36, containLabel: false },
-  tooltip: { trigger: "axis", backgroundColor: "#0f0f0f", borderColor: "#2e2e2e", textStyle: { color: "#ededed" } },
+  tooltip: { trigger: "axis", backgroundColor: "#fff", borderColor: "#bdc9d5", textStyle: { color: "#152638" } },
 };
 
 export function EChart({ option, height = 280 }: { option: echarts.EChartsCoreOption; height?: number }) {
@@ -34,7 +34,7 @@ export function EChart({ option, height = 280 }: { option: echarts.EChartsCoreOp
 }
 
 export const axisStyle = {
-  axisLine: { lineStyle: { color: "#2e2e2e" } },
-  splitLine: { lineStyle: { color: "#1c1c1c" } },
-  axisLabel: { color: "#8f8f8f" },
+  axisLine: { lineStyle: { color: "#bdc9d5" } },
+  splitLine: { lineStyle: { color: "#e2e9f0" } },
+  axisLabel: { color: "#526578" },
 };

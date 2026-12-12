@@ -4,12 +4,12 @@ Use uma instância de teste com o projeto de demonstração. O exemplo combina t
 
 ## Experimento local
 
-1. No **Command Center**, clique em **Abrir demonstração**. Deixe o caso de Belo Monte sem responsável. Se já usou esse caso, em **Governance → Projetos de triagem**, dê um novo nome ao projeto, marque **Simulação de Belo Monte** e clique em **Criar projeto**.
-2. Baixe [exemplo-serie.csv](exemplo-serie.csv) ou use o arquivo da pasta `docs` do repositório. Abra **Data Hub → Importar série**, selecione o arquivo e clique em **Gerar prévia**. Confira as colunas `data`, `valor` e `uf`.
+1. No **Visão nacional**, clique em **Abrir demonstração**. Deixe o caso de Belo Monte sem responsável. Se já usou esse caso, em **Governança → Projetos de triagem**, dê um novo nome ao projeto, marque **Simulação de Belo Monte** e clique em **Criar projeto**.
+2. Baixe [exemplo-serie.csv](exemplo-serie.csv) ou use o arquivo da pasta `docs` do repositório. Abra **Catálogo de dados → Importar série**, selecione o arquivo e clique em **Gerar prévia**. Confira as colunas `data`, `valor` e `uf`.
 3. Em **Identificador após local.**, digite `producao_demo`. Use o nome **Produção de exemplo** e a unidade **MW**. Clique em **Publicar série**. A coleta fica registrada com o identificador `local.producao_demo`.
-4. Abra **Consultar no Copilot → Resumir série**. A medição mais recente deve ser **22,4 MW em 01/03/2025**. Clique em `[1]` para conferir o registro, abrir a série ou consultar a coleta. Sem Ollama, o assistente mostra diretamente os registros disponíveis.
+4. Abra **Consultar no Assistente → Resumir série**. A medição mais recente deve ser **22,4 MW em 01/03/2025**. Clique em `[1]` para conferir o registro, abrir a série ou consultar a coleta. Sem Ollama, o assistente mostra diretamente os registros disponíveis.
 5. Em **Painéis**, selecione o projeto de demonstração. Crie ou edite um painel. Escolha **Série temporal → Adicionar bloco**, o indicador **Produção de exemplo** e a entidade **Pará**. Marque **Largura total** se desejar. Dê um nome ao painel e salve.
-6. Em **Workflow Studio → Pipelines**, escolha o mesmo projeto e abra um novo pipeline. O modelo de simulação já traz **Propor atribuição de caso**. Acrescente **Testar indicador** e arraste esse bloco para cima ou use a seta. Selecione **Produção de exemplo**, **Pará**, operador **≥** e limite **20**. Mantenha a pontuação mínima da atribuição em **0**.
+6. Em **Fluxos de trabalho → Pipelines**, escolha o mesmo projeto e abra um novo pipeline. O modelo de simulação já traz **Propor atribuição de caso**. Acrescente **Testar indicador** e arraste esse bloco para cima ou use a seta. Selecione **Produção de exemplo**, **Pará**, operador **≥** e limite **20**. Mantenha a pontuação mínima da atribuição em **0**.
 7. Clique em **Salvar pipeline → Executar pipeline**. Confira no **Histórico** a data, o valor e o link da coleta. A regra passa porque 22,4 é maior que 20. O caso continua livre enquanto aguarda revisão.
 8. Em **Aprovações** ou no **Histórico**, examine o caso, escreva uma justificativa e use **Aprovar e assumir**. O caso passa para **Em análise**. Para testar uma recusa, escolha **Recusar** enquanto a proposta ainda estiver pendente. Para testar o bloqueio da regra, execute uma versão com o limite de **30**.
 
@@ -65,8 +65,8 @@ Reinicie o backend ou recrie o serviço `app` após configurar. Para SQLite, use
 
 A tela permite escolher apenas o nome cadastrado. A prévia exibe todas as colunas da fonte aos analistas. Mantenha credenciais fora dos nomes, das respostas e do repositório.
 
-## Conferir as evidências do Copilot
+## Conferir as evidências do Assistente
 
-Os links no Analytics e nos painéis levam ao Copilot com o indicador e a entidade selecionados. Esse recorte usa até cinco observações recentes. Para perguntas gerais, o assistente busca registros locais relevantes de indicadores, entidades, eventos e exposição. O modelo configurado no Ollama recebe o contexto numerado. Cada citação válida abre o detalhe correspondente. Confira datas, unidades, coleta e fonte antes de agir. Uma citação identifica um registro e não garante que a interpretação do modelo esteja correta.
+Os links em Análise de séries e nos painéis levam ao Assistente com o indicador e a entidade selecionados. Esse recorte usa até cinco observações recentes. Para perguntas gerais, o assistente busca registros locais relevantes de indicadores, entidades, eventos e exposição. O modelo configurado no Ollama recebe o contexto numerado. Cada citação válida abre o detalhe correspondente. Confira datas, unidades, coleta e fonte antes de agir. Uma citação identifica um registro e não garante que a interpretação do modelo esteja correta.
 
-Se a consulta não encontrar registros, o Copilot avisa que faltam dados. Se o modelo estiver indisponível, a consulta ainda exibe as evidências localizadas. Para gerar texto com IA, siga as [instruções de instalação](../README.md) para o perfil `ai`.
+Se a consulta não encontrar registros, o Assistente avisa que faltam dados. Se o modelo estiver indisponível, a consulta ainda exibe as evidências localizadas. Para gerar texto com IA, siga as [instruções de instalação](../README.md) para o perfil `ai`.

@@ -27,7 +27,7 @@ import { Board, Explorer } from "./ReadinessBoard";
 import Reports from "./ReadinessReports";
 import "./continuity.css";
 
-const links = { board: "Defesa · Quadro", graph: "Núcleo · Objetos", report: "IA · Relatórios" };
+const links = { board: ["Defesa", "Quadro"], graph: ["Núcleo", "Objetos"], report: ["IA", "Relatórios"] };
 const icons = { board: Activity, graph: Network, report: FileCheck };
 function Lobby({ view, p }: { view: View; p: Project }) {
   const navigate = useNavigate();
@@ -292,7 +292,6 @@ function Session({ view, project, id }: { view: View; project: number; id: numbe
         <div className="row wrap spread gap">
           <div>
             <div className="cr-sub">
-              <Radio size={15} />{" "}
               {exercise ? "Exercício fictício · " + modeNames[room.mode] : "Dados do projeto"} · #{id} ·{" "}
               {statuses[room.status]}
             </div>
@@ -302,7 +301,7 @@ function Session({ view, project, id }: { view: View; project: number; id: numbe
               Atualização a cada 2,5 s
             </small>
           </div>
-          <div className="row wrap gap">
+          <div className="row wrap gap cr-actions">
             <Button
               small
               onClick={() =>
@@ -370,10 +369,20 @@ function Session({ view, project, id }: { view: View; project: number; id: numbe
         <nav className="cr-tabs" aria-label="Sala compartilhada">
           {(Object.keys(routes) as View[]).map((v) => {
             const Icon = icons[v];
+            const [area, label] = links[v];
             return (
-              <Link aria-current={v === view ? "page" : undefined} to={go(v, selected || undefined)} key={v}>
+              <Link
+                aria-current={v === view ? "page" : undefined}
+                aria-label={area + " · " + label}
+                to={go(v, selected || undefined)}
+                key={v}
+              >
                 <Icon size={15} />
-                {links[v]}
+                <span>
+                  {area}
+                  <span className="cr-separator"> · </span>
+                  <span className="cr-view">{label}</span>
+                </span>
               </Link>
             );
           })}
@@ -437,20 +446,23 @@ export default function Continuity({ view }: { view: View }) {
   return (
     <Page
       title={titles[view]}
-      subtitle="Continuidade de serviços · Coordenação entre equipes"
+      subtitle={id ? undefined : "Coordene equipes e acompanhe a capacidade dos serviços por projeto."}
       actions={
-        <select
-          aria-label="Projeto de continuidade"
-          value={p?.id ?? ""}
-          onChange={(e) => set({ project: e.target.value })}
-        >
-          {!p && <option value="">Escolher projeto</option>}
-          {options.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-        </select>
+        <>
+          {id && p ? <Link to={path(view, p.id)}>← Salas de {p.name}</Link> : null}
+          <select
+            aria-label="Projeto de continuidade"
+            value={p?.id ?? ""}
+            onChange={(e) => set({ project: e.target.value })}
+          >
+            {!p && <option value="">Escolher projeto</option>}
+            {options.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </>
       }
     >
       <ErrorBox error={projects.error} />
@@ -460,10 +472,7 @@ export default function Continuity({ view }: { view: View }) {
         ) : !p ? (
           <Empty>Escolha um projeto.</Empty>
         ) : id ? (
-          <>
-            <Link to={path(view, p.id)}>← Salas de {p.name}</Link>
-            <Session key={p.id + "-" + id} view={view} project={p.id} id={id} />
-          </>
+          <Session key={p.id + "-" + id} view={view} project={p.id} id={id} />
         ) : (
           <Lobby key={p.id + "-" + params.get("unidade")} p={p} view={view} />
         )}

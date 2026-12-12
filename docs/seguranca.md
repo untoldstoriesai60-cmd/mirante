@@ -14,7 +14,7 @@ O Mirante foi pensado para rodar **no seu computador**. Os padrões refletem iss
 
 | Papel | Pode |
 | --- | --- |
-| `viewer` | Ler dashboards, mapas, grafo, busca e analytics; usar o Copilot |
+| `viewer` | Consultar painéis, mapas, grafo e séries, fazer buscas e usar o Assistente |
 | `analyst` | Tudo de viewer + executar coletas, editar entidades e relações, rodar cenários e agentes, SQL analítico |
 | `admin` | Tudo de analyst + editar a ontologia, gerenciar agentes, ver a auditoria, sincronizar o grafo AGE |
 
@@ -22,11 +22,11 @@ Os papéis vêm do claim `realm_access.roles` do token. A política também est�
 
 ## Projetos de triagem
 
-Em **Governance → Projetos de triagem**, um administrador global cadastra o nome de usuário do Keycloak e define a função no projeto. O administrador acessa todos os projetos e pode revogar o acesso dos membros. No modo local existe apenas a identidade de administrador `local`. Para usar permissões entre pessoas, ative a autenticação.
+Em **Governança → Projetos de triagem**, um administrador global cadastra o nome de usuário do Keycloak e define a função no projeto. O administrador acessa todos os projetos e pode revogar o acesso dos membros. No modo local existe apenas a identidade de administrador `local`. Para usar permissões entre pessoas, ative a autenticação.
 
 - Um membro leitor pode pesquisar, visualizar, exportar e resumir os casos do projeto.
 - Um membro analista com papel global de analista também pode iniciar coletas, assumir casos e comentar. O responsável e o administrador podem finalizar um caso atribuído. Um analista pode finalizar um caso livre e assume a responsabilidade pela decisão.
-- A API valida a associação a cada pedido de caso, exportação ou consulta contextual ao Copilot. Cada mudança informa a versão lida pelo analista. Em conflito, a API responde com HTTP 409 e exige a revisão dos dados atualizados.
+- A API valida a associação a cada pedido de caso, exportação ou consulta contextual ao Assistente. Cada mudança informa a versão lida pelo analista. Em conflito, a API responde com HTTP 409 e exige a revisão dos dados atualizados.
 
 Os projetos delimitam os casos e seus históricos. O catálogo de entidades, os dados públicos, as coletas, os indicadores e a análise SQL são compartilhados. O resumo usa o caso selecionado e suas últimas cinco ações. Se o Ollama estiver configurado em outra máquina, os dados do contexto são enviados a esse servidor.
 
@@ -63,7 +63,7 @@ Consulte o [guia de acesso, privacidade, retenção e recuperação](governo.md)
 
 ## Auditoria
 
-Todo `POST`, `PUT`, `PATCH` e `DELETE`, e toda resposta `401`/`403`, é registrado em `audit_log` (usuário, método, caminho, status, duração). A aplicação omite os parâmetros de consulta em novos registros. Verifique também os logs do servidor HTTP e de proxies, que podem conservar URLs completas. Consulte em **Governance** ou `GET /api/governance/audit` (admin).
+Todo `POST`, `PUT`, `PATCH` e `DELETE`, e toda resposta `401`/`403`, é registrado em `audit_log` (usuário, método, caminho, status, duração). A aplicação omite os parâmetros de consulta em novos registros. Verifique também os logs do servidor HTTP e de proxies, que podem conservar URLs completas. Consulte em **Governança** ou `GET /api/governance/audit` (admin).
 
 ## Proteções embutidas
 

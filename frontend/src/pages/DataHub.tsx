@@ -31,7 +31,7 @@ function ConnectorCard({ c, onRun, busy }: { c: Connector; busy: boolean; onRun:
         <span>{c.description}</span>
         {c.status === "ready" && <span className="small muted">
           {c.last_success ? `Última atualização · ${fmtDateTime(c.last_success)}` : "Sem atualização regular"}
-          {c.stale && c.last_success && <Badge color="#fbbf24">Desatualizado</Badge>}
+          {c.stale && c.last_success && <Badge color="#8d5015">Desatualizado</Badge>}
         </span>}
         {c.last_run && (
           <span className="small">
@@ -93,7 +93,7 @@ export default function DataHub() {
   const all = connectors.data ?? [];
   const failures = all.filter((c) => c.last_run?.status === "error").length;
   return (
-    <Page title="Data Hub"
+    <Page title="Catálogo de dados"
       subtitle="Consulte as fontes públicas, acompanhe as coletas e confira a origem dos dados."
       actions={canAnalyze && <Button variant="primary" disabled={busy} onClick={() => run()}><PlayCircle size={15} /> Rodar pipeline padrão</Button>}
     >
@@ -118,7 +118,7 @@ export default function DataHub() {
         </>
       ) : connectors.loading && !all.length ? <Loading /> : (
         <>
-          {failures > 0 && <Link to="/data?view=runs&status=error" style={{ color: "#fbbf24" }}>
+          {failures > 0 && <Link to="/data?view=runs&status=error" style={{ color: "#8d5015" }}>
             Falha na última coleta de {failures} conector(es) · Consultar falhas
           </Link>}
           <div className="grid g3">

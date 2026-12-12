@@ -33,12 +33,12 @@ function Chart({ widget }: { widget: Widget }) {
       grid: { left: 58, right: 26, bottom: 30, top: 16 },
       xAxis: { type: "category", ...axisStyle, data: data.points.map(([day]) => fmtDate(day)) },
       yAxis: { type: "value", scale: true, ...axisStyle },
-      series: [{ type: "line", data: data.points.map(([, v]) => v), itemStyle: { color: "#f5a524" }, areaStyle: { opacity: 0.09 } }],
+      series: [{ type: "line", data: data.points.map(([, v]) => v), itemStyle: { color: "#1f6198" }, areaStyle: { opacity: 0.09 } }],
     }} />
     <div className="row gap wrap small">
       <span className="muted">{data.source} · {fmtDate(latest[0])}</span>
-      <Link to={`/analytics?${qs}`}>Analytics</Link>
-      <Link to={`/copilot?${qs}`}>Copilot</Link>
+      <Link to={`/analytics?${qs}`}>Análise de séries</Link>
+      <Link to={`/copilot?${qs}`}>Assistente</Link>
       <Link to={`/nucleo/linhagem?${qs}`}>Linhagem</Link>
     </div>
   </div>;
@@ -62,9 +62,9 @@ export default function Dashboard({ editor, project }: { editor: Editor<Widget>;
   function render(widget: Widget, replace: (v: Widget) => void) {
     switch (widget.type) {
       case "summary": return <div className="grid g3">
-        <Stat label="Casos em aberto" value={fmt(active?.length)} accent="#fb923c" hint={<Link to={`/atlas?project=${project}`}>Abrir triagem</Link>} />
+        <Stat label="Casos em aberto" value={fmt(active?.length)} hint={<Link to={`/atlas?project=${project}`}>Abrir triagem</Link>} />
         <Stat label="Sem responsável" value={fmt(active?.filter((c) => !c.assignee).length)} />
-        <Stat label="Aprovações" value={pending.data?.length === 30 ? "30+" : fmt(pending.data?.length)} accent="#38bdf8"
+        <Stat label="Aprovações" value={pending.data?.length === 30 ? "30+" : fmt(pending.data?.length)}
           hint={<Link to={decisions}>Revisar propostas</Link>} />
       </div>;
       case "cases": return !active ? <Loading /> : !active.length ? <Empty>Nenhum caso aberto.</Empty> :

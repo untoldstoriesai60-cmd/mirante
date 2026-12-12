@@ -21,7 +21,7 @@ function bounds(boxes: Box[]) {
   const pad = Math.max(e - w, s - n) * 0.045;
   return [w - pad, n - pad, e - w + 2 * pad, s - n + 2 * pad].join(" ");
 }
-const scale = ["#143f4b", "#186475", "#238e94", "#43bca8", "#9aedd0"];
+const scale = ["#bdd5e8", "#82afcf", "#548ebd", "#23618f", "#173e61"];
 export default function MunicipalMap({
   geo,
   rows,
@@ -49,7 +49,7 @@ export default function MunicipalMap({
   const cuts = [0.2, 0.4, 0.6, 0.8].map((p) => positive[Math.floor((positive.length - 1) * p)]);
   function color(v: number) {
     if (v < 0) return "#bd7653";
-    if (v === 0) return "#54515b";
+    if (v === 0) return "#999184";
     return scale[cuts.filter((x) => v > x).length];
   }
   const zoomed = zoom && focus;
@@ -95,7 +95,7 @@ export default function MunicipalMap({
               key={a.id}
               d={a.d}
               fillRule="evenodd"
-              fill={city ? color(city[metric]) : "#1b2025"}
+              fill={city ? color(city[metric]) : "#e2e6eb"}
               vectorEffect="non-scaling-stroke"
               className={city ? "in-scope" : ""}
               onMouseEnter={() => setHover(a.id)}
@@ -136,7 +136,7 @@ export default function MunicipalMap({
         )}
         {rows.length < all.length && (
           <span>
-            <i style={{ background: "#1b2025" }} />
+            <i style={{ background: "#e2e6eb" }} />
             Fora do recorte
           </span>
         )}

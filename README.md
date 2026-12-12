@@ -6,9 +6,9 @@
 
 **Do preço à evidência.** [Compare o preço de 200 pacotes de papel em Campinas](https://mirante-gilt.vercel.app/precos/?qtd=200). Leve o recorte para o Núcleo, confira quais itens fazem parte da mesma compra e teste o assistente em português com as fontes abertas. [Guia de pesquisa de preços](docs/precos.md) · [Estudo de produtos e oportunidades no Brasil](docs/nucleo-brasil.md)
 
-![Demonstração do Mirante: mapa de queimadas, globo 3D, grafo, cenários e Copilot com IA local](docs/media/demo.gif)
+[![Atlas municipal do Mirante com indicadores de saúde no Pará](site/assets/img/mirante-atlas.png)](https://mirante-gilt.vercel.app/atlas/)
 
-<sub>Vídeo completo (84 s, com dados reais): [mirante-gilt.vercel.app/assets/video/demo.mp4](https://mirante-gilt.vercel.app/assets/video/demo.mp4)</sub>
+<sub>[Abrir o Atlas municipal](https://mirante-gilt.vercel.app/atlas/) · [Conferir a rede hospitalar em cinco telas](https://mirante-gilt.vercel.app/defesa/prontidao/) · [Vídeo da versão anterior](https://mirante-gilt.vercel.app/assets/video/demo.mp4)</sub>
 
 O Mirante reúne num só lugar dados públicos reais (IBGE, Banco Central, INPE, ANEEL, PNCP, NASA, USGS, Banco Mundial, OpenStreetMap, Open-Meteo, GDELT…), um grafo de conhecimento com ontologia própria, mapas 2D/3D, análise de risco, simulação de cenários e um assistente de IA que roda **no seu computador** via Ollama + Qwen. Nenhum serviço pago, nenhuma nuvem contratada: tudo sobe com um comando e abre em `http://localhost:3000`.
 
@@ -24,7 +24,7 @@ Abra o Mirante em `/` e escolha uma área. Para trocar de produto, use o nome no
 | --- | --- | --- |
 | **Atlas** | `/atlas` | Cadastrar ativos e raios de cobertura, salvar recortes por UF, comparar mapa e linha do tempo, exportar GeoJSON e revisar casos. |
 | **Núcleo** | `/nucleo` | Pesquisar preços por apresentação, revisar compras por município, monitorar mudanças e montar aplicativos, painéis e automações. |
-| **IA** | `/ia` | Localizar trechos em PDFs, consultar o Copilot, configurar agentes, testar evidências e comparar versões do assistente de preços. |
+| **IA** | `/ia` | Localizar trechos em PDFs, consultar o Assistente, configurar agentes, testar evidências e comparar versões do assistente de preços. |
 | **Infra** | `/infra` | Verificar a saúde da instalação, conferir filas, gerenciar acessos e consultar auditoria. |
 | **Defesa** | `/defesa/prontidao` | Acompanhar serviços do projeto e conduzir exercícios de saúde militar e continuidade de contratos. |
 
@@ -59,23 +59,23 @@ Veja o [guia dos cinco produtos e a pesquisa de funcionalidades](docs/produtos.m
 | **Gêmeos e cenários** | Capacidade, demanda, redistribuição com prévia e histórico, simulação diária por projeto | SQLAlchemy, Decimal |
 | **Biblioteca aberta** | Extensões em JSON, modelos portáteis e cliente para Python | Pydantic, HTTPX |
 | **Triagem de queimadas** | Casos por projeto e UF, mapa de evidências, decisões justificadas, histórico, exportação e resumo local | INPE, ANEEL, MapLibre |
-| **Command Center** | KPIs econômicos (Selic, IPCA, dólar), ranking de risco, focos de calor, sismos, notícias e status das coletas | ECharts, MapLibre |
+| **Visão nacional** | KPIs econômicos (Selic, IPCA, dólar), ranking de risco, focos de calor, sismos, notícias e status das coletas | ECharts, MapLibre |
 | **Monitores** | Revisões de recortes e séries por projeto, alertas agrupados e comparação entre dois instantes | SQLAlchemy, fila de coletas |
 | **Aplicativos** | Construtor com modelos para casos, ativos e compras públicas | React, FastAPI |
 | **Leitor de PDF** | Busca no navegador e análise opcional com citação verificável | PDF.js, Ollama |
 | **Painéis** | Painéis pessoais ou compartilhados por projeto com gráficos, casos, exposição, coletas e aprovações | React, ECharts |
-| **Geo Intelligence** | Mapa das 27 UFs com ativos, corredores e eventos. Exportação das camadas em GeoJSON | MapLibre GL JS, Natural Earth e OpenStreetMap |
+| **Mapa de eventos** | Mapa das 27 UFs com ativos, corredores e eventos. Exportação das camadas em GeoJSON | MapLibre GL JS, Natural Earth e OpenStreetMap |
 | **Globo 3D** | Histórico da população por UF, cadastros e eventos recentes | CesiumJS + Natural Earth, IBGE e OSM opcional |
-| **Knowledge Graph** | Rede de relacionamentos, métricas (centralidade, pontes), caminho mínimo e console **Cypher** | Cytoscape.js, NetworkX, Apache AGE |
-| **AI Copilot** | Perguntas sobre registros locais com citações clicáveis, histórico da série e acesso às coletas | Ollama + Qwen |
-| **Agent Studio** | Agentes configuráveis que usam 11 ferramentas (busca, grafo, séries, risco, cenários, SQL) | LangGraph + tool calling do Ollama |
-| **Data Hub** | Catálogo, fila e histórico de coletas. Importação de CSV, Excel, APIs JSON, SQLite e PostgreSQL | FastAPI, httpx, openpyxl, SQLAlchemy |
-| **Workflow Studio** | Editor visual de pipelines sequenciais com condições e aprovação humana. Agendamento opcional pelo Node-RED | FastAPI, React, Node-RED |
-| **Ontology Engine** | Editor visual de tipos, campos, ações e vínculos direcionados entre entidades | React, SQLAlchemy |
-| **Analytics** | Séries temporais, comparação de indicadores e console SQL analítico somente-leitura | DuckDB, ECharts |
-| **Scenario Lab** | Choques macroeconômicos (Monte Carlo), interrupção logística e estresse de queimadas | NetworkX, Python |
+| **Grafo de relações** | Rede de relacionamentos, métricas (centralidade, pontes), caminho mínimo e console **Cypher** | Cytoscape.js, NetworkX, Apache AGE |
+| **Assistente de pesquisa** | Perguntas sobre registros locais com citações clicáveis, histórico da série e acesso às coletas | Ollama + Qwen |
+| **Agentes** | Agentes configuráveis que usam 11 ferramentas (busca, grafo, séries, risco, cenários, SQL) | LangGraph + tool calling do Ollama |
+| **Catálogo de dados** | Catálogo, fila e histórico de coletas. Importação de CSV, Excel, APIs JSON, SQLite e PostgreSQL | FastAPI, httpx, openpyxl, SQLAlchemy |
+| **Fluxos de trabalho** | Editor visual de pipelines sequenciais com condições e aprovação humana. Agendamento opcional pelo Node-RED | FastAPI, React, Node-RED |
+| **Editor de ontologia** | Editor visual de tipos, campos, ações e vínculos direcionados entre entidades | React, SQLAlchemy |
+| **Análise de séries** | Séries temporais, comparação de indicadores e console SQL analítico somente-leitura | DuckDB, ECharts |
+| **Cenários** | Choques macroeconômicos (Monte Carlo), interrupção logística e estresse de queimadas | NetworkX, Python |
 | **Universal Search** | Busca textual sem acento + busca semântica por embeddings | pgvector, nomic-embed-text |
-| **Governance** | Papéis (leitor / analista / admin), política de permissões e trilha de auditoria | Keycloak, middleware de auditoria |
+| **Governança** | Papéis (leitor / analista / admin), política de permissões e trilha de auditoria | Keycloak, middleware de auditoria |
 
 ## Arquitetura
 
@@ -123,7 +123,7 @@ Se o ambiente de build usar uma autoridade certificadora própria, forneça o ar
 podman compose up -d --build
 ```
 
-Abra **http://localhost:3000**. Na primeira execução, vá em **Núcleo → Data Hub → Rodar pipeline padrão** para baixar os dados públicos (leva alguns minutos). O Node-RED fica em http://localhost:1880.
+Abra **http://localhost:3000**. Na primeira execução, vá em **Núcleo → Catálogo de dados → Rodar pipeline padrão** para baixar os dados públicos (leva alguns minutos). O Node-RED fica em http://localhost:1880.
 
 **2. Com IA local** (baixa o Qwen 2.5 7B ≈ 4,7 GB e o nomic-embed-text ≈ 270 MB):
 
@@ -145,19 +145,19 @@ Usuários de demonstração do realm `mirante` (senha inicial `mirante`, troca o
 
 ## Do indicador à decisão
 
-Experimente o [guia de operações](docs/operacoes.md) com o [CSV fictício de produção no Pará](docs/exemplo-serie.csv). Em **Data Hub → Importar série**, publique os três valores. Confira a fonte no **Copilot**, crie um gráfico em **Painéis** e teste a regra de 20 MW no **Workflow Studio**. O caso só muda quando alguém aprova e justifica a atribuição.
+Experimente o [guia de operações](docs/operacoes.md) com o [CSV fictício de produção no Pará](docs/exemplo-serie.csv). Em **Catálogo de dados → Importar série**, publique os três valores. Confira a fonte no **Assistente**, crie um gráfico em **Painéis** e teste a regra de 20 MW no **Fluxos de trabalho**. O caso só muda quando alguém aprova e justifica a atribuição.
 
 Esse exemplo funciona sem internet, Ollama ou Node-RED. Use uma instância de teste, pois os indicadores importados ficam visíveis em todos os projetos. O guia também explica como cadastrar APIs HTTPS e bancos em modo de leitura.
 
 ## Triagem de queimadas
 
-Em **Command Center → Abrir demonstração**, o administrador cria uma simulação isolada de três focos fictícios perto de Belo Monte, no Pará, em 10/09/2024. A simulação funciona sem serviços externos. Os pontos e as distâncias continuam visíveis quando o mapa base está indisponível.
+Em **Visão nacional → Abrir demonstração**, o administrador cria uma simulação isolada de três focos fictícios perto de Belo Monte, no Pará, em 10/09/2024. A simulação funciona sem serviços externos. Os pontos e as distâncias continuam visíveis quando o mapa base está indisponível.
 
 1. Abra o caso e expanda um foco para consultar data, coordenadas e potência radiativa. Confira os componentes da pontuação de exposição e a ficha da usina.
-2. Use **Assumir caso**, escreva uma nota e clique em **Comentar**. Em **Resumir no Copilot**, gere o resumo dos registros. Com o Ollama disponível, o modelo também pode produzir uma análise para revisão.
+2. Use **Assumir caso**, escreva uma nota e clique em **Comentar**. Em **Resumir no Assistente**, gere o resumo dos registros. Com o Ollama disponível, o modelo também pode produzir uma análise para revisão.
 3. Registre a justificativa e use **Descartar** ou **Encerrar**. Encontre a decisão em **Finalizados** e baixe o JSON com o histórico e as evidências.
 
-Para reproduzir a análise com dados públicos, crie um projeto em **Governance → Projetos de triagem**, informe a UF da usina e, para um recorte histórico, escolha uma data final passada. Em **Abrir triagem → Coletar ANEEL e INPE**, acompanhe no Data Hub os dois números de execução. O cálculo cruza o cadastro atual de usinas com focos da janela de sete dias, em um raio de 50 km. A cobertura indica quantos dias têm dados. O INPE pode fornecer dias históricos pelo arquivo mensal. A pontuação mede exposição e requer avaliação humana.
+Para reproduzir a análise com dados públicos, crie um projeto em **Governança → Projetos de triagem**, informe a UF da usina e, para um recorte histórico, escolha uma data final passada. Em **Abrir triagem → Coletar ANEEL e INPE**, acompanhe no Catálogo de dados os dois números de execução. O cálculo cruza o cadastro atual de usinas com focos da janela de sete dias, em um raio de 50 km. A cobertura indica quantos dias têm dados. O INPE pode fornecer dias históricos pelo arquivo mensal. A pontuação mede exposição e requer avaliação humana.
 
 Para analisar contratos e empenhos, abra **Núcleo → Contratações públicas**. Colete uma data encerrada, escolha uma UF e confira os municípios por código IBGE. Use **Abrir no Atlas** para salvar o recorte. O valor global publicado é diferente do valor pago. Consulte o [passo a passo](docs/produtos.md#investigar-um-território).
 
@@ -165,9 +165,9 @@ O projeto Brasil acompanha a janela atual. A criação das tabelas e a importaç
 
 ## Conferir a origem de um dado
 
-Abra **Data Hub → Execuções** e filtre por conector ou situação. Clique no número da coleta para consultar parâmetros, resultados e versões dos registros. A origem exibida em uma ficha ou em um caso também leva à execução correspondente. No histórico de falhas, analistas e administradores podem repetir a coleta com os mesmos parâmetros.
+Abra **Catálogo de dados → Execuções** e filtre por conector ou situação. Clique no número da coleta para consultar parâmetros, resultados e versões dos registros. A origem exibida em uma ficha ou em um caso também leva à execução correspondente. No histórico de falhas, analistas e administradores podem repetir a coleta com os mesmos parâmetros.
 
-O mapa 2D e o globo 3D incluem as divisas aproximadas das 27 UFs, mesmo quando o OpenStreetMap está indisponível. Ruas e detalhes urbanos dependem de conexão. Em **Geo Intelligence → Camadas**, selecione as camadas, aplique o período de focos e use **GeoJSON** para exportar as feições carregadas, inclusive as que estão fora da tela. A API entrega até 20 mil registros por camada de eventos nessa tela. O arquivo exclui a cartografia de fundo.
+O mapa 2D e o globo 3D incluem as divisas aproximadas das 27 UFs, mesmo quando o OpenStreetMap está indisponível. Ruas e detalhes urbanos dependem de conexão. Em **Mapa de eventos → Camadas**, selecione as camadas, aplique o período de focos e use **GeoJSON** para exportar as feições carregadas, inclusive as que estão fora da tela. A API entrega até 20 mil registros por camada de eventos nessa tela. O arquivo exclui a cartografia de fundo.
 
 ## Desenvolvimento sem contêineres
 
@@ -221,7 +221,7 @@ O teste usa SQLite temporário, dados simulados do INPE e do PNCP e o frontend c
 | 64 GB de RAM | Bases grandes e modelos mais pesados (`qwen2.5:14b`/`32b`) |
 | GPU dedicada | Acelera muito a IA (descomente o bloco `devices` do serviço `ollama` no `compose.yaml`) |
 
-GPU não é obrigatória: na CPU o Copilot responde, só que mais devagar. Mais em [docs/hardware.md](docs/hardware.md).
+GPU não é obrigatória: na CPU o Assistente responde, só que mais devagar. Mais em [docs/hardware.md](docs/hardware.md).
 
 ## Fontes de dados
 
@@ -243,7 +243,7 @@ GPU não é obrigatória: na CPU o Copilot responde, só que mais devagar. Mais 
 | Open-Meteo | Clima atual e previsão nas 27 capitais | CC BY 4.0 (uso não comercial) |
 | GDELT | Notícias sobre o Brasil | Uso livre com atribuição |
 
-Catalogadas para as próximas versões: Portal da Transparência, dados.gov.br e Copernicus (exigem cadastro/chave gratuita), DataSUS e ANP. Cada conector tem um link para a documentação oficial e a licença no **Data Hub**. Detalhes, limites de taxa e como escrever um conector novo: [docs/conectores.md](docs/conectores.md).
+Catalogadas para as próximas versões: Portal da Transparência, dados.gov.br e Copernicus (exigem cadastro/chave gratuita), DataSUS e ANP. Cada conector tem um link para a documentação oficial e a licença no **Catálogo de dados**. Detalhes, limites de taxa e como escrever um conector novo: [docs/conectores.md](docs/conectores.md).
 
 Princípios: respeitar os termos e limites de requisição de cada fonte, identificar o cliente com um User-Agent honesto, e **não coletar dados pessoais**.
 
@@ -258,10 +258,10 @@ O que está verificado:
 - O Chromium validou a criação de tipos, relações e extensões, o mapa do Pará, o histórico de uma ação e a simulação guardada em um aplicativo de teste.
 - Em uma coleta real de 10/09/2026, o PNCP devolveu 8.375 publicações em 17 páginas. A classificação resultou em 8.296 despesas e 79 receitas. Para 15/06/2026, o arquivo mensal do INPE forneceu 3.473 focos. Dados públicos podem receber retificações.
 - Em dezembro de 2026, a fila consultou as APIs reais do IBGE/SIDRA, Siconfi e BrasilAPI. Foram registradas 12 observações de IPCA, 5.570 códigos municipais distintos no Siconfi e 14 feriados nacionais para 2026.
-- O teste no Chromium passa pelo seletor, pelas cinco áreas, pela linhagem, pelo teste de busca do Copilot, pelos cadastros, monitores, aplicativos e leitor de PDF e pela navegação móvel.
+- O teste no Chromium passa pelo seletor, pelas cinco áreas, pela linhagem, pelo teste de busca do Assistente, pelos cadastros, monitores, aplicativos e leitor de PDF e pela navegação móvel.
 - A importação consultou uma tabela de teste real do PostgreSQL em modo de leitura. A suíte cobre CSV, Excel, SQLite, API JSON simulada, controle de acesso, versões e retomada de pipelines.
 - Em validações anteriores do projeto, foram consultadas as APIs reais de IBGE (municípios e população), Banco Central, INPE, ANEEL, USGS, NASA EONET e Banco Mundial.
-- A imagem da aplicação foi compilada com Docker e executada com SQLite. A triagem foi exercitada no Chromium, da abertura ao encerramento e à exportação. Os fluxos de simulações, SQL, grafo/Cypher, ações da ontologia e Copilot também têm verificações anteriores no navegador.
+- A imagem da aplicação foi compilada com Docker e executada com SQLite. A triagem foi exercitada no Chromium, da abertura ao encerramento e à exportação. Os fluxos de simulações, SQL, grafo/Cypher, ações da ontologia e Assistente também têm verificações anteriores no navegador.
 - Fluxos do Node-RED 4 carregados e disparando coletas pela API com o token de automação.
 
 O que ainda **não** foi verificado ou não existe:
@@ -271,7 +271,7 @@ O que ainda **não** foi verificado ou não existe:
 - **GDELT, Open-Meteo e Overpass** limitam requisições por IP; os conectores têm retentativas, mas podem falhar temporariamente.
 - **IA**: o fluxo (streaming, tool calling, embeddings) foi testado contra um servidor que imita a API do Ollama; a qualidade das respostas depende do modelo que você baixar.
 - **Transparência, dados.gov.br, Copernicus, DataSUS e ANP** estão apenas catalogados.
-- Os modelos do Scenario Lab são **didáticos** (elasticidades explícitas), não previsões oficiais — veja [docs/cenarios.md](docs/cenarios.md).
+- Os modelos de simulação em **Cenários** são **didáticos** (elasticidades explícitas), não previsões oficiais — veja [docs/cenarios.md](docs/cenarios.md).
 
 ## Estrutura do repositório
 

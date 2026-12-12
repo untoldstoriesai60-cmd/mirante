@@ -350,13 +350,13 @@ function Results({ plan }: { plan: Forecast }) {
       {plan.days.length > 1 && (
         <div className="twin-chart">
           <div className="row spread small">
-            <span style={{ color: "#46d4ba" }}>Capacidade</span>
-            <span style={{ color: "#e8b652" }}>Demanda</span>
+            <span style={{ color: "#1b668a" }}>Capacidade</span>
+            <span style={{ color: "#a25221" }}>Demanda</span>
           </div>
           <svg viewBox="0 0 600 146" role="img" aria-label="Demanda e capacidade por dia">
-            <path d="M0 10H600M0 75H600M0 140H600" stroke="#343536" />
-            {line("capacity", "#46d4ba")}
-            {line("demand", "#e8b652")}
+            <path d="M0 10H600M0 75H600M0 140H600" stroke="#dce3ea" />
+            {line("capacity", "#1b668a")}
+            {line("demand", "#a25221")}
           </svg>
           <div className="row spread small muted">
             <span>Dia 1</span>
@@ -744,7 +744,7 @@ export default function TwinPanel({ project, m }: { project: Project; m: Solutio
                 <Stat
                   label="Saldo"
                   value={fmtInt(effective(twin) - twin.demand)}
-                  accent={effective(twin) < twin.demand ? "#ecae56" : "#46d4ba"}
+                  accent={effective(twin) < twin.demand ? "#ecae56" : "#1b668a"}
                 />
               </div>
               {notice && <span role="status">{notice}</span>}

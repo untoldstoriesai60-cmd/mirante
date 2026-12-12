@@ -34,17 +34,6 @@ const icons = {
   energia: Zap,
   none: Building2,
 };
-const hues = {
-  saude: "#56ddc5",
-  agro: "#d9b66e",
-  ambiental: "#98cf7b",
-  governo: "#7cb8ff",
-  logistica: "#87d3f6",
-  industria: "#b4a3e6",
-  energia: "#f3ac53",
-  none: "#ddd",
-};
-
 function Importer({ project, refresh }: { project: Project; refresh: () => void }) {
   const [text, setText] = useState("");
   const [error, setError] = useState("");
@@ -178,7 +167,6 @@ function Library({ list, project, reload }: { list: Package[]; project: Project;
             <article
               key={m.key}
               className="sector-card"
-              style={{ "--sector": hues[m.source] } as React.CSSProperties}
             >
               <Link to={url(project.id, m.key)}>
                 <div className="row spread">

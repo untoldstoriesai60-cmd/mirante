@@ -9,6 +9,17 @@ from app.services.municipal import territory
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def test_public_type_matches_local_application():
+    app = ROOT / "frontend/public/fonts"
+    site = ROOT / "site/assets/fonts"
+    for name in ("plex-sans.woff2", "ibm-plex-mono-latin-400-normal.woff2"):
+        assert (app / name).read_bytes() == (site / name).read_bytes()
+    for path in ("defesa", "defesa/sala"):
+        portable = (ROOT / "site" / path / "index.html").read_text(encoding="utf-8")
+        assert "data:font/woff2;base64," in portable
+        assert (app / "OFL-ibm-plex-sans.txt").read_text(encoding="utf-8").strip() in portable
+
+
 def test_public_workshop_matches_application():
     build = runpy.run_path(str(ROOT / "tools/oficina.py"))["build"]
     assert build() == (ROOT / "site/defesa/index.html").read_text(encoding="utf-8")

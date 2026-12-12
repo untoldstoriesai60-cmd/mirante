@@ -36,13 +36,11 @@
 .municipal-map svg[role="img"] {
   width: 100%;
   height: 366px;
-  background-color: #0a1014;
-  background-image: radial-gradient(#16282e 1px, transparent 1px);
-  background-size: 14px 14px;
-  border-radius: 9px;
+  background: var(--panel-2);
+  border-radius: var(--radius);
 }
 .municipal-map path[vector-effect] {
-  stroke: #101719;
+  stroke: #fff;
   stroke-width: 0.8;
   stroke-linejoin: round;
 }
@@ -54,7 +52,7 @@
 }
 .municipal-map path.focus-city {
   fill: #ffc169;
-  stroke: #fff5d5;
+  stroke: #73430d;
   stroke-width: 1.7;
   pointer-events: none;
 }
@@ -78,9 +76,9 @@
 .municipal-kpi,
 .municipal-compare {
   padding: 14px;
-  border: 1px solid #25484a;
-  background: #0d1e20;
-  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--accent-soft);
+  border-radius: var(--radius);
 }
 .municipal-kpi {
   display: grid;
@@ -89,11 +87,11 @@
 }
 .municipal-kpi strong {
   display: block;
-  color: #85e5d7;
+  color: var(--accent);
   font-size: 20px;
 }
 .municipal-kpi small {
-  color: #adc0c0;
+  color: var(--muted);
 }
 .municipal-ref {
   padding: 14px 0;
@@ -106,7 +104,7 @@
   height: 4px;
   margin-top: 5px;
   border-radius: 4px;
-  background: #262e2f;
+  background: var(--border);
 }
 .municipal-bar i {
   display: block;
@@ -116,7 +114,7 @@
 .municipal-select {
   border: 0;
   background: transparent;
-  color: #a2e4de;
+  color: var(--accent);
   padding: 2px;
   cursor: pointer;
   text-decoration: underline;
@@ -124,16 +122,16 @@
   font: inherit;
 }
 .municipal-current td {
-  background: #192524;
+  background: var(--accent-soft);
 }
 .municipal-note {
   line-height: 1.6;
-  color: #adadad;
+  color: var(--muted);
   overflow-wrap: anywhere;
 }
 .municipal-note summary {
   cursor: pointer;
-  color: #dedede;
+  color: var(--text);
   margin-top: 6px;
 }
 .municipal-file {
@@ -150,7 +148,7 @@
   cursor: pointer;
 }
 .municipal-file:focus-within {
-  outline: 1px solid white;
+  outline: 2px solid var(--accent);
 }
 @media (max-width: 1140px) {
   .municipal-filters {

@@ -4,11 +4,13 @@ O Mirante atende equipes que precisam conferir dados públicos brasileiros e reg
 
 | Produto | Entrada | Ferramentas |
 | --- | --- | --- |
-| Atlas | `/atlas` | Command Center, Atlas municipal, triagem, mapas 2D e 3D, empresas e ativos, recortes salvos, linha do tempo, grafo, cenários e busca |
-| Núcleo | `/nucleo` | Data Hub, Centro de operações, plano de ação, soluções setoriais, contratações públicas, [pesquisa de preços](precos.md), linhagem, ontologia, pipelines, aprovações, Analytics, painéis, monitores e aplicativos |
-| IA | `/ia` | Copilot, leitor de PDF, agentes, laboratório de preços e avaliação da busca de evidências |
+| Atlas | `/atlas` | Visão nacional, Atlas municipal, triagem, mapas 2D e 3D, empresas e ativos, recortes salvos, linha do tempo, grafo, cenários e busca |
+| Núcleo | `/nucleo` | Catálogo de dados, Centro de operações, plano de ação, soluções setoriais, contratações públicas, [pesquisa de preços](precos.md), linhagem, ontologia, pipelines, aprovações, Análise de séries, painéis, monitores e aplicativos |
+| IA | `/ia` | Assistente, leitor de PDF, agentes, laboratório de preços e avaliação da busca de evidências |
 | Infra | `/infra` | Monitoramento, projetos, permissões e auditoria |
 | Defesa | `/defesa/prontidao` | [Prontidão institucional](prontidao.md), acompanhamento de unidades e exercícios, [Sala de situação](sala.md) em `/defesa/sala` e [Oficina de kits](defesa.md) em `/defesa` |
+
+A página **Áreas de trabalho** lista os projetos disponíveis para a conta atual. Escolha um projeto para abrir sua triagem no Atlas. A busca no topo aceita **Ctrl + K** ou **⌘ + K**. No celular, toque no nome do produto para abrir o menu.
 
 Um único backend e um único banco atendem as cinco áreas. A sessão é compartilhada. A separação de acesso continua nos [papéis e permissões de projeto](seguranca.md). Uma pessoa com acesso a um indicador global pode consultar sua origem, mas só vê os painéis e pipelines que já tem permissão para abrir.
 
@@ -53,13 +55,13 @@ O [guia de soluções](solucoes.md) mostra como usar o CNES no Mirante Saúde, c
 3. Use **Abrir no Atlas** para ver o boletim daquela UF e data. **Ver municípios no Núcleo** refaz o caminho inverso. A soma representa o valor global dos instrumentos publicados como despesa. Não é uma medida de pagamento nem de execução orçamentária.
 4. Em **Atlas → Linha do tempo**, filtre por tipo de evento, UF e datas. O mapa e a lista usam os filtros aplicados em **Filtrar**. Clique em uma UF no mapa para restringir os resultados. **Ver Brasil** limpa a UF e mantém o período. A UF é a associação registrada na fonte, sem inferência por coordenadas.
 5. Escolha um projeto e clique em **Salvar recorte**. Uma janela móvel de 7, 30 ou 90 dias termina no dia UTC da consulta. Datas fixas mantêm o período. Nos dois casos, reabrir o recorte consulta a versão atual dos registros. O resultado pode mudar após novas coletas.
-6. Para focos de calor, **Atlas → Command Center → Ver focos e casos no mapa** abre os sete dias do projeto. A linha do tempo aponta os casos desse projeto que incluem o ID do foco nas evidências. O catálogo de eventos é comum à instalação. A escolha de um projeto determina quais vínculos privados são exibidos.
+6. Para focos de calor, **Atlas → Visão nacional → Ver focos e casos no mapa** abre os sete dias do projeto. A linha do tempo aponta os casos desse projeto que incluem o ID do foco nas evidências. O catálogo de eventos é comum à instalação. A escolha de um projeto determina quais vínculos privados são exibidos.
 
 **Baixar GeoJSON** inclui todas as páginas, IDs e o número da coleta quando disponível. Registros sem coordenadas têm geometria nula. Os dados dos casos ficam fora do arquivo. Acima de 10 mil eventos, a lista continua paginada e o mapa mostra totais por UF. Reduza o recorte para visualizar pontos e exportar. Focos de calor representam detecções por satélite. Várias detecções podem pertencer a um mesmo incêndio.
 
 ## Experimente com dados do Brasil
 
-1. No **Núcleo → Data Hub**, execute **IBGE — IPCA mensal** e **BrasilAPI — Feriados**. Confira os resultados em **Execuções**. Ambos requerem internet.
+1. No **Núcleo → Catálogo de dados**, execute **IBGE — IPCA mensal** e **BrasilAPI — Feriados**. Confira os resultados em **Execuções**. Ambos requerem internet.
 2. No **Atlas → Linha do tempo**, filtre por feriado nacional e pelo ano coletado. O link de cada coleta permite conferir os registros originais. As datas usam UTC e a UF filtra os eventos vinculados diretamente a um estado, sem estimar a UF por coordenadas. Feriados nacionais aparecem com o filtro de todas as regiões.
 3. Em **Núcleo → Painéis**, adicione um gráfico de IPCA mensal para o Brasil, salve e clique em **Linhagem**. O diagrama liga a coleta à observação mais recente e às configurações salvas que usam diretamente a série e a entidade. A lista mostra até dez revisões dessa observação. Consultas SQL livres e dependências indiretas ficam fora do cálculo.
 4. Clique em **Testar busca**. Pergunte “Qual foi a última variação mensal do IPCA no Brasil?” e execute o teste. A busca recebe apenas a pergunta. A avaliação confere se a observação esperada entrou no contexto e em qual posição. Experimente remover a palavra IPCA ou escolher outra série esperada para verificar os limites da busca.
@@ -77,7 +79,7 @@ Referências públicas consultadas em dezembro de 2026. A comparação considera
 | [Foundry](https://www.palantir.com/platforms/foundry/) e [Object Explorer](https://www.palantir.com/docs/foundry/object-explorer/overview/) | Explorar entidades, relações, indicadores e ações. | Salvar conjuntos dinâmicos por projeto, como as usinas de uma bacia por faixa de potência. Aplicar o mesmo conjunto a painéis e mapas e registrar entradas e saídas após uma coleta. |
 | [Workshop](https://www.palantir.com/docs/foundry/workshop/overview/) e [Automate](https://www.palantir.com/docs/foundry/automate/overview/) | Montar aplicativos, comparar versões e criar uma ação ligada a uma alteração, preservando os dois registros. | Verificar, após a próxima coleta, se a mudança que motivou a ação persiste. |
 | [Data Lineage](https://www.palantir.com/docs/foundry/data-lineage/overview/) | Localizar a origem de uma observação e as referências diretas em gráficos e condições. | Rastrear transformações por coluna e mostrar o impacto de uma mudança de unidade antes de publicar a nova versão. |
-| [AIP](https://www.palantir.com/platforms/aip/) e [AIP Evals](https://www.palantir.com/docs/foundry/aip-evals/overview/) | Testar e guardar a recuperação de indicadores. Comparar versões do assistente de preços sobre a mesma memória, com perguntas, gabarito e referências. | Medir a precisão de citações e omissões em textos livres do Copilot usando conjuntos revisados por especialistas. |
+| [AIP](https://www.palantir.com/platforms/aip/) e [AIP Evals](https://www.palantir.com/docs/foundry/aip-evals/overview/) | Testar e guardar a recuperação de indicadores. Comparar versões do assistente de preços sobre a mesma memória, com perguntas, gabarito e referências. | Medir a precisão de citações e omissões em textos livres do Assistente usando conjuntos revisados por especialistas. |
 | [Monitoring views do Foundry](https://www.palantir.com/docs/foundry/monitoring-views/overview/) | Acompanhar fila, falhas, serviços e atualização de INPE e ANEEL. | Permitir prazos de atualização por fonte e notificações locais. Uma fonte atrasada deve gerar um único incidente até a recuperação. |
 | [Apollo](https://www.palantir.com/platforms/apollo/) | Consultar a versão da API e os componentes da instalação. | Criar um manifesto de versões e validar restauração de banco e imagem em uma instalação de teste. Distribuição e reversão automatizadas entre ambientes ainda estão fora do produto. |
 

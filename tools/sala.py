@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from base64 import b64encode
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -9,6 +10,9 @@ SRC = ROOT / "frontend/src/defesa"
 
 
 def build():
+    fonts = ROOT / "frontend/public/fonts"
+    font = b64encode((fonts / "plex-sans.woff2").read_bytes()).decode("ascii")
+    license_text = (fonts / "OFL-ibm-plex-sans.txt").read_text(encoding="utf-8")
     case = json.loads((ROOT / "backend/app/seed/cedro.json").read_bytes())
     data = json.dumps(case, sort_keys=True, separators=(",", ":"))
     case["fingerprint"] = hashlib.sha256(data.encode()).hexdigest()
@@ -33,16 +37,22 @@ def build():
 <link rel="icon" href="data:,">
 <title>Sala de situação · Mirante Defesa</title>
 <meta name="description" content="Simule as 48 horas de uma cheia fictícia. Compare o atendimento em cinco abrigos e prepare a passagem de turno.">
-<meta name="theme-color" content="#080d12">
+<meta name="theme-color" content="#f2f5f8">
 <style>
-body{color:#e5eff9;background:#080d12;font:14px/1.5 system-ui,sans-serif;margin:auto;width:min(96%,1620px)}
+/* """
+        + license_text.strip()
+        + """ */
+@font-face{font-family:"IBM Plex Sans";font-weight:100 700;src:url(data:font/woff2;base64,"""
+        + font
+        + """) format("woff2")}
+body{color:#152638;background:#f2f5f8;font:14px/1.5 "IBM Plex Sans",sans-serif;margin:auto;width:min(96%,1620px)}
 header,nav,footer{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 header,footer{justify-content:space-between;padding:16px 0}
 a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
-strong{font-size:19px;letter-spacing:-.04em}strong span,button{color:#6fe1c8}
-h1{font-size:16px;font-weight:500;color:#c0d2e3;border-left:1px solid #3d484e;padding-left:16px;margin:0}
-button{cursor:pointer;font:inherit;background:#132827;border:1px solid #30534d;padding:6px 13px;border-radius:6px}
-footer,nav{color:#afbfcd;font-size:13px}footer a{text-decoration:underline}
+strong{font-size:19px;letter-spacing:-.04em}strong span,button{color:#15578e}
+h1{font-size:16px;font-weight:500;color:#526578;border-left:1px solid #d4dde5;padding-left:16px;margin:0}
+button{cursor:pointer;font:inherit;background:#e7f1fa;border:1px solid #acbac7;padding:6px 13px;border-radius: 3px}
+footer,nav{color:#526578;font-size:13px}footer a{text-decoration:underline}
 @media(max-width:690px){header{gap:8px}nav,footer{font-size:12px;gap:8px}h1{font-size:14px;padding-left:9px}header div{gap:8px}}
 </style>
 </head>

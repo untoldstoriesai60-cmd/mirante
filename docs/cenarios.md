@@ -1,4 +1,4 @@
-# Scenario Lab — modelos e premissas
+# Cenários e premissas dos modelos
 
 Os três simuladores são **didáticos e transparentes**: servem para explorar sensibilidades e fazer perguntas do tipo "e se…?", não para produzir previsões oficiais. Todas as premissas estão em `backend/app/services/scenarios.py` e são devolvidas na resposta da API (`premissas`), para que cada resultado seja reprodutível.
 

@@ -47,26 +47,26 @@
   gap: 8px;
   padding: 14px;
   border: 1px solid var(--border);
-  border-radius: 10px;
-  background: #141414;
+  border-radius: var(--radius);
+  background: var(--panel);
   overflow-wrap: anywhere;
 }
 .plan-stages button[aria-pressed="true"],
 .plan-list button[aria-pressed="true"] {
-  background: #112522;
-  box-shadow: inset 0 0 0 1px #3b9080;
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 .plan-list button:hover,
 .plan-stages button:hover {
-  background-color: #232526;
+  background-color: var(--border);
 }
 .plan-late {
-  color: #ffab80;
+  color: var(--danger);
 }
 .plan-history {
   padding-left: 18px;
   margin: 0 0 0 6px;
-  border-left: 1px solid #396661;
+  border-left: 1px solid var(--border);
   font-size: 13px;
 }
 .plan-history li {
@@ -74,7 +74,7 @@
   list-style: circle;
 }
 .plan-history li::marker {
-  color: #6ed8c2;
+  color: var(--accent);
 }
 .plan-history p {
   margin: 3px 0 4px;

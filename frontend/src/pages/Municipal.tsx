@@ -378,25 +378,21 @@ function Results({
           label="Municípios no recorte"
           value={fmtInt(rows.length)}
           hint={"de " + data.rows.length + " em " + c.uf}
-          accent="#79ded0"
         />
         <Stat
           label="População estimada"
           value={fmtInt(total("population"))}
           hint="IBGE · 2026"
-          accent="#719dd7"
         />
         <Stat
           label="Hospitais"
           value={fmtInt(total("hospitals"))}
           hint={rows.filter((r) => r.hospitals === 0).length + " municípios sem hospital no recorte"}
-          accent="#dab071"
         />
         <Stat
           label="Centros de saúde e UBS"
           value={fmtInt(total("basic"))}
           hint="CNES · abril de 2026"
-          accent="#b49dda"
         />
       </div>
       {!focus ? (

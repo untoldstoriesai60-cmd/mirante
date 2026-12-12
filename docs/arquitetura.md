@@ -4,23 +4,23 @@ O Mirante é um monólito modular: uma API FastAPI que concentra o motor de onto
 
 ## Áreas de trabalho
 
-O seletor em `/` leva a Atlas, Núcleo, IA, Infra e Defesa. As rotas e telas carregadas sob demanda ficam em `frontend/src/App.tsx`. O catálogo visual e os atalhos estão em `frontend/src/lib/products.ts`. O mesmo componente de navegação resolve o produto a partir da rota, inclusive ao abrir um link direto. Os endereços antigos de coletas e Copilot funcionam e `/?project=ID` encaminha para o Atlas.
+O seletor em `/` leva a Atlas, Núcleo, IA, Infra e Defesa. As rotas e telas carregadas sob demanda ficam em `frontend/src/App.tsx`. O catálogo visual e os atalhos estão em `frontend/src/lib/products.ts`. O mesmo componente de navegação resolve o produto a partir da rota, inclusive ao abrir um link direto. Os endereços antigos de coletas e Assistente funcionam e `/?project=ID` encaminha para o Atlas.
 
-As consultas complementares ficam em `backend/app/api/workspaces.py`. O monitoramento usa a thread do worker desta API. A linhagem aplica as permissões do projeto e a visibilidade dos painéis pessoais. A avaliação chama a mesma busca do Copilot sem enviar as respostas esperadas ao mecanismo de busca. Consulte [produtos e limites](produtos.md).
+As consultas complementares ficam em `backend/app/api/workspaces.py`. O monitoramento usa a thread do worker desta API. A linhagem aplica as permissões do projeto e a visibilidade dos painéis pessoais. A avaliação chama a mesma busca do Assistente sem enviar as respostas esperadas ao mecanismo de busca. Consulte [produtos e limites](produtos.md).
 
 ## Componentes
 
 | Camada | Onde | Papel |
 | --- | --- | --- |
 | Interface | `frontend/` (React 19, Vite) | Quatro áreas com mapas MapLibre, globo Cesium, grafo Cytoscape, gráficos ECharts |
-| API | `backend/app/api/` | REST em `/api/*` e SSE para o Copilot |
+| API | `backend/app/api/` | REST em `/api/*` e SSE para o Assistente |
 | Ontologia | `backend/app/services/ontology.py`, `seed/ontology.json` | Tipos, esquemas de propriedades, relações e ações |
 | Conectores | `backend/app/connectors/` | Coleta das fontes públicas para o modelo canônico |
 | Grafo | `services/graph.py` | NetworkX para métricas e caminhos; Apache AGE para Cypher |
 | Busca | `services/search.py` | Texto normalizado (sem acento) + embeddings (pgvector) |
 | Risco | `services/risk.py` | Score por ativo a partir de eventos próximos |
 | Cenários | `services/scenarios.py` | Macro, logística e queimadas — ver `cenarios.md` |
-| Analytics | `services/analytics.py` | Snapshot em DuckDB para SQL analítico somente-leitura |
+| Análise de séries | `services/analytics.py` | Snapshot em DuckDB para SQL analítico somente-leitura |
 | IA | `services/llm.py`, `copilot.py`, `agents.py` | Cliente Ollama, RAG com streaming, agentes LangGraph |
 | Governança | `backend/app/auth.py` | JWT do Keycloak, RBAC, token de automação, auditoria |
 
@@ -50,9 +50,9 @@ No início, `init_db()` tenta `CREATE EXTENSION vector` e `CREATE EXTENSION age`
 
 O endpoint `POST /api/connectors/{key}/run` coloca um `IngestionRun` na fila persistente. Um worker iniciado com o FastAPI busca os lotes em ordem de criação e renova sua concessão de 90 segundos a cada 25 segundos. Uma interrupção permite que outro worker retome o lote após o vencimento. Os dados, as versões, os casos e o resultado da coleta são confirmados na mesma transação. `MIRANTE_INGEST_WORKER=false` desativa o consumo na instância. O conector usa `IngestContext.get_json`, que faz retentativas com backoff para erros de rede, 5xx e 429, e grava via `services/store.py` (upserts idempotentes). Ao terminar, o snapshot do DuckDB é invalidado.
 
-**Analytics.** A cada consulta (com cache de 60 s), as tabelas `observations`, `events` e `entities` são exportadas para CSV temporário e carregadas num DuckDB em memória com `enable_external_access=false`. Só `SELECT`/`WITH` são aceitos; palavras-chave de escrita ou acesso a arquivos são rejeitadas.
+**Análise de séries.** A cada consulta (com cache de 60 s), as tabelas `observations`, `events` e `entities` são exportadas para CSV temporário e carregadas num DuckDB em memória com `enable_external_access=false`. Só `SELECT`/`WITH` são aceitos; palavras-chave de escrita ou acesso a arquivos são rejeitadas.
 
-**Copilot.** A pergunta é normalizada, as entidades citadas são localizadas (texto e, se houver, embeddings), e o contexto (detalhes, indicadores recentes, eventos, riscos) vai para o Qwen como mensagem de sistema. A resposta volta por SSE (`refs`, `token`, `error`, `done`).
+**Assistente.** A pergunta é normalizada, as entidades citadas são localizadas (texto e, se houver, embeddings), e o contexto (detalhes, indicadores recentes, eventos, riscos) vai para o Qwen como mensagem de sistema. A resposta volta por SSE (`refs`, `token`, `error`, `done`).
 
 **Agentes.** Cada agente tem prompt, modelo e uma lista de ferramentas habilitadas. O `run_agent` monta um `StateGraph` do LangGraph (llm → ferramentas → llm) usando o tool calling nativo do Ollama; ferramentas não habilitadas são bloqueadas. Se o LangGraph não estiver instalado, um laço equivalente em Python puro é usado.
 

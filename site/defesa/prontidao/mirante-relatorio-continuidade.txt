@@ -1,10 +1,10 @@
 MIRANTE · PRONTIDÃO INSTITUCIONAL
 EXERCÍCIO FICTÍCIO
-Continuidade da rede hospitalar · Sala #2 · Corte 1 · 06h
-2026-12-12T20:09:09.645042+00:00 · Três hospitais da rede militar comunicam indisponibilidade dos prontuários digitais. O arquivo ainda não confirmou o volume pendente.
-Relatório #4 · local · 2026-12-12T20:09:29.946935+00:00
+Continuidade da rede hospitalar · Sala #5 · Corte 1 · 06h
+2026-12-12T20:34:52.017844+00:00 · Três hospitais da rede militar comunicam indisponibilidade dos prontuários digitais. O arquivo ainda não confirmou o volume pendente.
+Relatório #4 · local · 2026-12-12T20:35:15.354171+00:00
 Conferência continuidade/v1 · 4 de 4 serviços consistentes
-Aceito por local · 2026-12-12T20:09:31.694704+00:00 · Conferência individual · Conferidas as quatro referências e a lacuna do arquivo.
+Aceito por local · 2026-12-12T20:35:16.983586+00:00 · Conferência individual · Conferidas as quatro referências e a lacuna do arquivo.
 
 C1.1 · Regulação hospitalar · solicitações · Central de regulação
 Base · Capacidade 80 · Demanda 104 · Falta 24

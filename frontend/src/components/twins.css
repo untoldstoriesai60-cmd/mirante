@@ -8,7 +8,7 @@
 .twin-link,
 .twin-note {
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--panel);
   padding: 16px;
   min-width: 0;
@@ -23,21 +23,9 @@
   isolation: isolate;
   overflow: hidden;
 }
-.sector-card:before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  width: 210px;
-  height: 130px;
-  top: -24px;
-  right: -24px;
-  background: repeating-radial-gradient(ellipse at top right, transparent 0 9px, var(--sector) 10px 10.6px);
-  opacity: 0.19;
-  mask-image: linear-gradient(205deg, #000, transparent 77%);
-}
 .sector-card:focus-within,
 .sector-card:hover {
-  border-color: var(--sector);
+  border-color: var(--brand);
 }
 .sector-card a {
   padding-top: 22px;
@@ -46,11 +34,11 @@
   color: var(--text);
 }
 .sector-card a > .row:first-child {
-  color: var(--sector);
+  color: var(--brand);
   margin-bottom: 22px;
 }
 .sector-card p {
-  color: #b8babd;
+  color: var(--muted);
   line-height: 1.5;
   margin: 9px 0;
 }

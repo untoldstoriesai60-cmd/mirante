@@ -31,7 +31,7 @@ export default function Workflows() {
             <li>O fluxo <b>Coletas agendadas</b> chama <code>POST /api/connectors/&lt;conector&gt;/run</code> em intervalos.</li>
             <li>O fluxo <b>Alerta de queimadas</b> consulta <code>/api/risk/ranking</code> e dispara um aviso quando um ativo passa de “alto”.</li>
             <li>Com autenticação ligada, os fluxos usam o cabeçalho <code>X-Mirante-Token</code> (variável <code>MIRANTE_AUTOMATION_TOKEN</code>).</li>
-            <li>Toda chamada fica registrada na trilha de auditoria (Governance).</li>
+            <li>Toda chamada fica registrada na trilha de auditoria (Governança).</li>
           </ul>
         </Card>
       </div>

@@ -29,7 +29,7 @@ export default function Governance() {
   };
 
   return (
-    <Page title="Governance" subtitle="Identidade (Keycloak), papéis e permissões, e trilha de auditoria de toda operação que altera dados.">
+    <Page title="Governança" subtitle="Identidade (Keycloak), papéis e permissões, e trilha de auditoria de toda operação que altera dados.">
       <ErrorBox error={me.error ?? pol.error} />
       {admin && <ProjectSettings />}
       <div className="grid g3">

@@ -12,10 +12,10 @@ import { download } from "../lib/solutions";
 import "./studio.css";
 
 const sources = [
-  ["casos_abertos", "Casos em aberto", "Atlas", "/atlas", "#72acff"],
-  ["alertas_abertos", "Alertas sem decisão", "Monitores", "/nucleo/monitores", "#e5b26e"],
-  ["fluxos_pendentes", "Fluxos para aprovar", "Workflow Studio", "/workflows", "#bd9bff"],
-  ["unidades_em_deficit", "Unidades em déficit", "Soluções setoriais", "/solucoes", "#63dac8"],
+  ["casos_abertos", "Casos em aberto", "Atlas", "/atlas"],
+  ["alertas_abertos", "Alertas sem decisão", "Monitores", "/nucleo/monitores"],
+  ["fluxos_pendentes", "Fluxos para aprovar", "Fluxos de trabalho", "/workflows"],
+  ["unidades_em_deficit", "Unidades em déficit", "Soluções setoriais", "/solucoes"],
 ] as const;
 type Metrics = Record<(typeof sources)[number][0], number>;
 const statuses = { pending: "Em revisão", rejected: "Recusado", published: "Publicado" };
@@ -257,12 +257,11 @@ function Room({ project, admin }: { project: Project; admin: boolean }) {
   return (
     <div className="studio stack">
       <div className="grid g4">
-        {sources.map(([key, label, target, url, color]) => (
+        {sources.map(([key, label, target, url]) => (
           <Stat
             key={key}
             label={label}
             value={data.metrics[key]}
-            accent={color}
             hint={
               <Link className="row gap-sm" to={url + "?project=" + project.id}>
                 {target}
@@ -324,7 +323,7 @@ function Room({ project, admin }: { project: Project; admin: boolean }) {
             <div className="stack">
               {data.plans.upcoming.map(row=><div key={row.id} className="row gap spread wrap">
                 <Link to={planPath(project.id,row.id)}>#{row.id} · {row.title}</Link>
-                <span className="muted small" style={row.late?{color:"#ffab80"}:{}}>{row.assignee} · {fmtDate(row.due)}</span>
+                <span className="muted small" style={row.late?{color:"#993c21"}:{}}>{row.assignee} · {fmtDate(row.due)}</span>
               </div>)}
               {!data.plans.upcoming.length&&<span className="small muted">Nenhuma ação em aberto.</span>}
             </div>

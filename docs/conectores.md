@@ -1,6 +1,6 @@
 # Conectores de dados
 
-Cada conector busca uma fonte pública e grava no modelo canônico do Mirante (entidades, relações, observações e eventos). Todos aparecem no **Data Hub**, com link para a documentação oficial, licença e parâmetros.
+Cada conector busca uma fonte pública e grava no modelo canônico do Mirante (entidades, relações, observações e eventos). Todos aparecem no **Catálogo de dados**, com link para a documentação oficial, licença e parâmetros.
 
 ## Conectores prontos
 
@@ -26,19 +26,19 @@ Cada conector busca uma fonte pública e grava no modelo canônico do Mirante (e
 | `open_meteo` | Open-Meteo | clima atual e previsão por UF (propriedades) | horário | uso gratuito não comercial, ~10 mil chamadas/dia |
 | `osm_aeroportos` | OpenStreetMap — Overpass | entidades `aeroporto` com IATA | mensal | servidores públicos Overpass têm cota por IP |
 
-Execute pela interface (Data Hub), pela API ou pelo Node-RED:
+Execute pela interface (Catálogo de dados), pela API ou pelo Node-RED:
 
 ```bash
 curl -X POST localhost:3000/api/connectors/bcb_sgs/run -H 'Content-Type: application/json' -d '{"params": {"anos": 5}}'
 ```
 
-O Data Hub informa a última atualização bem-sucedida. A triagem sinaliza o INPE após seis horas e a ANEEL após oito dias. A importação histórica do INPE fica fora do cálculo de atualização regular. Arquivos ausentes reduzem a cobertura da janela. Se nenhum arquivo estiver disponível, a coleta termina com erro.
+O Catálogo de dados informa a última atualização bem-sucedida. A triagem sinaliza o INPE após seis horas e a ANEEL após oito dias. A importação histórica do INPE fica fora do cálculo de atualização regular. Arquivos ausentes reduzem a cobertura da janela. Se nenhum arquivo estiver disponível, a coleta termina com erro.
 
 A fila reaproveita a execução ativa quando o conector e os parâmetros são iguais. A retomada reprocessa o lote interrompido. Para investigar uma revisão, consulte `GET /api/provenance` com `kind` e `key`. Para `entity` e `event`, use o ID do cadastro. Para `observation`, use a chave composta, por exemplo `inpe.focos|uf:PA|2024-09-10`. A paginação usa `before` com o ID da última versão recebida.
 
 O pipeline padrão (`POST /api/pipelines/run`) roda, nesta ordem: `ibge_populacao`, `bcb_sgs`, `worldbank`, `usgs_terremotos`, `nasa_eonet`, `inpe_queimadas`, `aneel_usinas`, `open_meteo`, `gdelt_noticias`.
 
-Os conectores de IPCA do IBGE, cadastro do Siconfi, feriados e PNCP são opcionais. Selecione-os no catálogo ou adicione um bloco **Coletar dados** no Workflow Studio. A suíte usa respostas simuladas. Uma validação adicional na fila real consultou as quatro APIs com sucesso em dezembro de 2026. O cliente considera as variáveis de proxy HTTP do ambiente. Confira a primeira execução em **Data Hub → Execuções** antes de usar os resultados. A contagem do Siconfi representa o cadastro de entes municipais, sem valores de receitas ou despesas.
+Os conectores de IPCA do IBGE, cadastro do Siconfi, feriados e PNCP são opcionais. Selecione-os no catálogo ou adicione um bloco **Coletar dados** em Fluxos de trabalho. A suíte usa respostas simuladas. Uma validação adicional na fila real consultou as quatro APIs com sucesso em dezembro de 2026. O cliente considera as variáveis de proxy HTTP do ambiente. Confira a primeira execução em **Catálogo de dados → Execuções** antes de usar os resultados. A contagem do Siconfi representa o cadastro de entes municipais, sem valores de receitas ou despesas.
 
 O [guia de operações](operacoes.md) explica como importar suas séries, conferir as fontes e usar um indicador em uma decisão.
 
@@ -52,7 +52,7 @@ O [guia das soluções](solucoes.md) distingue as coletas públicas de séries, 
 
 A [pesquisa de preços por CATMAT](precos.md) fica em **Núcleo → Pesquisa de preços**. Cada coleta de materiais pertence a um projeto e preserva os itens utilizados na análise. O conector de UASGs descrito abaixo mede quantas unidades estão ativas.
 
-Selecione **Compras.gov.br — Unidades ativas** no Data Hub e informe a UF. No modo local com o serviço de coletas ativo, o mesmo pedido pode ser enfileirado pela API.
+Selecione **Compras.gov.br — Unidades ativas** no Catálogo de dados e informe a UF. No modo local com o serviço de coletas ativo, o mesmo pedido pode ser enfileirado pela API.
 
 ```sh
 curl -X POST localhost:3000/api/connectors/compras_uasg/run -H 'Content-Type: application/json' -d '{"params":{"uf":"PA"}}'
@@ -86,7 +86,7 @@ Com `data_fim` explícita, a coleta respeita exatamente os dias pedidos. Se um a
 
 ## Histórico e qualidade de um lote
 
-Em **Data Hub → Execuções**, selecione uma coleta para conferir o conteúdo publicado. Um lote pode ser concluído mesmo quando faltam arquivos do INPE. As verificações mostram a quantidade de versões rastreáveis, a proporção de arquivos recebidos em relação ao solicitado no INPE e, para a ANEEL, se vieram usinas. Uma contagem zero merece conferência e pode ser legítima. O histórico preserva o valor anterior das observações. As fichas e séries abertas pelos links mostram o estado atual.
+Em **Catálogo de dados → Execuções**, selecione uma coleta para conferir o conteúdo publicado. Um lote pode ser concluído mesmo quando faltam arquivos do INPE. As verificações mostram a quantidade de versões rastreáveis, a proporção de arquivos recebidos em relação ao solicitado no INPE e, para a ANEEL, se vieram usinas. Uma contagem zero merece conferência e pode ser legítima. O histórico preserva o valor anterior das observações. As fichas e séries abertas pelos links mostram o estado atual.
 
 - `GET /api/ingest/runs?connector=inpe_queimadas&status=error&limit=20` filtra por conector e situação. Use `before` com o último ID para buscar execuções mais antigas. Os estados são `queued`, `running`, `success` e `error`.
 - `GET /api/ingest/runs/42/records?kind=observation&limit=25` lista versões em ordem crescente de ID. Use o valor de `next` no parâmetro `after` até receber `null`. Os filtros aceitos são `entity`, `event` e `observation`. As contagens e verificações se referem ao lote inteiro.

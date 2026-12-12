@@ -43,7 +43,7 @@ export default function Evaluations() {
   return (
     <Page
       title="Avaliações"
-      subtitle="Confira se a busca do Copilot encontra as evidências esperadas antes de usar um modelo."
+      subtitle="Confira se a busca do Assistente encontra as evidências esperadas antes de usar um modelo."
       actions={
         <select
           aria-label="Projeto de avaliações"

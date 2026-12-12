@@ -169,41 +169,50 @@ export function Board({ ctx, selected }: Props) {
       </div>
       <div className="cr-grid">
         <section className="cr-panel stack">
-          <div className="row spread wrap gap">
-            <h3>Capacidade por serviço</h3>
-            <small>Demanda / capacidade</small>
-          </div>
-          {frame.rows.map((r) => {
-            const ratio =
-              r.capacity === null || r.demand === null
-                ? null
-                : r.capacity
-                  ? Math.min(100, (100 * r.demand) / r.capacity)
-                  : r.demand
-                    ? 100
-                    : 0;
-            return (
-              <button
-                key={r.key}
-                className={"cr-line cr-" + r.state}
-                aria-pressed={r.key === current.key}
-                onClick={() => select(r.key)}
-              >
-                <span className="row spread gap wrap">
-                  <b>{r.name}</b>
+          <h3>Capacidade por serviço</h3>
+          <div className="cr-services">
+            <div className="cr-columns" aria-hidden="true">
+              <span>Serviço</span>
+              <span>Demanda / capacidade</span>
+              <span>Situação</span>
+            </div>
+            {frame.rows.map((r) => {
+              const ratio =
+                r.capacity === null || r.demand === null
+                  ? null
+                  : r.capacity
+                    ? Math.min(100, (100 * r.demand) / r.capacity)
+                    : r.demand
+                      ? 100
+                      : 0;
+              return (
+                <button
+                  key={r.key}
+                  className={"cr-line cr-" + r.state}
+                  aria-pressed={r.key === current.key}
+                  onClick={() => select(r.key)}
+                >
+                  <span>
+                    <b>{r.name}</b>
+                    <small>{r.ref}</small>
+                  </span>
+                  <span>
+                    <small>
+                      <span className="cr-field">Demanda </span>
+                      {count(r.demand)} / <span className="cr-field">Capacidade </span>
+                      {count(r.capacity)} {r.unit}
+                    </small>
+                    <span className={"cr-bar" + (ratio === null ? " cr-absent" : "")}>
+                      <i style={{ width: (ratio ?? 0) + "%" }} />
+                    </span>
+                  </span>
                   <strong>
                     {stateNames[r.state]} {r.gap ? "· " + count(r.gap) : ""}
                   </strong>
-                </span>
-                <span className={"cr-bar" + (ratio === null ? " cr-absent" : "")}>
-                  <i style={{ width: (ratio ?? 0) + "%" }} />
-                </span>
-                <small>
-                  {r.ref} · {count(r.demand)} / {count(r.capacity)} {r.unit}
-                </small>
-              </button>
-            );
-          })}
+                </button>
+              );
+            })}
+          </div>
           <Link to={go("report")}>Conferir relatório do corte →</Link>
         </section>
         <Detail key={current.ref} ctx={ctx} row={current} />

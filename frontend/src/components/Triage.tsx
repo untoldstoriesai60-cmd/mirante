@@ -48,7 +48,7 @@ function Queue({ project, sources }: { project: Project; sources: Projects["sour
         ) : (
           <Link to="/data" className="row wrap gap small">
             {Object.entries(sources).map(([key, source]) => (
-              <span key={key} style={{ color: source.stale ? "#fbbf24" : "#a3a3a3" }}>
+              <span key={key} style={{ color: source.stale ? "var(--accent-2)" : "var(--muted)" }}>
                 {key === "inpe_queimadas" ? "INPE" : "ANEEL"} · {source.last_success ? fmtDateTime(source.last_success) : "sem coleta"}
                 {source.stale && source.last_success && " · desatualizado"}
               </span>
@@ -110,7 +110,7 @@ export default function Triage() {
     }
   };
   return (
-    <Card className="triage" title={<span className="row gap"><Flame size={18} color="#fb923c" /> Triagem de queimadas</span>}
+    <Card className="triage" title={<span className="row gap"><Flame size={18} color="var(--accent-2)" /> Triagem de queimadas</span>}
       extra={<div className="row wrap gap">
         {data?.admin && !project?.demo && <Button small disabled={busy} onClick={showDemo}>Abrir demonstração</Button>}
         {project && <select aria-label="Projeto" value={project.id} onChange={(e) => setParams({ project: e.target.value })}>

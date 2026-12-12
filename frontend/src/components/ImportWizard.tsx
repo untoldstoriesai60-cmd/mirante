@@ -79,8 +79,8 @@ export default function ImportWizard() {
       <strong>{result.indicator} · {result.rows} observações</strong>
       <div className="row gap wrap">
         <Link to={`/data?run=${result.id}`}>Conferir coleta #{result.id}</Link>
-        <Link to={`/analytics?${query}`}>Abrir no Analytics</Link>
-        <Link to={`/copilot?${query}`}>Consultar no Copilot</Link>
+        <Link to={`/analytics?${query}`}>Abrir em Análise de séries</Link>
+        <Link to={`/copilot?${query}`}>Consultar no Assistente</Link>
         <Link to={`/nucleo/linhagem?${query}`}>Ver linhagem</Link>
         <Button small onClick={() => reset(kind)}>Nova importação</Button>
       </div>

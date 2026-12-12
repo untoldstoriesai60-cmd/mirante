@@ -1,16 +1,16 @@
 .population-globe {
   position:relative;height:100%;min-height:540px;isolation:isolate;background:#030609;
-  --frost:rgba(14,23,33,.94);--edge:#324454;--faint:#9db4c9;--bright:#ebeef3;
+  --frost:var(--nav);--edge:#324454;--faint:#9db4c9;--bright:#ebeef3;
   color:var(--bright);font-size:13px;font-variant-numeric:tabular-nums;container: earth / inline-size;
 }
 .atlas-sphere {position:absolute;inset:0;overflow:hidden}
 .population-globe .cesium-viewer-bottom {left:auto;right:10px;bottom:1px;}
 .globe-surface, .population-globe .sphere-home {
   position:absolute;z-index:2;background:var(--frost);backdrop-filter:blur(9px);border:1px solid var(--edge);
-  box-shadow:0 8px 35px #0005;border-radius:9px; color:var(--bright);
+  border-radius: var(--radius); color:var(--bright);
 }
 .population-globe button, .globe-tools a {
-  border:0;background:transparent;font:inherit;color:var(--faint);cursor:pointer;padding:7px 10px;border-radius:5px;
+  border:0;background:transparent;font:inherit;color:var(--faint);cursor:pointer;padding:7px 10px;border-radius: var(--radius);
   display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:0;
 }
 .population-globe button:disabled{opacity:.45; cursor:default}
@@ -26,7 +26,7 @@
 .globe-detail h2 {margin:14px 0 3px;font-size:18px;letter-spacing:-.025em}
 .globe-detail strong {display:block;font-size:27px;color:#ffc16d;font-weight:520;letter-spacing:-.04em}
 .globe-detail>span,.globe-time small,.globe-timebar span {color:var(--faint);font-size:12px}
-.globe-detail select{width:100%;min-width:0;margin-top:13px;border-color:var(--edge);background:#202f3c;font-size:13px}
+.globe-detail select{width:100%;min-width:0;margin-top:13px;border-color:var(--edge);color:white;background:#202f3c;font-size:13px}
 .globe-detail dl{margin:16px 0;border-top:1px solid var(--edge);padding:9px 0;border-bottom:1px solid var(--edge)}
 .globe-detail dl div{display:flex;align-items:center;justify-content:space-between;padding:4px 0}
 .globe-detail dt{color:var(--faint)}
@@ -44,7 +44,7 @@
 .globe-timebar .globe-play{background:#24556f;color:#d4f4ff}
 .globe-years{display:grid;height:46px;margin:10px 0 23px;gap:3px}
 .globe-years button{width:100%;height:100%;border-radius:0;padding:0;position:relative;align-items:flex-end;}
-.globe-years button i{width:100%;background:linear-gradient(#418ba2,#28556f);border-top:2px solid #74b8c3}
+.globe-years button i{width:100%;background: #418ba2;border-top:2px solid #74b8c3}
 .globe-years button[aria-pressed=true] i{background:#b97c36;border-color:#ffcd83}
 .globe-years span{position:absolute;top:calc(100% + 3px);font-size:11px}
 .globe-years button[aria-pressed=true] span{color:#ffcd83}

@@ -66,7 +66,7 @@ export default function AgentStudio() {
 
   return (
     <Page
-      title="Agent Studio"
+      title="Agentes"
       subtitle="Agentes com ferramentas sobre a base local, orquestrados com LangGraph e executados pelo modelo do Ollama."
       actions={canAnalyze && <Button onClick={() => { setSel({ ...BLANK }); setResult(null); }}><Plus size={15} /> Novo agente</Button>}
     >
@@ -108,7 +108,7 @@ export default function AgentStudio() {
             </Card>
             <Card title="Executar tarefa">
               <div className="stack">
-                <textarea rows={3} value={task} onChange={(e) => setTask(e.target.value)} />
+                <textarea aria-label="Tarefa do agente" rows={3} value={task} onChange={(e) => setTask(e.target.value)} />
                 <div><Button variant="primary" onClick={run} disabled={!canAnalyze || busy || !sel.id}><Play size={15} /> {busy ? "Executando…" : "Executar agente"}</Button></div>
                 {!sel.id && <span className="muted small">Salve o agente antes de executar.</span>}
                 {busy && <Loading label="O agente está raciocinando e chamando ferramentas…" />}

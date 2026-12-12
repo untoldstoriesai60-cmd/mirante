@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mirante — dados públicos brasileiros para planejar e decidir</title>
   <meta name="description" content="Compare preços de compras públicas, explore o mapa de hospitais do CNES e simule decisões em sete setores. Software de código aberto com instalação local.">
-  <meta name="theme-color" content="#f4f2ec">
+  <meta name="theme-color" content="#152b40">
   <link rel="icon" href="assets/img/mirante.svg" type="image/svg+xml">
   <link rel="canonical" href="https://mirante-gilt.vercel.app/">
   <meta property="og:url" content="https://mirante-gilt.vercel.app/">
@@ -15,8 +15,7 @@
   <meta property="og:image" content="https://mirante-gilt.vercel.app/assets/img/og.png">
   <meta property="og:locale" content="pt_BR">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preload" href="assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/plex-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -47,26 +46,28 @@
   <main id="conteudo">
 
     <section id="inicio" class="sec hero">
-      <span class="num">01</span>
       <div class="body">
-        <h1>Dados públicos do Brasil para <em>planejar</em> e decidir.</h1>
-        <p>Como a oferta de hospitais varia entre municípios? Quantos editais a equipe consegue analisar por dia? O Mirante reúne mapas, dados oficiais e simulações para ajudar você a responder a essas perguntas.</p>
-        <p>Instale no seu computador, confira a origem dos dados e crie ferramentas para sua equipe. O código é aberto e a IA local é opcional.</p>
+        <p class="meta">Código aberto &nbsp; / &nbsp; Instalação local &nbsp; / &nbsp; Versão alfa</p>
+        <h1>Dados públicos brasileiros para decisões locais</h1>
+        <p>Compare a rede de saúde entre municípios, confira preços de compras públicas e acompanhe a capacidade dos serviços. O Mirante reúne os dados e a origem de cada registro no seu computador.</p>
         <div class="actions">
           <a class="btn btn-solid" href="atlas/">Explorar o Atlas municipal</a>
-          <a class="btn btn-line" href="precos/">Comparar preços em Campinas</a>
-          <a class="btn btn-line" href="#globo">Ver o globo em ação</a>
-          <a class="btn btn-line" href="defesa/sala/">Abrir sala de situação</a>
           <a class="btn btn-line" href="#instalar">Como instalar</a>
         </div>
-        <p class="meta">Apache-2.0 &nbsp;·&nbsp; versão alfa &nbsp;·&nbsp; instalação local &nbsp;·&nbsp; 7&nbsp;setores</p>
+        <div class="hero-links">
+          <a href="precos/">Comparar preços em Campinas</a>
+          <a href="defesa/sala/">Abrir sala de situação</a>
+        </div>
       </div>
+      <figure>
+        <a href="assets/img/mirante-atlas.png"><img src="assets/img/mirante-atlas.png" width="1440" height="960" alt="Atlas municipal do Mirante com os municípios do Pará e os indicadores de saúde." fetchpriority="high"></a>
+        <figcaption><span>Atlas municipal &nbsp; / &nbsp; Pará · IBGE e CNES</span><a href="#globo">Ver o globo em ação</a></figcaption>
+      </figure>
     </section>
 
     <section id="solucoes" class="sec">
-      <span class="num">02</span>
       <div class="body">
-        <h2>Sete setores, sete perguntas</h2>
+        <h2>Aplicações por setor</h2>
         <p>No Núcleo, escolha um setor para comparar territórios e planejar a capacidade de uma unidade. Explore os exemplos abaixo.</p>
       </div>
       <div class="body wide sector-layout">
@@ -109,7 +110,6 @@
     </section>
 
     <section id="simular" class="sec">
-      <span class="num">03</span>
       <div class="body">
         <h2>Quando abrir mais leitos?</h2>
         <p>O mapa de Saúde cobre os 5.571 municípios do país. No recorte de abril de 2026 do CNES, 3.138 deles tinham ao menos um dos 6.574 hospitais gerais e especializados. O cadastro informa a localização aproximada dos hospitais. As vagas disponíveis precisam ser medidas pela rede de saúde.</p>
@@ -143,14 +143,13 @@
     </section>
 
     <section id="globo" class="sec shot" aria-labelledby="titulo-globo">
-      <span class="num">04</span>
       <div class="body">
         <h2 id="titulo-globo">A população do Brasil em 22 edições do IBGE</h2>
         <p>No Globo 3D do Atlas, escolha um estado, percorra as estimativas de 2001 a 2026 e baixe a série em CSV. A linha do tempo pula os anos ausentes na <a href="https://sidra.ibge.gov.br/tabela/6579">tabela 6579 do IBGE</a>.</p>
       </div>
       <figure class="body wide">
         <video src="assets/video/atlas-populacao.mp4" poster="assets/img/mirante-populacao.png" width="1440" height="950" controls muted playsinline preload="none" aria-label="Globo do Mirante Atlas com a população de São Paulo ao longo dos anos, seleção do Pará e abertura do mapa de municípios."></video>
-        <figcaption>Em 21 segundos, acompanhe a série de São Paulo, selecione o Pará no globo e veja os municípios da edição de 2026. Gravação da instalação local com cortes, sem áudio.</figcaption>
+        <figcaption>Acompanhe a série de São Paulo, selecione o Pará no globo e veja os municípios da edição de 2026. Gravação da instalação local com cortes, sem áudio.</figcaption>
       </figure>
       <div class="body">
         <a href="atlas/?uf=SP&amp;cidade=3536505">Explorar Paulínia no Atlas municipal</a> &nbsp;·&nbsp;
@@ -159,7 +158,6 @@
     </section>
 
     <section id="defesa" class="sec shot" aria-labelledby="titulo-defesa">
-      <span class="num">05</span>
       <div class="body">
         <h2 id="titulo-defesa">Prontidão de serviços essenciais</h2>
         <p>Três hospitais perdem o acesso aos prontuários. Acompanhe como Defesa, Núcleo e IA conferem uma divergência no relatório. A instalação permite trabalhar com unidades do projeto e conduzir exercícios de saúde militar ou continuidade de contratos da indústria estratégica.</p>
@@ -180,9 +178,8 @@
     </section>
 
     <section id="dados" class="sec">
-      <span class="num">06</span>
       <div class="body">
-        <h2>Dados públicos reais</h2>
+        <h2>Fontes de dados</h2>
         <p>Explore referências incluídas na instalação e use os conectores para consultar novas séries. O histórico de coletas ajuda a conferir datas, fontes e alterações nos registros.</p>
       </div>
       <ul class="body wide sources">
@@ -207,10 +204,9 @@
     </section>
 
     <section id="modulos" class="sec">
-      <span class="num">07</span>
       <div class="body">
         <h2>Cinco produtos, uma instalação</h2>
-        <p>Escolha uma área ao entrar no Mirante. Você pode partir do mapa, conferir os dados de um indicador e examinar as fontes usadas pelo Copilot com o mesmo login.</p>
+        <p>Escolha uma área ao entrar no Mirante. Você pode partir do mapa, conferir os dados de um indicador e examinar as fontes usadas pelo Assistente com o mesmo login.</p>
         <p><strong>Quanto reservar para 200 pacotes de papel?</strong> Em Campinas, quatro itens do Compras.gov.br correspondem a três compras. <a href="precos/?qtd=200">Veja como isso muda a mediana</a> para pacotes de 500 folhas entre janeiro e setembro de 2026.</p>
         <p>Baixe o recorte e abra no Núcleo para justificar exclusões e salvar a memória de cálculo. No <a href="https://github.com/untoldstoriesai60-cmd/mirante/blob/main/docs/precos.md">Laboratório de IA</a>, confira as respostas nos itens de origem e compare as versões do assistente.</p>
       </div>
@@ -220,7 +216,7 @@
           <tbody>
             <tr><td>Mirante Atlas</td><td>Explorar a população no globo, comparar a rede de saúde municipal, investigar casos, cadastrar ativos e consultar o grafo.</td><td>/atlas</td></tr>
             <tr><td>Mirante Núcleo</td><td>Transformar alertas em ações com prazo e responsável, criar aplicativos, pesquisar preços de materiais e simular a capacidade de unidades em sete setores.</td><td>/nucleo</td></tr>
-            <tr><td>Mirante IA</td><td>Consultar o Copilot, conferir trechos de PDFs, avaliar a busca de evidências e testar o assistente de preços com perguntas da equipe.</td><td>/ia</td></tr>
+            <tr><td>Mirante IA</td><td>Consultar o Assistente, conferir trechos de PDFs, avaliar a busca de evidências e testar o assistente de preços com perguntas da equipe.</td><td>/ia</td></tr>
             <tr><td>Mirante Infra</td><td>Monitorar a fila e os serviços, definir permissões por projeto e consultar o histórico de auditoria.</td><td>/infra</td></tr>
             <tr><td>Mirante Defesa</td><td><a href="defesa/prontidao/">Conferir a continuidade de serviços</a>, conduzir exercícios de crise e revisar relatórios com outra equipe.</td><td>/defesa/prontidao</td></tr>
           </tbody>
@@ -230,32 +226,28 @@
     </section>
 
     <section id="telas" class="sec">
-      <span class="num">08</span>
       <div class="body">
-        <h2>Telas</h2>
-        <p>Conheça o seletor de produtos e veja exemplos de análise de dados públicos. Algumas capturas mostram versões anteriores.</p>
+        <h2>Por dentro do Mirante</h2>
+        <p>Abra uma captura para ampliar e conferir os dados, filtros e ações disponíveis em cada área.</p>
       </div>
       <div class="strip" tabindex="0" aria-label="Galeria de telas (role para o lado)">
-        <figure><a href="assets/img/mirante-precos.png"><img class="current" src="assets/img/mirante-precos.png" width="1500" height="1100" loading="lazy" alt="Análise de quatro itens de papel em Campinas, agrupados em três compras, com simulação para 200 pacotes."></a><figcaption>Pesquisa de preços<span>embalagens, exclusões e cálculo por compra no Núcleo</span></figcaption></figure>
-        <figure><a href="assets/img/mirante-laboratorio.png"><img class="current" src="assets/img/mirante-laboratorio.png" width="1500" height="1080" loading="lazy" alt="Laboratório de IA com os acertos e erros de duas execuções sobre as mesmas oito perguntas."></a><figcaption>Laboratório de IA<span>testes em português e conferência das respostas</span></figcaption></figure>
-        <figure><a href="assets/img/mirante-centro.png"><img class="current" src="assets/img/mirante-centro.png" width="1440" height="1000" loading="lazy" alt="Painel com um caso em aberto, uma unidade em déficit e um informe de plantão fictício em Belém."></a><figcaption>Centro de operações<span>informes, comentários e revisão humana no Núcleo</span></figcaption></figure>
-        <figure><a href="assets/img/mirante-ontologia.png"><img class="current" src="assets/img/mirante-ontologia.png" width="1440" height="1060" loading="lazy" alt="Editor visual de um tipo de usina com campos, formatos e ações de análise."></a><figcaption>Ontologia<span>tipos, propriedades e ações no catálogo</span></figcaption></figure>
-        <figure><a href="assets/img/mirante-gemeos.png"><img class="current" src="assets/img/mirante-gemeos.png" width="1440" height="1060" loading="lazy" alt="Simulação de 14 dias com capacidade e demanda por dia."></a><figcaption>Gêmeos digitais<span>capacidade, demanda e cenários de uma unidade</span></figcaption></figure>
-        <figure><img src="assets/img/produtos.png" width="1366" height="1050" loading="lazy" alt="Seletor do Mirante com Atlas, Núcleo, IA, Infra e Defesa."><figcaption>Áreas de trabalho<span>escolha de produto e atalhos</span></figcaption></figure>
-        <figure><img src="assets/img/linhagem.png" width="1366" height="864" loading="lazy" alt="Diagrama da origem do IPCA do IBGE e dos usos da série em um painel e um pipeline de exemplo."><figcaption>Núcleo<span>linhagem de um indicador do IBGE</span></figcaption></figure>
-        <figure><img src="assets/img/geo.webp" width="1440" height="900" loading="lazy" alt="Mapa com focos de calor, usinas, portos, sismos e corredores logísticos."><figcaption>Geo Intelligence<span>focos de calor, usinas, portos e corredores</span></figcaption></figure>
-        <figure><img src="assets/img/graph.webp" width="1440" height="900" loading="lazy" alt="Grafo de conhecimento com regiões, estados, portos e órgãos, e console Cypher."><figcaption>Knowledge Graph<span>centralidade, rotas e Cypher</span></figcaption></figure>
-        <figure><img src="assets/img/globe.webp" width="1440" height="900" loading="lazy" alt="Globo 3D com eventos sobre a América do Sul."><figcaption>Globo 3D<span>as mesmas camadas em CesiumJS</span></figcaption></figure>
-        <figure><img src="assets/img/scenarios.webp" width="1440" height="900" loading="lazy" alt="Simulação macroeconômica com bandas de incerteza para IPCA e PIB."><figcaption>Scenario Lab<span>Monte Carlo com premissas explícitas</span></figcaption></figure>
-        <figure><img src="assets/img/analytics.webp" width="1440" height="900" loading="lazy" alt="Séries temporais de indicadores e console SQL."><figcaption>Analytics<span>séries e SQL com DuckDB</span></figcaption></figure>
+        <figure><a href="assets/img/mirante-precos.png"><img class="current" src="assets/img/mirante-precos.png" width="1500" height="1100" loading="lazy" alt="Pesquisa de preços · Itens, exclusões e cálculo da mediana por compra"></a><figcaption>Pesquisa de preços<span>Itens, exclusões e cálculo da mediana por compra</span></figcaption></figure>
+        <figure><a href="assets/img/mirante-laboratorio.png"><img class="current" src="assets/img/mirante-laboratorio.png" width="1500" height="1080" loading="lazy" alt="Laboratório de IA · Consulta de preços com as referências de Campinas"></a><figcaption>Laboratório de IA<span>Consulta de preços com as referências de Campinas</span></figcaption></figure>
+        <figure><a href="assets/img/mirante-centro.png"><img class="current" src="assets/img/mirante-centro.png" width="1440" height="1060" loading="lazy" alt="Centro de operações · Acompanhamento dos serviços e revisão de informes"></a><figcaption>Centro de operações<span>Acompanhamento dos serviços e revisão de informes</span></figcaption></figure>
+        <figure><a href="assets/img/mirante-ontologia.png"><img class="current" src="assets/img/mirante-ontologia.png" width="1440" height="1060" loading="lazy" alt="Editor de ontologia · Tipos, propriedades e ações no catálogo"></a><figcaption>Editor de ontologia<span>Tipos, propriedades e ações no catálogo</span></figcaption></figure>
+        <figure><a href="assets/img/mirante-gemeos.png"><img class="current" src="assets/img/mirante-gemeos.png" width="1440" height="1060" loading="lazy" alt="Gêmeos digitais · Capacidade, demanda e cenários de uma unidade fictícia"></a><figcaption>Gêmeos digitais<span>Capacidade, demanda e cenários de uma unidade fictícia</span></figcaption></figure>
+        <figure><a href="assets/img/produtos.png"><img class="current" src="assets/img/produtos.png" width="1440" height="960" loading="lazy" alt="Áreas de trabalho · Produtos, projetos e atalhos da instalação"></a><figcaption>Áreas de trabalho<span>Produtos, projetos e atalhos da instalação</span></figcaption></figure>
+        <figure><a href="assets/img/graph.webp"><img class="current" src="assets/img/graph.webp" width="1440" height="960" loading="lazy" alt="Grafo de relações · Entidades ligadas, centralidade e caminhos no grafo"></a><figcaption>Grafo de relações<span>Entidades ligadas, centralidade e caminhos no grafo</span></figcaption></figure>
+        <figure><a href="assets/img/mirante-populacao.png"><img class="current" src="assets/img/mirante-populacao.png" width="1440" height="950" loading="lazy" alt="Globo 3D · Série de população de São Paulo e seleção no mapa"></a><figcaption>Globo 3D<span>Série de população de São Paulo e seleção no mapa</span></figcaption></figure>
+        <figure><a href="assets/img/scenarios.webp"><img class="current" src="assets/img/scenarios.webp" width="1440" height="960" loading="lazy" alt="Cenários · Premissas e projeções de uma simulação"></a><figcaption>Cenários<span>Premissas e projeções de uma simulação</span></figcaption></figure>
+        <figure><a href="defesa/prontidao/mirante-prontidao.png"><img class="current" src="defesa/prontidao/mirante-prontidao.png" width="1500" height="1140" loading="lazy" alt="Prontidão institucional · Demanda e capacidade por serviço em um exercício fictício"></a><figcaption>Prontidão institucional<span>Demanda e capacidade por serviço em um exercício fictício</span></figcaption></figure>
       </div>
     </section>
 
     <section id="instalar" class="sec">
-      <span class="num">09</span>
       <div class="body">
         <h2>Comece em três comandos</h2>
-        <p>Precisa de <a href="https://podman.io">Podman</a> (ou Docker) e Git. Depois, abra <code>localhost:3000/solucoes</code> e escolha Saúde. A base municipal do CNES já vem na instalação. Use o Data Hub para coletar outras fontes.</p>
+        <p>Precisa de <a href="https://podman.io">Podman</a> (ou Docker) e Git. Depois, abra <code>localhost:3000/solucoes</code> e escolha Saúde. A base municipal do CNES já vem na instalação. Use o Catálogo de dados para coletar outras fontes.</p>
         <ol class="steps">
           <li><pre><code>git clone https://github.com/untoldstoriesai60-cmd/mirante.git</code></pre></li>
           <li><pre><code>cd mirante &amp;&amp; cp .env.example .env</code></pre></li>
@@ -266,7 +258,6 @@
     </section>
 
     <section id="principios" class="sec">
-      <span class="num">10</span>
       <div class="body">
         <h2>Princípios</h2>
         <dl class="principles">
@@ -279,7 +270,6 @@
     </section>
 
     <section id="contribuir" class="sec">
-      <span class="num">11</span>
       <div class="body">
         <h2>Estado atual e como ajudar</h2>
         <p>O Mirante está em <em>alfa</em>. Os conectores de Compras.gov.br, IBGE, Tesouro, BrasilAPI, Banco Central, INPE, ANEEL, USGS, NASA e Banco Mundial já foram testados contra as APIs reais, e o backend tem testes automatizados em SQLite e PostgreSQL.</p>

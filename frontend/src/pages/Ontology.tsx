@@ -87,7 +87,7 @@ export default function Ontology() {
   const type = types.data?.find((t) => t.key === sel);
 
   return (
-    <Page title="Ontology Engine" subtitle="Tipos, propriedades, relações e ações do catálogo compartilhado." actions={<div className="row wrap gap">
+    <Page title="Editor de ontologia" subtitle="Tipos, propriedades, relações e ações do catálogo compartilhado." actions={<div className="row wrap gap">
       {admin && <Button variant="primary" onClick={()=>setEditor("create")}><Plus size={15}/>Criar tipo</Button>}
       {admin && type && <Button onClick={()=>setEditor("edit")}>Editar tipo</Button>}
       <Link to="/nucleo/continuidade">Objetos de continuidade por projeto</Link>

@@ -25,14 +25,14 @@ Para experimentar uma extensão em um projeto de treinamento, veja o [exercício
 | Agro | Produção anual de soja em grão por UF, IBGE/PAM | Capacidade de armazenagem em toneladas |
 | Indústria | Índice mensal de produção industrial por UF pesquisada, IBGE/PIM-PF | Peças por dia em uma linha |
 
-Os registros do catálogo e as coletas públicas podem ter cobertura parcial. **Sem dados** indica ausência de valor. O índice industrial usa base 2022 = 100. O resumo mostra o maior índice do recorte, pois somar índices estaduais produziria um número sem interpretação econômica. Para mudar o período da coleta, abra **Data Hub**. Depois de conferir a execução, volte e clique em **Atualizar recorte**. A janela de eventos usa dias UTC e inclui hoje.
+Os registros do catálogo e as coletas públicas podem ter cobertura parcial. **Sem dados** indica ausência de valor. O índice industrial usa base 2022 = 100. O resumo mostra o maior índice do recorte, pois somar índices estaduais produziria um número sem interpretação econômica. Para mudar o período da coleta, abra **Catálogo de dados**. Depois de conferir a execução, volte e clique em **Atualizar recorte**. A janela de eventos usa dias UTC e inclui hoje.
 
 ## Como interpretar os dados de Saúde
 
 - **CNES de abril de 2026**. A referência do Ministério da Saúde distribuída pelo Ipea/geobr contém 615.401 registros. Mantivemos 479.574 estabelecimentos sem motivo de desativação registrado na competência, em 5.571 municípios. O filtro usa `co_motivo_desab IS NULL`. São 5.530 hospitais gerais (tipo 05), 1.044 especializados (07) e 43.596 centros de saúde ou UBS (02). O total de estabelecimentos abrange outras categorias, inclusive consultórios. Os tipos selecionados não representam todas as modalidades de assistência hospitalar.
 - Ao selecionar uma UF e uma medida de hospitais, o mapa exibe pontos aproximados. Usamos a origem das coordenadas escolhida pelo geobr, CNES ou geocodebr, e arredondamos para três casas decimais. Pode haver sobreposição, imprecisão ou pontos fora do enquadramento. Para contar, use a tabela. O tom da UF reflete o total estadual. A busca filtra as linhas, os totais do recorte e os pontos.
 - **CNES 2015**. Contagem histórica de 360.177 códigos distintos por município em 5.570 municípios. O arquivo tem tratamento diferente do recorte de 2026. Evite calcular crescimento direto entre essas contagens.
-- **AMS 2005 e 2009**. Em uma dessas bases, solicite a coleta das UFs no Data Hub. Para um município, clique em **Coletar AMS** na linha da cidade no CNES. Depois selecione a base e **Municípios coletados**. O nível municipal usa apenas as cidades já consultadas. A AMS disponibiliza leitos, leitos destinados ao SUS, tomógrafos e estabelecimentos. Veja [indicadores e fontes](conectores.md).
+- **AMS 2005 e 2009**. Em uma dessas bases, solicite a coleta das UFs no Catálogo de dados. Para um município, clique em **Coletar AMS** na linha da cidade no CNES. Depois selecione a base e **Municípios coletados**. O nível municipal usa apenas as cidades já consultadas. A AMS disponibiliza leitos, leitos destinados ao SUS, tomógrafos e estabelecimentos. Veja [indicadores e fontes](conectores.md).
 - **Lote municipal do projeto**. Use **Importar indicadores municipais → Baixar exemplo fictício**. Preencha a fonte e o mês. Revise a amostra antes de gravar. Cada lote tem sua própria competência, autor e resumo SHA-256 dos valores normalizados.
 
 ### Layout dos totais municipais
@@ -68,7 +68,7 @@ O cálculo é determinístico e não carrega fila entre dias. Não estima duraç
 
 ## Catálogo, aplicativos e extensões
 
-Em **Núcleo → Ontology Engine**, um administrador pode criar ou editar tipos, definir o formato dos campos, marcar obrigatoriedade e escolher ações de análise. Alterações de esquema são conferidas contra as entidades já cadastradas. O botão **Relações** permite definir origem e destino de um novo vínculo. Analistas podem localizar duas entidades e ligá-las. O catálogo é compartilhado pela instalação.
+Em **Núcleo → Editor de ontologia**, um administrador pode criar ou editar tipos, definir o formato dos campos, marcar obrigatoriedade e escolher ações de análise. Alterações de esquema são conferidas contra as entidades já cadastradas. O botão **Relações** permite definir origem e destino de um novo vínculo. Analistas podem localizar duas entidades e ligá-las. O catálogo é compartilhado pela instalação.
 
 Use **Exportar JSON** em uma solução para obter seu modelo. Edite `key` e `name`, confira textos e use **Importar extensão do projeto**. O formato `mirante.solution/v1` aceita fontes conhecidas ou `none`, uma lista de ações permitidas e até dez blocos adicionais. Pausa e retomada devem ser oferecidas juntas. A instalação rejeita chaves duplicadas. Ela não carrega scripts ou URLs novos. As aplicações criadas a partir de um modelo são cópias editáveis.
 

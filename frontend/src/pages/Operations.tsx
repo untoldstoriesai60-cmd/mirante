@@ -26,7 +26,7 @@ export default function Operations({ dashboards = false }: { dashboards?: boolea
     {(editor) => <PipelineBuilder editor={editor} />}
   </ViewEditor>;
 
-  return <Page title={dashboards ? "Painéis" : "Workflow Studio"}
+  return <Page title={dashboards ? "Painéis" : "Fluxos de trabalho"}
     subtitle={dashboards ? "Organize indicadores, casos e decisões em painéis pessoais ou da equipe." :
       "Conecte coletas e condições. Revise as decisões antes de aplicar uma ação."}
     actions={project && <>

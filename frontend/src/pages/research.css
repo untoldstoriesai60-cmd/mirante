@@ -1,13 +1,13 @@
 .research {
-  --line: #303538;
-  --soft: #a8b3ba;
-  --surface: #101315;
-  --tint: color-mix(in srgb, var(--brand) 9%, #101315);
+  --line: var(--border);
+  --soft: var(--muted);
+  --surface: var(--panel);
+  --tint: color-mix(in srgb, var(--brand) 9%, var(--panel));
   display: flex;
   flex-direction: column;
   gap: 14px;
   min-width: 0;
-  color: #e1e8e8;
+  color: var(--text);
   font-size: 13px;
   line-height: 1.48;
   container: research / inline-size;
@@ -21,9 +21,9 @@
 .research textarea {
   font-size: 13px;
   max-width: 100%;
-  background: #0a0d0f;
-  border-color: #343a3f;
-  border-radius: 6px;
+  background: var(--panel);
+  border-color: var(--border);
+  border-radius: var(--radius);
 }
 .research select:focus,
 .research input:focus,
@@ -51,7 +51,7 @@
   overflow-wrap: anywhere;
 }
 .rs-flag {
-  color: #fdc16d;
+  color: var(--accent-2);
 }
 .rs-grade {
   white-space: normal;
@@ -62,14 +62,6 @@
 }
 .research a:not(.btn):hover {
   text-decoration: underline;
-}
-.research .btn-primary {
-  background: var(--brand);
-  border-color: var(--brand);
-  color: #0a0b0d;
-}
-.research .btn-primary:hover:enabled {
-  background: white;
 }
 .rs-tabs,
 .rs-head,
@@ -107,7 +99,7 @@
 .rs-panel {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius);
   overflow: hidden;
 }
 .rs-pad {
@@ -149,7 +141,7 @@
   min-height: 36px;
 }
 .research .rs-pending {
-  color: #f3ca85;
+  color: var(--accent-2);
   margin-top: 12px;
 }
 .rs-stats {
@@ -183,8 +175,8 @@
 .rs-strip {
   height: 25px;
   position: relative;
-  background: linear-gradient(0deg, #1c3934, transparent);
-  border-bottom: 1px solid #4b7a75;
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--accent);
 }
 .rs-strip i,
 .rs-strip b {
@@ -192,10 +184,10 @@
   top: 4px;
   bottom: 0;
   width: 2px;
-  background: #62e0c473;
+  background: #76a3c8;
 }
 .rs-strip b {
-  background: #ffbc60;
+  background: #b86412;
   top: 0;
 }
 .rs-strip b:before {
@@ -203,8 +195,8 @@
   display: block;
   width: 7px;
   height: 7px;
-  border-radius: 10px;
-  background: #ffbc60;
+  border-radius: var(--radius);
+  background: #b86412;
   margin: -3px;
 }
 .rs-subhead,
@@ -260,15 +252,15 @@
   border-radius: 4px;
   padding: 7px;
   font-size: 12px;
-  color: #cad5da;
+  color: var(--muted);
 }
 .rs-facets button b {
   font-weight: 550;
-  color: #dde5ea;
+  color: var(--text);
 }
 .rs-facets button:hover,
 .rs-record:hover {
-  background: #1d2224;
+  background: var(--accent-soft);
 }
 .rs-facets button[aria-pressed="true"] {
   background: var(--tint);
@@ -319,13 +311,13 @@
   scrollbar-width: thin;
 }
 .rs-scroll th {
-  background: #191e21;
+  background: var(--panel-2);
   color: var(--soft);
   z-index: 1;
 }
 .rs-scroll td,
 .rs-scroll th {
-  border-color: #272e31;
+  border-color: var(--border);
   padding: 10px;
   max-width: 310px;
   font-size: 12px;
@@ -348,7 +340,7 @@
   cursor: pointer;
 }
 .rs-scroll tr:hover {
-  background: #1c2225;
+  background: var(--panel-2);
 }
 .rs-scroll .chosen {
   background: var(--tint);
@@ -366,10 +358,10 @@
   height: 6px;
   margin-right: 6px;
   background: var(--brand);
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
 .rs-scroll td i.warn {
-  background: #f5bc63;
+  background: #b86412;
 }
 .rs-scroll td i.out {
   background: #849297;
@@ -409,23 +401,23 @@
   font-size: 11px;
   color: var(--brand);
   background: var(--tint);
-  border-radius: 5px;
+  border-radius: var(--radius);
   padding: 3px 7px;
 }
 .rs-tag.warn {
-  color: #fbcb7e;
-  background: #382e1e;
+  color: var(--accent-2);
+  background: #fff5df;
 }
 .rs-tag.out {
-  color: #c9d1da;
-  background: #273039;
+  color: var(--muted);
+  background: var(--panel-2);
 }
 .rs-callout {
   padding: 12px;
-  background: #1b2225;
+  background: var(--panel-2);
   border-left: 2px solid var(--brand);
   font-size: 12px;
-  color: #d6dfe4;
+  color: var(--text);
 }
 .rs-callout span {
   display: block;
@@ -448,7 +440,7 @@
 }
 .rs-answer {
   padding: 16px 18px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--tint);
 }
 .rs-answer p {
@@ -456,11 +448,11 @@
   max-width: 78ch;
 }
 .rs-ref {
-  background: #0b0c10;
+  background: var(--panel);
   font-size: 12px;
   padding: 6px 9px;
-  border: 1px solid #494054;
-  border-radius: 5px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   margin-top: 9px;
 }
 .rs-cases {
@@ -479,10 +471,10 @@
 .rs-grade {
   display: inline-flex;
   gap: 4px;
-  color: #79ddb6;
+  color: var(--ok);
 }
 .rs-grade.miss {
-  color: #ffc37b;
+  color: var(--accent-2);
 }
 @container research (max-width:950px) {
   .rs-ledger {

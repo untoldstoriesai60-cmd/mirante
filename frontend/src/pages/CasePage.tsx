@@ -109,7 +109,7 @@ function CaseView({ id }: { id: string }) {
           </Card>
         </div>
         <div className="stack">
-          <Card title="Decisão" extra={<Link className="btn btn-sm" to={`/copilot?case=${id}`}><BrainCircuit size={14} /> Resumir no Copilot</Link>}>
+          <Card title="Decisão" extra={<Link className="btn btn-sm" to={`/copilot?case=${id}`}><BrainCircuit size={14} /> Resumir no Assistente</Link>}>
             {editable ? (
               <div className="stack">
                 {!item.assignee && <div><Button disabled={busy} variant="primary" onClick={() => act("claim")}>Assumir caso</Button></div>}

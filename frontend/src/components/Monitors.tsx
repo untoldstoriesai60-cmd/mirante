@@ -458,7 +458,7 @@ export function Monitors({ project, compact = false }: { project: Project; compa
         <div className="row gap spread wrap">
           <span className="muted small">
             Confere dados locais após as coletas e a cada 5 minutos com o worker ativo. Configure as coletas no
-            Data Hub ou Node-RED.
+            Catálogo de dados ou Node-RED.
           </span>
           {project.can_edit && !params.has("new") && (
             <Link className="btn btn-primary" to={link(project.id, "&new=1")}>

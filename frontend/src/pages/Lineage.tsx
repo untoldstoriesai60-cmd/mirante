@@ -38,9 +38,9 @@ export default function Lineage() {
       <SeriesEntity indicators={[indicator]} entity={entity} change={(entity) => setParams({ indicator, entity })} />
       {analyst && indicator && <Link className="btn" to={`/nucleo/monitores?new=1&${qs}`}>Monitorar série</Link>}
       {day && <Link className="btn" to={`/nucleo/linhagem?${qs}`}>Mais recente</Link>}
-      <Link className="btn" to="/data">Data Hub</Link>
+      <Link className="btn" to="/data">Catálogo de dados</Link>
     </div></Card>
-    {!indicator && !indicators.loading && <Empty>Importe uma série ou colete dados no Data Hub para começar.</Empty>}
+    {!indicator && !indicators.loading && <Empty>Importe uma série ou colete dados no Catálogo de dados para começar.</Empty>}
     {result.loading && !data && <Loading />}
     {data && <>
       <div className="lineage">
@@ -57,7 +57,7 @@ export default function Lineage() {
           {data.point ? <>
             <span className="stat-value">{fmt(data.point.value, 8)} {series?.unit}</span>
             <small>{fmtDate(data.point.date)}</small>
-            <div className="row gap wrap"><Link to={`/analytics?${qs}`}>Analytics</Link><Link to={`/copilot?${qs}`}>Copilot</Link>
+            <div className="row gap wrap"><Link to={`/analytics?${qs}`}>Análise de séries</Link><Link to={`/copilot?${qs}`}>Assistente</Link>
               <Link to={`/ia/avaliacoes?${qs}`}>Testar busca</Link></div>
           </> : <span className="muted">Sem dados. Confira a entidade selecionada.</span>}
         </section>

@@ -13,9 +13,9 @@ const STYLE: cytoscape.StylesheetJson = [
   {
     selector: "node",
     style: {
-      "background-color": "data(color)", label: "data(label)", color: "#d4d4d4", "font-size": 9,
-      "text-valign": "bottom", "text-margin-y": 4, width: 16, height: 16, "border-width": 1.5, "border-color": "#000000",
-      "text-outline-color": "#000000", "text-outline-width": 2, "min-zoomed-font-size": 9,
+      "background-color": "data(color)", label: "data(label)", color: "#e6eef6", "font-family": "IBM Plex Sans", "font-size": 11,
+      "text-valign": "bottom", "text-margin-y": 4, width: 16, height: 16, "border-width": 1.5, "border-color": "#112336",
+      "text-outline-color": "#112336", "text-outline-width": 2, "min-zoomed-font-size": 9,
     },
   },
   { selector: "node[type = 'pais'], node[type = 'regiao']", style: { width: 26, height: 26, "font-size": 11 } },
@@ -25,8 +25,8 @@ const STYLE: cytoscape.StylesheetJson = [
   {
     selector: "edge",
     style: {
-      width: 1, "line-color": "#3a3a3a", "curve-style": "bezier", "target-arrow-shape": "triangle",
-      "target-arrow-color": "#3a3a3a", "arrow-scale": 0.6, label: "", "font-size": 7, color: "#7a7a7a",
+      width: 1, "line-color": "#5c7891", "curve-style": "bezier", "target-arrow-shape": "triangle",
+      "target-arrow-color": "#5c7891", "arrow-scale": 0.6, label: "", "font-size": 7, color: "#d6e4f1",
     },
   },
   { selector: "edge.path", style: { "line-color": "#f59e0b", "target-arrow-color": "#f59e0b", width: 3 } },
@@ -90,11 +90,14 @@ export default function KnowledgeGraph() {
     cy.current = cytoscape({ container: box.current, style: STYLE, wheelSensitivity: 0.3, minZoom: 0.1, maxZoom: 4 });
     cy.current.on("tap", "node", (e) => select(e.target.id()));
     cy.current.on("dbltap", "node", (e) => expand(e.target.id()));
+    const resize = new ResizeObserver(() => cy.current?.resize());
+    resize.observe(box.current);
     const focus = params.get("focus");
     if (focus) {
       expand(focus).then(() => select(focus));
     } else loadOverview();
     return () => {
+      resize.disconnect();
       cy.current?.destroy();
       cy.current = null;
     };
@@ -147,7 +150,7 @@ export default function KnowledgeGraph() {
     <div className="graph-layout">
       <div className="graph-canvas">
         <div ref={box} style={{ position: "absolute", inset: 0 }} />
-        <LayerPanel title="Knowledge Graph">
+        <LayerPanel title="Grafo de relações">
           <div className="row gap-sm">
             <input className="grow" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && search()} placeholder="Focar em entidade…" />
             <Button small title="Focar em entidade" onClick={search}><Search size={13} /></Button>
@@ -215,8 +218,8 @@ export default function KnowledgeGraph() {
         </Card>
         <Card title="Cypher (Apache AGE)" extra={<Badge color={status.data?.database.age ? "#22c55e" : "#737373"}>{status.data?.database.age ? "ativo" : "indisponível"}</Badge>}>
           <div className="stack">
-            <textarea className="mono" rows={4} value={cypher} onChange={(e) => setCypher(e.target.value)} />
-            <span className="muted small">Somente leitura. Retorne uma única expressão (use um mapa). Sincronize o grafo em Governance.</span>
+            <textarea aria-label="Consulta Cypher" className="mono" rows={4} value={cypher} onChange={(e) => setCypher(e.target.value)} />
+            <span className="muted small">Somente leitura. Retorne uma única expressão (use um mapa). Sincronize o grafo em Governança.</span>
             <Button small onClick={runCypher} disabled={!status.data?.database.age}>Executar</Button>
             {cypherOut && <pre className="code">{JSON.stringify(cypherOut.slice(0, 50), null, 2)}</pre>}
           </div>

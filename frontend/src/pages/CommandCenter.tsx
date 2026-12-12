@@ -28,7 +28,7 @@ export default function CommandCenter() {
     return {
       xAxis: { type: "category", data: d.map((x) => x.uf), ...axisStyle },
       yAxis: { type: "value", ...axisStyle },
-      series: [{ type: "bar", data: d.map((x) => x.focos), itemStyle: { color: "#f97316", borderRadius: [4, 4, 0, 0] } }],
+      series: [{ type: "bar", data: d.map((x) => x.focos), itemStyle: { color: "#b15b20", borderRadius: [4, 4, 0, 0] } }],
     };
   }, [summary.data]);
 
@@ -50,7 +50,7 @@ export default function CommandCenter() {
   const empty = s && s.counts.observacoes === 0 && s.counts.eventos === 0;
   return (
     <Page
-      title="Command Center"
+      title="Visão nacional"
       subtitle="Panorama estratégico do Brasil a partir de fontes públicas, atualizado no seu computador."
       actions={canAnalyze && <Button disabled={busy} variant="primary" onClick={runPipeline}><Play size={15} /> Atualizar todas as fontes</Button>}
     >
@@ -58,8 +58,8 @@ export default function CommandCenter() {
       {requested && <Link to="/data?view=runs" role="status">Pipeline solicitado · Acompanhar as coletas →</Link>}
       <Triage />
       {empty && (
-        <div className="error-box" style={{ color: "#fde68a", background: "rgba(245,158,11,.08)", borderColor: "rgba(245,158,11,.35)" }}>
-          A base pública ainda não tem dados coletados. Consulte o <Link to="/data">Data Hub</Link>.
+        <div className="reference-note">
+          Ainda não há coletas. Consulte as fontes disponíveis no <Link to="/data">Catálogo de dados</Link>.
         </div>
       )}
       {!s ? (
@@ -74,25 +74,25 @@ export default function CommandCenter() {
                 value={`${k.unit === "R$" ? "R$ " : ""}${k.key === "ibge.populacao" ? fmtCompact(k.value) : fmt(k.value)}${k.unit && k.unit !== "R$" && k.key !== "ibge.populacao" ? ` ${k.unit}` : ""}`}
                 hint={
                   <span className="row gap-sm">
-                    {k.delta != null && k.delta !== 0 && (k.delta > 0 ? <ArrowUpRight size={13} color="#f59e0b" /> : <ArrowDownRight size={13} color="#2dd4bf" />)}
+                    {k.delta != null && k.delta !== 0 && (k.delta > 0 ? <ArrowUpRight size={13} color="var(--accent-2)" /> : <ArrowDownRight size={13} color="var(--ok)" />)}
                     {k.source} · {fmtDate(k.date)}
                   </span>
                 }
               />
             ))}
-            <Stat label="Focos de calor (7 dias)" value={fmtCompact(s.counts.focos_7d)} hint="INPE" accent="#f97316" />
-            <Stat label="Sismos M4.5+ (30 dias)" value={fmtCompact(s.counts.sismos_30d)} hint="USGS · mundo" accent="#a78bfa" />
-            <Stat label="Entidades na ontologia" value={fmtCompact(s.counts.entidades)} hint={`${fmtCompact(s.counts.relacoes)} relações`} accent="#e5e5e5" />
-            <Stat label="Eventos monitorados" value={fmtCompact(s.counts.eventos)} hint={`${s.counts.eventos_naturais} naturais · ${s.counts.noticias} notícias`} accent="#f472b6" />
+            <Stat label="Focos de calor (7 dias)" value={fmtCompact(s.counts.focos_7d)} hint="INPE" />
+            <Stat label="Sismos M4.5+ (30 dias)" value={fmtCompact(s.counts.sismos_30d)} hint="USGS · mundo" />
+            <Stat label="Entidades na ontologia" value={fmtCompact(s.counts.entidades)} hint={`${fmtCompact(s.counts.relacoes)} relações`} />
+            <Stat label="Eventos monitorados" value={fmtCompact(s.counts.eventos)} hint={`${s.counts.eventos_naturais} naturais · ${s.counts.noticias} notícias`} />
           </div>
 
           <div className="grid g-main">
-            <Card title="Situação territorial" extra={<Link to="/geo">abrir Geo Intelligence →</Link>} pad={false}>
+            <Card title="Situação territorial" extra={<Link to="/geo">Abrir mapa de eventos →</Link>} pad={false}>
               <div style={{ height: 420 }}>
                 <MiniMap />
               </div>
             </Card>
-            <Card title="Ativos mais expostos" extra={<Link to="/scenarios">Scenario Lab →</Link>}>
+            <Card title="Ativos mais expostos" extra={<Link to="/scenarios">Cenários →</Link>}>
               {risks.error ? <ErrorBox error={risks.error} /> : !risks.data ? <Loading /> : !risks.data.some((r) => r.score != null) ?
                 <Empty>Sem dados recentes para estimar o risco. <Link to="/data">Consultar fontes</Link></Empty> : (
                 <div className="list">
@@ -112,9 +112,9 @@ export default function CommandCenter() {
 
           <div className="grid g2">
             <Card title="Focos de calor por UF — últimos 7 dias">
-              {s.focos_por_uf.length ? <EChart option={firesOption} height={260} /> : <Empty>Rode o conector INPE no Data Hub.</Empty>}
+              {s.focos_por_uf.length ? <EChart option={firesOption} height={260} /> : <Empty>Rode o conector INPE no Catálogo de dados.</Empty>}
             </Card>
-            <Card title="Últimas coletas" extra={<Link to="/data">Data Hub →</Link>}>
+            <Card title="Últimas coletas" extra={<Link to="/data">Catálogo de dados →</Link>}>
               {s.ultimas_coletas.length === 0 ? <Empty>Nenhuma coleta executada ainda.</Empty> : (
                 <div className="list">
                   {s.ultimas_coletas.map((c) => (

@@ -105,7 +105,7 @@ export default function Contracts() {
     </Empty></Card>}
     {data && data.states.length > 0 && totals && <>
       <div className="grid g3 pncp-stats">
-        <Stat label={`Valor global · ${location}`} value={fmtBRL(totals.valor_global)} accent="var(--brand)" hint="Soma das publicações de despesa" />
+        <Stat label={`Valor global · ${location}`} value={fmtBRL(totals.valor_global)} hint="Soma das publicações de despesa" />
         <Stat label="Publicações" value={fmtInt(totals.registros)} hint={`${fmtDate(data.day)} · receitas excluídas`} />
         <Stat label={state ? "Municípios identificados" : "UFs com publicações"}
           value={state ? state.municipios.filter((c) => c.ibge).length : data.states.filter((s) => s.registros).length}

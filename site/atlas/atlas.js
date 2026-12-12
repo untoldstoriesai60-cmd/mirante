@@ -10,7 +10,7 @@
     metric = el("medida"),
     rule = el("regra");
   const params = new URLSearchParams(location.search);
-  const tones = ["#b0d4c7", "#7cb5a6", "#4f9987", "#267060", "#103d35"];
+  const tones = ["#bdd5e8", "#82afcf", "#548ebd", "#23618f", "#173e61"];
   const area = el("malha");
   let data, states, paths, rows;
   const integer = (n) => n.toLocaleString("pt-BR");

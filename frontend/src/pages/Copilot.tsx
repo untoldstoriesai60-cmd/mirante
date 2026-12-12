@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Send, Square } from "lucide-react";
+import { ArrowUpRight, Send, Square } from "lucide-react";
 import { api } from "../lib/api";
 import { useAsync } from "../lib/hooks";
 import { Badge, Button, Page } from "../components/ui";
@@ -101,7 +101,7 @@ function Chat({ caseId, indicator, entity }: { caseId: string | null; indicator:
 
   return (
     <Page
-      title="AI Copilot"
+      title="Assistente de pesquisa"
       subtitle={caseId ? "Confira as evidências e revise a análise antes de decidir." : "Confira os registros citados antes de usar uma conclusão do modelo."}
       actions={
         <><Link className="btn btn-sm" to="/ia/laboratorio">Laboratório de IA</Link>
@@ -127,14 +127,17 @@ function Chat({ caseId, indicator, entity }: { caseId: string | null; indicator:
             {!msgs.length && <Button onClick={() => ask("Resuma a evolução desta série e cite as datas e os valores disponíveis.")}>Resumir série</Button>}
           </div>}
           {!caseId && !indicator && msgs.length === 0 && (
-            <div className="stack" style={{ maxWidth: 760 }}>
-              <span className="muted">
-                O copiloto recupera entidades, indicadores e eventos da base local (RAG) e responde com o modelo configurado.
-                {!status.data?.online && " Sem o modelo, a consulta lista as evidências encontradas na base local."}
-              </span>
+            <div className="research-start">
+              <h2>Consultar a base local</h2>
+              <p className="muted">
+                {status.data?.online
+                  ? "O assistente usa entidades, indicadores e eventos da instalação para responder com o modelo local."
+                  : "Com o modelo desligado, a consulta retorna as evidências disponíveis e suas fontes."}
+              </p>
+              <h3>Exemplos de consulta</h3>
               <div className="suggestions">
                 {SUGGESTIONS.map((s) => (
-                  <button key={s} className="btn btn-sm suggestion" onClick={() => ask(s)}>{s}</button>
+                  <button key={s} className="suggestion" onClick={() => ask(s)}>{s}<ArrowUpRight size={16}/></button>
                 ))}
               </div>
             </div>
@@ -152,7 +155,8 @@ function Chat({ caseId, indicator, entity }: { caseId: string | null; indicator:
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(input); } }}
-            placeholder="Pergunte sobre infraestrutura, economia, clima, riscos… (Enter envia, Shift+Enter quebra linha)"
+            aria-label="Pergunta à base local"
+            placeholder="Digite sua pergunta. Use Shift + Enter para mudar de linha."
           />
           {busy ? (
             <Button variant="danger" onClick={() => abort.current?.abort()}><Square size={15} /> Parar</Button>

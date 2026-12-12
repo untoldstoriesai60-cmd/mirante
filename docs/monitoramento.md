@@ -5,7 +5,7 @@ O exemplo usa pregões eletrônicos do Pará. Também funciona com focos de calo
 ## Do pregão ao alerta
 
 1. Em **Núcleo → Monitores → Novo monitor**, escolha um projeto. Use o nome *Manutenção no Pará*, tipo *Pregões eletrônicos*, UF *PA*, palavra *manutenção* e mínimo de *2* mudanças. Deixe o período livre e o raio vazio. Inicie o monitor.
-2. Abra **Núcleo → Data Hub → PNCP — Pregões eletrônicos**. Informe a UF `PA` e o horizonte de `20` dias. Clique em **Coletar**, aguarde o fim da execução e confira o resultado em **Ver pregões**. O volume depende da data.
+2. Abra **Núcleo → Catálogo de dados → PNCP — Pregões eletrônicos**. Informe a UF `PA` e o horizonte de `20` dias. Clique em **Coletar**, aguarde o fim da execução e confira o resultado em **Ver pregões**. O volume depende da data.
 3. Em **Monitores**, clique em **Histórico**. A primeira leitura é a referência, inclusive quando vazia. O monitor confere novamente os dados locais após cada lote processado pela fila. Use **Verificar** para antecipar uma conferência. Uma coleta idêntica mantém a versão anterior.
 4. Abra **Comparar versões**. Confira o prazo, a situação e a descrição na fonte oficial. Ao **Iniciar análise** ou **Encerrar alerta**, informe uma justificativa. O histórico guarda autor e horário. **Apenas pendentes** inclui alertas abertos e em análise.
 5. Para escolher dois momentos, selecione o monitor e abra **Comparar por data e hora**. Os campos usam o fuso do navegador. Cada lado corresponde à última versão registrada até aquele instante. A consulta exibe as diferenças em grupos de 30. Para recuperar um valor que mudou e depois voltou ao original, consulte também as revisões intermediárias.

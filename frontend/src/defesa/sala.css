@@ -3,18 +3,18 @@
   max-width: 100%;
   min-width: 0;
   container-type: inline-size;
-  color-scheme: dark;
-  --bg: #0b1117;
-  --panel: #101820;
-  --line: #273441;
-  --soft: #a6b6c6;
-  --mint: #6fe1c8;
-  --sky: #65c9fa;
-  --hot: #ff986a;
-  --amber: #f0c675;
-  --ink: #ebf1f7;
+  color-scheme: light;
+  --bg: #f2f5f8;
+  --panel: #fff;
+  --line: #d4dde5;
+  --soft: #526578;
+  --mint: #15578e;
+  --sky: #15578e;
+  --hot: #aa342b;
+  --amber: #88510e;
+  --ink: #152638;
   font:
-    13px/1.45 "Inter",
+    13px/1.45 "IBM Plex Sans",
     system-ui,
     sans-serif;
   color: var(--ink);
@@ -27,7 +27,7 @@
 .shell {
   border: 1px solid var(--line);
   background: var(--bg);
-  border-radius: 10px;
+  border-radius: 3px;
   overflow: hidden;
 }
 h2,
@@ -64,11 +64,11 @@ svg {
 .times button,
 .code {
   font:
-    11px/1.3 ui-monospace,
+    12px/1.3 "IBM Plex Sans",
     "SFMono-Regular",
     Consolas,
     monospace;
-  letter-spacing: 0.05em;
+  letter-spacing: 0;
 }
 small,
 .caption,
@@ -83,10 +83,10 @@ small {
 button,
 select {
   appearance: none;
-  border: 1px solid #324250;
-  background: #17222d;
+  border: 1px solid #acbac7;
+  background: #fff;
   color: var(--ink);
-  border-radius: 6px;
+  border-radius: 3px;
   min-width: 0;
   font: inherit;
   font-size: 12px;
@@ -103,8 +103,8 @@ button {
   padding: 6px 10px;
 }
 button:hover:not(:disabled) {
-  background: #263847;
-  border-color: #476477;
+  background: #e7f1fa;
+  border-color: #acbac7;
 }
 button:disabled {
   opacity: 0.53;
@@ -117,15 +117,15 @@ button:disabled {
 button.primary {
   background: var(--mint);
   border-color: transparent;
-  color: #072720;
+  color: #fff;
   font-weight: 650;
 }
 button.primary:hover:not(:disabled) {
-  background: #93eed9;
+  background: #103f6a;
 }
 .primary:disabled {
-  background: #254640;
-  color: #cee6e2;
+  background: #e7f1fa;
+  color: #152638;
 }
 .row,
 .actions,
@@ -177,8 +177,8 @@ nav,
 }
 .badge {
   color: var(--amber);
-  background: #322b1e;
-  border: 1px solid #5a4725;
+  background: #fff3e1;
+  border: 1px solid #ebcf9e;
   text-transform: uppercase;
   padding: 4px 7px;
   border-radius: 4px;
@@ -208,7 +208,7 @@ nav button:hover:not(:disabled) {
 }
 .toggle {
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 3px;
   gap: 1px;
   padding: 2px;
   margin: 5px 0;
@@ -222,7 +222,7 @@ nav button:hover:not(:disabled) {
 }
 .toggle button[aria-pressed="true"] {
   color: var(--mint);
-  background: #173532;
+  background: #e7f1fa;
 }
 .stats,
 .compare {
@@ -246,8 +246,11 @@ nav button:hover:not(:disabled) {
   font-weight: 550;
   letter-spacing: -0.04em;
 }
-.tint,
 .safe {
+  --tone: #18684a;
+}
+.chart .safe,
+.tint {
   --tone: var(--mint);
 }
 .partial {
@@ -300,7 +303,7 @@ em,
   justify-content: stretch;
   align-content: center;
   color: var(--soft);
-  background: #101922;
+  background: #fff;
   border-color: var(--line);
   font-size: 11px;
 }
@@ -315,19 +318,19 @@ em,
 .code {
   color: var(--tone);
   margin-right: 4px;
-  background: #0a1015;
+  background: #f2f5f8;
   border-radius: 3px;
   padding: 2px 5px;
   border: 1px solid var(--tone);
 }
 .shelter[aria-pressed="true"] {
   border-color: var(--mint);
-  background: #192f34;
+  background: #e7f1fa;
 }
 .meter {
   display: block;
   position: relative;
-  background: #2b3945;
+  background: #d4dde5;
   border-radius: 2px;
   overflow: hidden;
   height: 3px;
@@ -341,6 +344,15 @@ em,
 .caption {
   text-align: center;
   font-size: 11px;
+}
+.chart {
+  --mint: #7bd4bf;
+  --sky: #85c9f3;
+  --hot: #ff996e;
+  --amber: #ffda8d;
+  --ink: #fff;
+  --soft: #c8d8e6;
+  color: var(--ink);
 }
 .chart,
 .scene {
@@ -420,7 +432,7 @@ em,
   border-radius: 4px;
   padding: 3px 6px;
   box-shadow: 0 1px 7px #0006;
-  font: 550 11.5px/1.2 system-ui;
+  font: 550 12px/1.2 "IBM Plex Sans", sans-serif;
 }
 .marker:hover b,
 .marker[aria-pressed="true"] b {
@@ -473,7 +485,7 @@ em,
 .layerbar button[aria-pressed="true"] {
   background: #15384b;
   color: #98dfff;
-  border-color: #417898;
+  border-color: #15578e;
 }
 .north {
   right: 20px;
@@ -560,14 +572,14 @@ select {
   appearance: auto;
   width: 100%;
   padding: 6px 4px;
-  background: #0c131b;
+  background: #f2f5f8;
 }
 .preview {
   font-size: 11.5px;
 }
 summary {
   font-size: 12px;
-  color: #bdcfe0;
+  color: #526578;
   cursor: pointer;
 }
 details {
@@ -581,9 +593,9 @@ details {
 .incident,
 .error,
 .success {
-  background: #14262a;
-  border-block: 1px solid #28464b;
-  color: #deefee;
+  background: #e7f1fa;
+  border-block: 1px solid #acbac7;
+  color: #152638;
   gap: 10px;
   padding: 11px 16px;
   font-size: 12.5px;
@@ -594,8 +606,8 @@ details {
   white-space: nowrap;
 }
 .error {
-  color: #ffbea6;
-  background: #452c27;
+  color: #aa342b;
+  background: #ffede9;
 }
 .success {
   color: var(--mint);
@@ -609,7 +621,7 @@ details {
 }
 
 .clock {
-  background: #0f171f;
+  background: #f2f5f8;
   padding: 12px 15px;
 }
 .controls {
@@ -634,13 +646,13 @@ input[type="range"] {
   display: grid;
   grid-template-columns: 110px repeat(9, minmax(62px, 1fr));
   min-width: 668px;
-  border-top: 1px solid #24313a;
+  border-top: 1px solid #d4dde5;
   align-items: stretch;
 }
 .track > span {
   position: sticky;
   left: 0;
-  background: #0f171f;
+  background: #f2f5f8;
   z-index: 2;
   padding: 6px 0;
   font-size: 12px;
@@ -650,7 +662,7 @@ input[type="range"] {
 .track button:hover:not(:disabled) {
   position: relative;
   border: 0;
-  border-left: 1px solid #28333b;
+  border-left: 1px solid #d4dde5;
   background: transparent;
   isolation: isolate;
   padding: 3px;
@@ -659,14 +671,14 @@ input[type="range"] {
   font-size: 11.5px;
 }
 .track button[aria-pressed="true"] {
-  background: #6fe1c81a;
+  background: #e7f1fa;
   box-shadow:
     inset 1px 0 var(--mint),
     inset -1px 0 var(--mint);
   color: var(--mint);
 }
 .track button:hover:not(:disabled) {
-  background: #294047;
+  background: #e7f1fa;
 }
 .times button {
   letter-spacing: 0;
@@ -674,7 +686,7 @@ input[type="range"] {
 }
 .times button[aria-pressed="true"] {
   background: var(--mint);
-  color: #081a19;
+  color: #fff;
 }
 .track i {
   position: absolute;
@@ -695,7 +707,7 @@ input[type="range"] {
 }
 .sheet p,
 .report span {
-  color: #bbcad8;
+  color: #526578;
 }
 .sheet p {
   margin: 10px 0 15px;

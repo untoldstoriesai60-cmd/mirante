@@ -40,11 +40,11 @@ function bandOption(title: string, meses: number[], b: Band, unit: string, color
   const lower = b.p10;
   const width = b.p90.map((v, i) => v - lower[i]);
   return {
-    title: { text: title, textStyle: { color: "#d4d4d4", fontSize: 13 }, left: 0 },
+    title: { text: title, textStyle: { color: "#293d51", fontSize: 13 }, left: 0 },
     tooltip: { trigger: "axis" },
     grid: { left: 44, right: 16, top: 40, bottom: 30 },
     xAxis: { type: "category", data: meses.map((m) => `m${m}`), ...axisStyle },
-    yAxis: { type: "value", scale: true, axisLabel: { color: "#8f8f8f", formatter: `{value}${unit}` }, axisLine: axisStyle.axisLine, splitLine: axisStyle.splitLine },
+    yAxis: { type: "value", scale: true, axisLabel: { color: "#526578", formatter: `{value}${unit}` }, axisLine: axisStyle.axisLine, splitLine: axisStyle.splitLine },
     series: [
       { type: "line", data: lower, stack: "band", lineStyle: { opacity: 0 }, symbol: "none", name: "p10" },
       { type: "line", data: width, stack: "band", lineStyle: { opacity: 0 }, symbol: "none", areaStyle: { color, opacity: 0.18 }, name: "faixa p10–p90", tooltip: { show: false } },
@@ -124,15 +124,15 @@ function Macro(props: Panel<MacroResult>) {
               {res.referencias ? Object.entries(res.referencias).map(([key, ref]) => (
                 <div className="list-item small wrap" key={key}>
                   <span>{ref.indicator} · {fmt(res.base[key])}</span>
-                  {ref.date ? <span>{fmtDate(ref.date)}</span> : <Badge color="#fbbf24">Valor de exemplo</Badge>}
+                  {ref.date ? <span>{fmtDate(ref.date)}</span> : <Badge color="#8d5015">Valor de exemplo</Badge>}
                 </div>
               )) : <span className="muted">Simulação antiga sem registro das fontes.</span>}
             </Card>
             <div className="grid g4">
               <Stat label="IPCA 12m base" value={`${fmt(res.base.ipca_12m)}%`} />
-              <Stat label={`IPCA ao fim (central)`} value={`${fmt(res.ipca.central.at(-1))}%`} hint={`p10 ${fmt(res.ipca.p10.at(-1))} · p90 ${fmt(res.ipca.p90.at(-1))}`} accent="#f59e0b" />
-              <Stat label="PIB ao fim (central)" value={`${fmt(res.pib.central.at(-1))}%`} hint={`base ${fmt(res.base.pib_crescimento)}%`} accent="#e5e5e5" />
-              <Stat label="Selic / Dólar projetados" value={`${fmt(res.selic_projetada)}% · R$ ${fmt(res.dolar_projetado)}`} accent="#a78bfa" />
+              <Stat label={`IPCA ao fim (central)`} value={`${fmt(res.ipca.central.at(-1))}%`} hint={`p10 ${fmt(res.ipca.p10.at(-1))} · p90 ${fmt(res.ipca.p90.at(-1))}`} />
+              <Stat label="PIB ao fim (central)" value={`${fmt(res.pib.central.at(-1))}%`} hint={`base ${fmt(res.base.pib_crescimento)}%`} />
+              <Stat label="Selic / Dólar projetados" value={`${fmt(res.selic_projetada)}% · R$ ${fmt(res.dolar_projetado)}`} />
             </div>
             <div className="grid g2">
               <Card><EChart option={bandOption("Inflação (IPCA 12m, %)", res.meses, res.ipca, "%", "#f59e0b")} /></Card>
@@ -177,8 +177,8 @@ function Logistics(props: Panel<LogResult>) {
         {!res ? <Card><span className="muted">Selecione portos ou corredores e veja quais UFs perdem a rota mais curta até um porto.</span></Card> : (
           <>
             <div className="grid g3">
-              <Stat label="UFs afetadas" value={res.ufs_afetadas.length} accent="#f59e0b" />
-              <Stat label="UFs sem acesso a porto" value={res.ufs_isoladas} accent="#ef4444" />
+              <Stat label="UFs afetadas" value={res.ufs_afetadas.length} />
+              <Stat label="UFs sem acesso a porto" value={res.ufs_isoladas} />
               <Stat label="Componentes da rede" value={`${res.componentes_antes} → ${res.componentes_depois}`} />
             </div>
             <Card title="Impacto por UF">
@@ -218,7 +218,7 @@ function Fires(props: Panel<FireResult>) {
     return {
       xAxis: { type: "category", name: "ativos acima do limiar", data: keys, ...axisStyle },
       yAxis: { type: "value", name: "simulações", ...axisStyle },
-      series: [{ type: "bar", data: keys.map((k) => counts[k]), itemStyle: { color: "#f97316" } }],
+      series: [{ type: "bar", data: keys.map((k) => counts[k]), itemStyle: { color: "#b15b20" } }],
     };
   }, [res]);
   return (
@@ -233,13 +233,13 @@ function Fires(props: Panel<FireResult>) {
       </Card>}
       <div className="stack">
         <ErrorBox error={error} />
-        {!res ? <Card><span className="muted">Rode o conector INPE no Data Hub e depois simule cenários de agravamento.</span></Card> : res.aviso ? (
+        {!res ? <Card><span className="muted">Rode o conector INPE no Catálogo de dados e depois simule cenários de agravamento.</span></Card> : res.aviso ? (
           <Card><p>{res.aviso}</p><Link to="/data">Verificar coletas</Link></Card>
         ) : (
           <>
             <div className="grid g3">
               <Stat label="Ativos acima do limiar hoje" value={res.ativos_acima_limiar_base} />
-              <Stat label="Média no cenário" value={fmt(res.ativos_acima_limiar_media)} accent="#f97316" />
+              <Stat label="Média no cenário" value={fmt(res.ativos_acima_limiar_media)} />
               <Stat label="Simulações" value={res.distribuicao.length} />
             </div>
             <div className="grid g2">
@@ -249,7 +249,7 @@ function Fires(props: Panel<FireResult>) {
                   {res.ativos.slice(0, 10).map((a) => (
                     <div key={a.id} className="list-item small">
                       <Link to={`/entity/${encodeURIComponent(a.id)}`} className="ellipsis">{a.name}</Link>
-                      <span className="row gap-sm"><span className="muted">{fmt(a.score_base, 0)} → {fmt(a.score_estressado, 0)}</span><Badge color="#f97316">{(a.prob_acima_limiar * 100).toFixed(0)}%</Badge></span>
+                      <span className="row gap-sm"><span className="muted">{fmt(a.score_base, 0)} → {fmt(a.score_estressado, 0)}</span><Badge color="#b15b20">{(a.prob_acima_limiar * 100).toFixed(0)}%</Badge></span>
                     </div>
                   ))}
                 </div>
@@ -280,7 +280,7 @@ export default function ScenarioLab() {
   };
 
   return (
-    <Page title="Scenario Lab" subtitle="Simulação de cenários macroeconômicos, logísticos e ambientais com premissas explícitas e reprodutíveis.">
+    <Page title="Cenários" subtitle="Simulação de cenários macroeconômicos, logísticos e ambientais com premissas explícitas e reprodutíveis.">
       <ErrorBox error={saved.error ?? previous.error} />
       <div className="tabs">
         {(Object.keys(labels) as Kind[]).map((key) => (

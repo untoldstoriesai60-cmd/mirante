@@ -1,6 +1,7 @@
 @font-face {
-  font-family: Instrument;
-  src: url(../assets/fonts/instrument-sans-latin-400-normal.woff2) format("woff2");
+  font-family: "IBM Plex Sans";
+  src: url(../assets/fonts/plex-sans.woff2) format("woff2");
+  font-weight: 100 700;
   font-display: swap;
 }
 * {
@@ -10,15 +11,15 @@
   display: none !important;
 }
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   font:
-    15px/1.55 system-ui,
+    15px/1.55 "IBM Plex Sans",
     sans-serif;
-  background: #090c0d;
-  color: #f2f6f4;
-  --accent: #6ce3c2;
-  --line: #2b3637;
-  --soft: #b1bfc0;
+  background: #f2f5f8;
+  color: #152638;
+  --accent: #15578e;
+  --line: #d4dde5;
+  --soft: #526578;
 }
 body {
   margin: auto;
@@ -54,7 +55,7 @@ header a:first-child {
 }
 header img {
   background: white;
-  border-radius: 5px;
+  border-radius: 3px;
 }
 .over,
 header span,
@@ -63,12 +64,12 @@ a,
   color: var(--accent);
 }
 .over {
-  font: 12px/1.5 monospace;
-  letter-spacing: 0.08em;
+  font-size: 13px;
+  letter-spacing: .03em;
 }
 h1 {
   font:
-    400 clamp(33px, 5vw, 55px)/1.1 Instrument,
+    550 clamp(28px, 3vw, 40px)/1.1 "IBM Plex Sans",
     system-ui;
   letter-spacing: -0.04em;
   margin: 12px 0;
@@ -82,9 +83,9 @@ p {
 .summary,
 .panel {
   display: grid;
-  background: #111718;
+  background: #fff;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 3px;
   margin: 16px 0;
 }
 .filters,
@@ -99,18 +100,18 @@ input,
 select,
 button {
   padding: 10px 12px;
-  background: #0a0d0e;
-  border: 1px solid #364443;
-  border-radius: 6px;
-  font: 14px system-ui;
-  color: white;
+  background: #fff;
+  border: 1px solid #acbac7;
+  border-radius: 3px;
+  font: 14px "IBM Plex Sans";
+  color: #152638;
   min-width: 0;
   width: 100%;
   height: 40px;
 }
 button {
   background: var(--accent);
-  color: #09251d;
+  color: #fff;
   width: auto;
   cursor: pointer;
   font-weight: 600;
@@ -156,8 +157,8 @@ select {
   letter-spacing: -0.045em;
 }
 .summary div:first-child {
-  background: #15332c;
-  border-radius: 11px 0 0 11px;
+  background: #e7f1fa;
+  border-radius: 3px;
   color: var(--accent);
 }
 h2 {
@@ -174,9 +175,9 @@ h2 {
 }
 .strip {
   height: 37px;
-  background: linear-gradient(#101718, #182a29);
+  background: #edf2f6;
   position: relative;
-  border-bottom: 1px solid #54706d;
+  border-bottom: 1px solid #95a8b8;
 }
 .strip i,
 .strip b {
@@ -184,7 +185,7 @@ h2 {
   width: 2px;
   bottom: 0;
   height: 70%;
-  background: #9bddcf8a;
+  background: #5797c5;
 }
 .strip b {
   background: var(--accent);
@@ -196,7 +197,7 @@ h2 {
   display: block;
   width: 9px;
   height: 9px;
-  border-radius: 10px;
+  border-radius: 3px;
   background: var(--accent);
   margin: -4px -3px;
 }
@@ -216,7 +217,7 @@ table {
 th {
   position: sticky;
   top: 0;
-  background: #1b2426;
+  background: #edf2f6;
 }
 td,
 th {
@@ -269,7 +270,7 @@ td small {
     grid-column: 1/-1;
   }
   .summary div:first-child {
-    border-radius: 11px 0 0 0;
+    border-radius: 3px;
   }
   .summary div:last-child {
     border-top: 1px solid var(--line);
