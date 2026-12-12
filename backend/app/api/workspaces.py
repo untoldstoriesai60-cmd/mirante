@@ -1,6 +1,8 @@
 """Consultas para as áreas de trabalho da mesma instância do Mirante."""
 
-from datetime import UTC, date, datetime, time, timedelta
+from collections import defaultdict
+from datetime import date, timedelta
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
@@ -8,10 +10,21 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from ..auth import User, require
+from ..connectors.pncp import yesterday
 from ..db import get_db
-from ..models import Event, Indicator, IngestionRun, Observation, Project, SavedView, SourceRecord, utcnow
-from ..seed.base_data import UFS
+from ..models import (
+    Event,
+    Incident,
+    Indicator,
+    IngestionRun,
+    Observation,
+    Project,
+    SavedView,
+    SourceRecord,
+    utcnow,
+)
 from ..services import copilot, incidents, provenance
+from ..services.territory import STATES, EventScope
 
 router = APIRouter(prefix="/api", dependencies=[Depends(require("viewer"))])
 
@@ -35,47 +48,106 @@ def overview(request: Request, db: Session = Depends(get_db)):
     }
 
 
+GEO_LIMIT = 10000
+
+
+class TimelineQuery(EventScope):
+    page: int = Field(1, ge=1, le=1000000)
+    project: int | None = Field(None, ge=1)
+
+
+def _events(filters):
+    return select(Event).where(*filters).order_by(Event.occurred_at.desc(), Event.id)
+
+
+def _summary(e: Event):
+    result = {"kind": e.kind, "title": e.title, "at": provenance.iso(e.occurred_at),
+              "entity": e.entity_id, "source": e.source, "url": e.url}
+    if e.kind == "procurement":
+        result.update({k: e.properties[k] for k in ("registros", "valor_global")})
+    return result
+
+
 @router.get("/atlas/timeline")
-def timeline(kind: str = Query("", max_length=40), uf: str = Query("", max_length=2),
-             start: date | None = None, end: date | None = None, page: int = Query(1, ge=1, le=1000000),
-             db: Session = Depends(get_db)):
-    states = {code: name for code, _, name, *_ in UFS}
-    if uf and uf not in states:
-        raise HTTPException(422, "Selecione uma UF válida.")
-    if start and end and start > end:
-        raise HTTPException(422, "A data inicial deve vir antes da data final.")
-    filters = []
-    if kind:
-        filters.append(Event.kind == kind)
-    if uf:
-        filters.append(Event.entity_id == f"uf:{uf}")
-    if start:
-        filters.append(Event.occurred_at >= datetime.combine(start, time.min, UTC))
-    if end:
-        filters.append(Event.occurred_at <= datetime.combine(end, time.max, UTC))
+def timeline(scope: Annotated[TimelineQuery, Query()], db: Session = Depends(get_db),
+             user: User = Depends(require("viewer"))):
+    if scope.project:
+        incidents.access(db, scope.project, user)
+    filters, period = scope.resolve()
     size = 30
     counts = dict(db.execute(select(Event.kind, func.count()).where(*filters).group_by(Event.kind)).all())
-    query = (select(Event).where(*filters).order_by(Event.occurred_at.desc(), Event.id)
-             .offset((page - 1) * size).limit(size))
-    events = db.scalars(query).all()
+    total = sum(counts.values())
+    by_state = {}
+    if total > GEO_LIMIT:
+        measure = func.sum(Event.properties["registros"].as_integer()) if scope.kind == "procurement" else func.count()
+        region = select(Event.entity_id, measure).where(*filters, Event.entity_id.like("uf:%")).group_by(Event.entity_id)
+        by_state = {entity[3:]: value for entity, value in db.execute(region)}
+    events = db.scalars(_events(filters).offset((scope.page - 1) * size).limit(size)).all()
     origins = provenance.latest(db, "event", {e.id for e in events})
+    cases = defaultdict(list)
+    fires = {e.id for e in events if e.kind == "fire"}
+    if scope.project and fires:
+        query = select(Incident).where(Incident.project_id == scope.project).order_by(Incident.id)
+        for case in db.scalars(query.execution_options(yield_per=50)):
+            for key in fires.intersection(f["id"] for f in case.evidence["evidencias"]["focos"]):
+                cases[key].append({"id": case.id, "name": case.asset_name, "status": case.status})
     return {
-        "states": states, "counts": counts, "total": sum(counts.values()), "page_size": size,
-        "items": [{"id": e.id, "kind": e.kind, "title": e.title, "at": provenance.iso(e.occurred_at),
-                   "entity": e.entity_id, "source": e.source, "url": e.url,
+        "states": STATES, "counts": counts, "total": total, "geo_limit": GEO_LIMIT, "by_state": by_state,
+        "page_size": size, "period": period,
+        "items": [{"id": e.id, **_summary(e), "cases": cases[e.id],
                    "run_id": origins.get(e.id, {}).get("run_id")} for e in events],
     }
 
 
-def _latest(db: Session, indicator: str, entity: str) -> Observation | None:
-    return db.scalar(select(Observation).where(Observation.indicator == indicator, Observation.entity_id == entity)
-                     .order_by(Observation.date.desc()).limit(1))
+@router.get("/atlas/events.geojson")
+def geojson(scope: Annotated[EventScope, Query()], db: Session = Depends(get_db)):
+    filters, period = scope.resolve()
+    if db.scalar(select(func.count()).select_from(Event).where(*filters)) > GEO_LIMIT:
+        raise HTTPException(422, "Mais de 10 mil eventos. Reduza o período ou filtre por UF e tipo.")
+    events = db.scalars(_events(filters).limit(GEO_LIMIT + 1)).all()
+    if len(events) > GEO_LIMIT:
+        raise HTTPException(422, "A seleção mudou durante a consulta. Atualize os filtros.")
+    origins = provenance.latest(db, "event", {e.id for e in events})
+    features = []
+    for e in events:
+        point = None
+        if e.lat is not None and e.lon is not None and -90 <= e.lat <= 90 and -180 <= e.lon <= 180:
+            point = {"type": "Point", "coordinates": [e.lon, e.lat]}
+        features.append({"type": "Feature", "id": e.id, "geometry": point,
+                         "properties": {**_summary(e), "run_id": origins.get(e.id, {}).get("run_id")}})
+    return {"type": "FeatureCollection", "period": period, "features": features}
+
+
+@router.get("/analytics/contracts")
+def contracts(day: date | None = None, db: Session = Depends(get_db)):
+    dates = db.scalars(select(Observation.date).where(Observation.indicator == "pncp.contratos",
+                       Observation.entity_id == "pais:BR").order_by(Observation.date.desc())).all()
+    day = day or (dates[0] if dates else None)
+    result = {"dates": dates, "day": day, "latest_allowed": yesterday()}
+    if day not in dates:
+        return {**result, "states": []}
+    key = f"pncp.contratos|pais:BR|{day}"
+    origin = provenance.latest(db, "observation", {key}).get(key)
+    totals = dict(db.execute(select(Observation.indicator, Observation.value).where(
+        Observation.indicator.in_(("pncp.contratos", "pncp.valor_global")),
+        Observation.entity_id == "pais:BR", Observation.date == day)).all())
+    events = db.scalars(select(Event).where(Event.id.in_([f"pncp:{day}:{uf}" for uf in STATES])).order_by(Event.id))
+    states = [{"uf": e.entity_id[3:], "nome": STATES[e.entity_id[3:]], **e.properties} for e in events]
+    return {**result, "states": states, "origin": origin, "registros": totals["pncp.contratos"],
+            "valor_global": totals["pncp.valor_global"]}
+
+
+def _point(db: Session, indicator: str, entity: str, day: date | None = None) -> Observation | None:
+    query = select(Observation).where(Observation.indicator == indicator, Observation.entity_id == entity)
+    if day:
+        query = query.where(Observation.date == day)
+    return db.scalar(query.order_by(Observation.date.desc()).limit(1))
 
 
 @router.get("/analytics/lineage")
 def lineage(indicator: str = Query(min_length=1, max_length=80), entity: str = Query("pais:BR", max_length=160),
-            db: Session = Depends(get_db), user: User = Depends(require("viewer"))):
-    point = _latest(db, indicator, entity)
+            day: date | None = None, db: Session = Depends(get_db), user: User = Depends(require("viewer"))):
+    point = _point(db, indicator, entity, day)
     revisions = []
     if point:
         key = f"{indicator}|{entity}|{point.date}"
@@ -87,7 +159,8 @@ def lineage(indicator: str = Query(min_length=1, max_length=80), entity: str = Q
     # O catálogo de indicadores é global. O vínculo de uso pode revelar um projeto ou painel privado.
     visible = incidents.visible_projects(user).with_only_columns(Project.id, maintain_column_froms=True)
     views = db.execute(select(SavedView, Project.name).join(Project, Project.id == SavedView.project_id)
-                       .where(SavedView.project_id.in_(visible), or_(SavedView.shared, SavedView.owner == user.username))
+                       .where(SavedView.kind.in_(("dashboard", "pipeline")), SavedView.project_id.in_(visible),
+                              or_(SavedView.shared, SavedView.owner == user.username))
                        .order_by(Project.name, SavedView.name, SavedView.id))
     uses = []
     for view, project in views:
@@ -117,7 +190,7 @@ def evaluate(body: Suite, db: Session = Depends(get_db)):
     for check in body.checks:
         if not check.question.strip():
             raise HTTPException(422, "Informe a pergunta de cada teste.")
-        point = _latest(db, check.indicator, check.entity)
+        point = _point(db, check.indicator, check.entity)
         if not point:
             results.append({"status": "no_data", "evidence": [], "rank": None})
             continue

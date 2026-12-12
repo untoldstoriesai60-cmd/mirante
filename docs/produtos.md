@@ -4,12 +4,23 @@ O Mirante atende equipes que precisam conferir dados públicos brasileiros e reg
 
 | Produto | Entrada | Ferramentas |
 | --- | --- | --- |
-| Atlas | `/atlas` | Command Center, triagem, mapas 2D e 3D, linha do tempo, grafo, cenários e busca |
-| Núcleo | `/nucleo` | Data Hub, linhagem, ontologia, pipelines, aprovações, Analytics e painéis |
+| Atlas | `/atlas` | Command Center, triagem, mapas 2D e 3D, recortes salvos, linha do tempo, grafo, cenários e busca |
+| Núcleo | `/nucleo` | Data Hub, contratações públicas, linhagem, ontologia, pipelines, aprovações, Analytics e painéis |
 | IA | `/ia` | Copilot, agentes e avaliação da busca de evidências |
 | Infra | `/infra` | Monitoramento, projetos, permissões e auditoria |
 
 Um único backend e um único banco atendem as quatro áreas. A sessão é compartilhada. A separação de acesso continua nos [papéis e permissões de projeto](seguranca.md). Uma pessoa com acesso a um indicador global pode consultar sua origem, mas só vê os painéis e pipelines que já tem permissão para abrir.
+
+## Investigar um território
+
+1. Em **Núcleo → Contratações públicas**, selecione um dia encerrado e use **Coletar do PNCP**. Por exemplo, 10/09/2026 teve publicações nas 27 UFs na consulta de teste. O conector é opcional e requer internet.
+2. Compare o valor global ou a quantidade de publicações pelo seletor do mapa. Clique numa UF para abrir os municípios da unidade contratante. Busque pelo nome ou código IBGE. Confira o lote de origem e abra **Linhagem do dia** para comparar revisões.
+3. Use **Abrir no Atlas** para ver o boletim daquela UF e data. **Ver municípios no Núcleo** refaz o caminho inverso. A soma representa o valor global dos instrumentos publicados como despesa. Não é uma medida de pagamento nem de execução orçamentária.
+4. Em **Atlas → Linha do tempo**, filtre por tipo de evento, UF e datas. O mapa e a lista usam os filtros aplicados em **Filtrar**. Clique em uma UF no mapa para restringir os resultados. **Ver Brasil** limpa a UF e mantém o período. A UF é a associação registrada na fonte, sem inferência por coordenadas.
+5. Escolha um projeto e clique em **Salvar recorte**. Uma janela móvel de 7, 30 ou 90 dias termina no dia UTC da consulta. Datas fixas mantêm o período. Nos dois casos, reabrir o recorte consulta a versão atual dos registros. O resultado pode mudar após novas coletas.
+6. Para focos de calor, **Atlas → Command Center → Ver focos e casos no mapa** abre os sete dias do projeto. A linha do tempo aponta os casos desse projeto que incluem o ID do foco nas evidências. O catálogo de eventos é comum à instalação. A escolha de um projeto determina quais vínculos privados são exibidos.
+
+**Baixar GeoJSON** inclui todas as páginas, IDs e o número da coleta quando disponível. Registros sem coordenadas têm geometria nula. Os dados dos casos ficam fora do arquivo. Acima de 10 mil eventos, a lista continua paginada e o mapa mostra totais por UF. Reduza o recorte para visualizar pontos e exportar. Focos de calor representam detecções por satélite. Várias detecções podem pertencer a um mesmo incêndio.
 
 ## Experimente com dados do Brasil
 
@@ -27,7 +38,7 @@ Referências públicas consultadas em dezembro de 2026. A comparação considera
 
 | Referência pública | O que já se pode fazer no Mirante | Próxima entrega e critério de verificação |
 | --- | --- | --- |
-| [Gotham](https://www.palantir.com/platforms/gotham/) e [Map](https://www.palantir.com/docs/foundry/map/overview/) | Consultar eventos, cruzar ativos e focos, revisar casos e navegar entre mapa e grafo. Map também documenta análise espacial e temporal no Foundry. | Salvar uma seleção temporal por território e reproduzi-la no mapa. Os mesmos IDs devem aparecer na linha do tempo e na exportação. |
+| [Gotham](https://www.palantir.com/platforms/gotham/) e [Map](https://www.palantir.com/docs/foundry/map/overview/) | Salvar recortes temporais por UF, abrir os casos relacionados e exportar os mesmos IDs da linha do tempo. | Permitir filtrar por polígonos e conferir a cobertura de cada dia antes de comparar períodos. |
 | [Foundry](https://www.palantir.com/platforms/foundry/) e [Object Explorer](https://www.palantir.com/docs/foundry/object-explorer/overview/) | Explorar entidades, relações, indicadores e ações. | Salvar conjuntos dinâmicos por projeto, como as usinas de uma bacia por faixa de potência. Aplicar o mesmo conjunto a painéis e mapas e registrar entradas e saídas após uma coleta. |
 | [Data Lineage](https://www.palantir.com/docs/foundry/data-lineage/overview/) | Localizar a origem de uma observação e as referências diretas em gráficos e condições. | Rastrear transformações por coluna e mostrar o impacto de uma mudança de unidade antes de publicar a nova versão. |
 | [AIP](https://www.palantir.com/platforms/aip/) e [AIP Evals](https://www.palantir.com/docs/foundry/aip-evals/overview/) | Conferir citações e testar a recuperação de um indicador na base local. | Salvar baterias de perguntas em português com resultados esperados e versões dos dados. Comparar duas versões do assistente e registrar omissões, citações inválidas e respostas sem apoio. |
@@ -36,10 +47,8 @@ Referências públicas consultadas em dezembro de 2026. A comparação considera
 
 ## Onde investir primeiro no Brasil
 
-**1. Defesa civil e meio ambiente.** Conectar os filtros do mapa, da linha do tempo e dos casos é a prioridade de menor custo. O projeto já possui dados do INPE, ANEEL e IBGE. Uma equipe poderia reconstruir um período de queimadas, conferir lacunas nos arquivos e salvar o recorte para o próximo turno. Vincular os [boletins do Cemaden](https://www.gov.br/cemaden/pt-br/assuntos/monitoramento) como contexto com data, fonte e território. Manter separadas as observações e a interpretação do analista.
+**1. Defesa civil e meio ambiente.** O conector do INPE já consulta arquivos mensais para recuperar dias históricos. O próximo passo é vincular [boletins do Cemaden](https://www.gov.br/cemaden/pt-br/assuntos/monitoramento) com data, fonte e território. Manter separadas as observações e a interpretação do analista.
 
-**2. Compras públicas.** Prototipar a [API de consultas do PNCP](https://www.gov.br/pncp/pt-br/pncp/manuais) para uma UF e um mês. Guardar identificador da contratação, órgão, período, município, categoria e valores agregados. Tratar retificações sem duplicar totais. Comparar com despesas do [Portal da Transparência](https://portaldatransparencia.gov.br/api-de-dados) apenas quando houver chaves e conceitos compatíveis. Valor contratado e despesa paga representam etapas diferentes.
+**2. Compras públicas.** A primeira integração com o [PNCP](https://www.gov.br/pncp/pt-br/pncp/manuais) agrega publicações diárias. A próxima etapa é comparar períodos com cobertura explícita dos dias e separar órgãos e categorias. Integrar despesas do [Portal da Transparência](https://portaldatransparencia.gov.br/api-de-dados) somente quando houver chaves e conceitos compatíveis.
 
-**3. Confiabilidade antes de ampliar a operação.** Introduzir testes com séries revisadas, localidades homônimas, datas de referência diferentes e coletas incompletas. Só depois ampliar o uso de modelos locais e a distribuição para várias instalações. Priorizar dados agregados, licenças compatíveis e uma instalação básica que rode sem GPU.
-
-As referências brasileiras acima são propostas de integração. O cadastro de uma fonte no catálogo não significa que um conector esteja implementado.
+**3. Confiabilidade.** Ampliar a cobertura de retificações entre datas, municípios homônimos e séries com dados ausentes. Priorizar fontes agregadas, licenças compatíveis e uma instalação básica que rode sem GPU.

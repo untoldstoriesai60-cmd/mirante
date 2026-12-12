@@ -1,6 +1,6 @@
 import {
   Activity, BarChart3, Bot, BrainCircuit, ChartNoAxesGantt, CircleCheckBig, Compass, Cpu, Database,
-  FlaskConical, Globe, Globe2, LayoutDashboard, LibraryBig, Network, PanelsTopLeft, Search,
+  FlaskConical, Globe, Globe2, Landmark, LayoutDashboard, LibraryBig, Network, PanelsTopLeft, Search,
   Shapes, ShieldCheck, Sparkles, Split, Workflow, type LucideIcon,
 } from "lucide-react";
 
@@ -29,6 +29,7 @@ export const products: Product[] = [
     description: "Conecte fontes, rastreie indicadores e crie painéis e fluxos de aprovação.",
     items: [
       { path: "/nucleo", name: "Data Hub", icon: Database, aliases: ["/data"] },
+      { path: "/nucleo/contratos", name: "Contratações públicas", icon: Landmark },
       { path: "/nucleo/linhagem", name: "Linhagem de dados", icon: Split },
       { path: "/ontology", name: "Ontology Engine", icon: Shapes },
       { path: "/workflows", name: "Workflow Studio", icon: Workflow },

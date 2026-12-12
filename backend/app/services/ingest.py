@@ -35,6 +35,15 @@ def checks(run: IngestionRun, counts: dict[str, int]) -> list[dict]:
         days = len(set(run.stats.get("dias") or []))
         results.append({"name": "Arquivos diários do INPE", "ok": days >= expected,
                         "detail": f"{days} de {expected}"})
+    if run.connector == "pncp_contratos":
+        stats = run.stats
+        covered = stats["despesas"] + stats["receitas_excluidas"]
+        results.extend([
+            {"name": "Publicações classificadas", "ok": covered == stats["lidos"],
+             "detail": f"{covered} de {stats['lidos']} em {stats['paginas']} página(s)"},
+            {"name": "Despesas com município identificado", "ok": stats["sem_municipio"] == 0,
+             "detail": f"{stats['despesas'] - stats['sem_municipio']} de {stats['despesas']}"},
+        ])
     if run.connector == "aneel_usinas":
         plants = run.stats.get("usinas") or 0
         results.append({"name": "Usinas encontradas", "ok": plants > 0, "detail": str(plants)})

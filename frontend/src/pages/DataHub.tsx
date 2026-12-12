@@ -98,6 +98,7 @@ export default function DataHub() {
       <div className="tabs">
         <Link className={history || importing ? "tab" : "tab active"} to="/data">Conectores ({all.length})</Link>
         <Link className={history ? "tab active" : "tab"} to={`/data?${list}`}>Execuções</Link>
+        <Link className="tab" to="/nucleo/contratos">Painel do PNCP</Link>
         {canAnalyze && <Link className={importing ? "tab active" : "tab"} to="/data?view=import">Importar série</Link>}
       </div>
       <ErrorBox error={error ?? connectors.error} />

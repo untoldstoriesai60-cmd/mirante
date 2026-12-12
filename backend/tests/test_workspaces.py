@@ -72,6 +72,9 @@ def test_timeline_filters_stable_paging_and_origins(client, db):
     assert data["items"][0]["run_id"] == batch.id
     second = client.get(path, params={**filters, "page": 2}).json()
     assert [event["id"] for event in second["items"]] == ["teste:data:30"]
+    features = client.get("/api/atlas/events.geojson", params=filters).json()["features"]
+    assert [f["id"] for f in features] == [e["id"] for e in data["items"] + second["items"]]
+    assert all(f["geometry"] is None and f["properties"]["run_id"] == batch.id for f in features)
     assert client.get(path, params={**filters, "kind": "news"}).json()["total"] == 0
     for invalid in [{"start": "2005-03-05"}, {"uf": "ZZ"}, {"page": 0}]:
         assert client.get(path, params={**filters, **invalid}).status_code == 422

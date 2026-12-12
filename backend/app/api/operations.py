@@ -15,9 +15,10 @@ from ..db import get_db
 from ..models import PipelineRun, SavedView
 from ..services import incidents, operations
 from ..services.provenance import iso
+from ..services.territory import EventScope
 
 router = APIRouter(prefix="/api/projects/{project_id}")
-ViewKind = Literal["dashboard", "pipeline"]
+ViewKind = Literal["dashboard", "pipeline", "territory"]
 
 
 class Block(BaseModel):
@@ -85,6 +86,14 @@ def _commit(db: Session):
 def _validate(body: ViewInput):
     if not body.name.strip():
         raise HTTPException(422, "Dê um nome para salvar.")
+    if body.kind == "territory":
+        if len(body.items) != 1:
+            raise HTTPException(422, "Salve um recorte por vez.")
+        try:
+            scope = EventScope.model_validate(body.items[0])
+        except ValidationError as exc:
+            raise HTTPException(422, "Confira o período e a UF do recorte.") from exc
+        return [scope.model_dump(mode="json", exclude_none=True)]
     items = []
     blocks = {"collect": Collect, "quality": Quality, "threshold": Threshold, "approval": Approval, "claim": Claim}
     for i, raw in enumerate(body.items):

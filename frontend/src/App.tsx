@@ -4,6 +4,7 @@ import Layout from "./components/Layout";
 import { Loading } from "./components/ui";
 
 const Portal = lazy(() => import("./pages/Portal"));
+const Contracts = lazy(() => import("./pages/Contracts"));
 const Timeline = lazy(() => import("./pages/Timeline"));
 const Lineage = lazy(() => import("./pages/Lineage"));
 const Evaluations = lazy(() => import("./pages/Evaluations"));
@@ -40,6 +41,7 @@ export default function App() {
             <Route path="atlas" element={<CommandCenter />} />
             <Route path="atlas/linha-do-tempo" element={<Timeline />} />
             <Route path="nucleo" element={<DataHub />} />
+            <Route path="nucleo/contratos" element={<Contracts />} />
             <Route path="nucleo/linhagem" element={<Lineage />} />
             <Route path="ia" element={<Copilot />} />
             <Route path="ia/avaliacoes" element={<Evaluations />} />

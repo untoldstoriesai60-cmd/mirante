@@ -21,6 +21,13 @@ def seed_runs():
     from app.services import ingest
 
     with SessionLocal() as db, respx.mock:
+        pncp = {"numeroControlePNCP": "exemplo", "dataPublicacaoPncp": "2024-08-10T09:00:00",
+                "receita": False, "valorGlobal": 1045.75, "unidadeOrgao": {
+                    "ufSigla": "PA", "municipioNome": "Altamira", "codigoIbge": "1500602"}}
+        respx.get("https://pncp.gov.br/api/consulta/v1/contratos").mock(return_value=httpx.Response(200, json={
+            "data": [pncp], "numeroPagina": 1, "totalPaginas": 1, "totalRegistros": 1}))
+        contract = ingest.start_run(db, "pncp_contratos", {"data": "2024-08-10"}, "teste")
+        assert ingest.execute_run(contract.id)
         route = respx.get(url__regex=r"https://dataserver-coids\.inpe\.br/.*\.csv")
         csv = "id,lat,lon,data_hora_gmt,estado,municipio,frp\n"
         for i in range(28):
@@ -236,12 +243,40 @@ def exercise_products(page: Page):
     page.get_by_label("Tipo de evento").select_option("fire")
     button("Filtrar").click()
     expect(page.locator(".timeline-row")).to_have_count(28)
+    expect(page.locator(".territory-map circle")).to_have_count(28)
+    with page.expect_download() as download:
+        button("Baixar GeoJSON").click()
+    features = json.loads(download.value.path().read_text())["features"]
+    assert len(features) == 28 and all(f["properties"]["entity"] == "uf:PA" for f in features)
+    button("Salvar recorte").click()
+    page.get_by_label("Nome do recorte").fill("Focos no Pará")
+    button("Salvar filtros aplicados").click()
+    saved = page.get_by_label("Recorte salvo")
+    expect(saved.locator("option:checked")).to_contain_text("Focos no Pará")
+    saved_id = saved.input_value()
+    button("Limpar").click()
+    expect(page.get_by_label("UF associada")).to_have_value("")
+    saved.select_option(saved_id)
+    expect(page.get_by_label("UF associada")).to_have_value("PA")
+    expect(page.locator(".timeline-row")).to_have_count(28)
     page.locator(".timeline-row").first.get_by_role("link", name="Coleta #").click()
     title("Data Hub")
     expect(link("Linha do tempo")).to_have_count(0)
     button("Trocar produto").click()
     page.keyboard.press("Escape")
     expect(page.get_by_role("dialog")).to_have_count(0)
+    link("Contratações públicas").click()
+    title("Contratações públicas")
+    button("PA · Pará").click()
+    expect(page.get_by_text("Municípios · PA")).to_be_visible()
+    page.get_by_label("Buscar local").fill("1500602")
+    expect(page.locator(".contract-table tbody")).to_contain_text("Altamira")
+    link("Abrir no Atlas").click()
+    expect(page.locator(".timeline-row")).to_have_count(1)
+    page.get_by_role("link", name="Ver municípios no Núcleo").click()
+    expect(page.get_by_text("Municípios · PA")).to_be_visible()
+    link("Linhagem do dia").click()
+    expect(page.get_by_text("Revisões de 10/08/2024")).to_be_visible()
     link("Linhagem de dados").click()
     title("Linhagem de dados")
     page.get_by_role("combobox", name="Indicador", exact=True).select_option("local.producao_demo")
@@ -266,7 +301,7 @@ def exercise_products(page: Page):
     button("Abrir navegação").click()
     page.get_by_role("dialog").get_by_role("link", name="IA Inteligência artificial").click()
     title("AI Copilot")
-    for path in ["/", "/atlas/linha-do-tempo", "/nucleo/linhagem", "/ia/avaliacoes", "/infra"]:
+    for path in ["/", "/atlas/linha-do-tempo", "/nucleo/contratos", "/nucleo/linhagem", "/ia/avaliacoes", "/infra"]:
         page.goto(path)
         expect(page.locator("main h1")).to_be_visible()
         page.wait_for_timeout(250)

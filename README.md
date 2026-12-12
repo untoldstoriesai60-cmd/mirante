@@ -8,7 +8,7 @@
 
 <sub>Vídeo completo (84 s, com dados reais): [mirante-gilt.vercel.app/assets/video/demo.mp4](https://mirante-gilt.vercel.app/assets/video/demo.mp4)</sub>
 
-O Mirante reúne num só lugar dados públicos reais (IBGE, Banco Central, INPE, ANEEL, NASA, USGS, Banco Mundial, OpenStreetMap, Open-Meteo, GDELT…), um grafo de conhecimento com ontologia própria, mapas 2D/3D, análise de risco, simulação de cenários e um assistente de IA que roda **no seu computador** via Ollama + Qwen. Nenhum serviço pago, nenhuma nuvem contratada: tudo sobe com um comando e abre em `http://localhost:3000`.
+O Mirante reúne num só lugar dados públicos reais (IBGE, Banco Central, INPE, ANEEL, PNCP, NASA, USGS, Banco Mundial, OpenStreetMap, Open-Meteo, GDELT…), um grafo de conhecimento com ontologia própria, mapas 2D/3D, análise de risco, simulação de cenários e um assistente de IA que roda **no seu computador** via Ollama + Qwen. Nenhum serviço pago, nenhuma nuvem contratada: tudo sobe com um comando e abre em `http://localhost:3000`.
 
 > Status: **v0.1 (alfa)**. Funcional de ponta a ponta, mas ainda jovem. Veja [o que funciona e o que falta](#status-honesto).
 
@@ -20,8 +20,8 @@ Abra o Mirante em `/` e escolha uma área. Para trocar de produto, use o nome no
 
 | Produto | Entrada | Para que serve |
 | --- | --- | --- |
-| **Atlas** | `/atlas` | Acompanhar eventos na linha do tempo, abrir mapas, investigar relações e revisar casos. |
-| **Núcleo** | `/nucleo` | Integrar dados, consultar a linhagem dos indicadores, montar painéis e automatizar fluxos. |
+| **Atlas** | `/atlas` | Salvar recortes por UF, comparar mapa e linha do tempo, exportar GeoJSON e revisar casos. |
+| **Núcleo** | `/nucleo` | Analisar contratações públicas por município, rastrear indicadores, montar painéis e automatizar fluxos. |
 | **IA** | `/ia` | Consultar o Copilot, configurar agentes e testar a busca de evidências. |
 | **Infra** | `/infra` | Verificar a saúde da instalação, conferir filas, gerenciar acessos e consultar auditoria. |
 
@@ -129,7 +129,9 @@ Em **Command Center → Abrir demonstração**, o administrador cria uma simula�
 2. Use **Assumir caso**, escreva uma nota e clique em **Comentar**. Em **Resumir no Copilot**, gere o resumo dos registros. Com o Ollama disponível, o modelo também pode produzir uma análise para revisão.
 3. Registre a justificativa e use **Descartar** ou **Encerrar**. Encontre a decisão em **Finalizados** e baixe o JSON com o histórico e as evidências.
 
-Para reproduzir a análise com dados públicos, crie um projeto em **Governance → Projetos de triagem**, informe a UF da usina e, para um recorte histórico, escolha uma data final passada. Em **Abrir triagem → Coletar ANEEL e INPE**, acompanhe no Data Hub os dois números de execução. O cálculo cruza o cadastro atual de usinas com focos da janela de sete dias, em um raio de 50 km. A cobertura indica quantos arquivos diários estão disponíveis. A pontuação mede exposição e requer avaliação humana.
+Para reproduzir a análise com dados públicos, crie um projeto em **Governance → Projetos de triagem**, informe a UF da usina e, para um recorte histórico, escolha uma data final passada. Em **Abrir triagem → Coletar ANEEL e INPE**, acompanhe no Data Hub os dois números de execução. O cálculo cruza o cadastro atual de usinas com focos da janela de sete dias, em um raio de 50 km. A cobertura indica quantos dias têm dados. O INPE pode fornecer dias históricos pelo arquivo mensal. A pontuação mede exposição e requer avaliação humana.
+
+Para analisar contratos e empenhos, abra **Núcleo → Contratações públicas**. Colete uma data encerrada, escolha uma UF e confira os municípios por código IBGE. Use **Abrir no Atlas** para salvar o recorte. O valor global publicado é diferente do valor pago. Consulte o [passo a passo](docs/produtos.md#investigar-um-território).
 
 O projeto Brasil acompanha a janela atual. A criação das tabelas e a importação dos casos a partir da base existente são automáticas no primeiro início. Veja [permissões por projeto](docs/seguranca.md) e [coletas e versões](docs/conectores.md).
 
@@ -179,7 +181,7 @@ backend/.venv/bin/python -m playwright install chromium
 make test-ui
 ```
 
-O teste usa SQLite temporário, dados simulados do INPE e o frontend compilado. Exercita a triagem, o histórico de coletas, o mapa sem acesso ao OpenStreetMap, a exportação GeoJSON, o grafo, os cenários e o SQL. Também importa um CSV, abre uma citação, salva e recarrega um painel, propõe e aprova a atribuição de um caso. Confere a largura das telas em um celular.
+O teste usa SQLite temporário, dados simulados do INPE e do PNCP e o frontend compilado. Exercita a triagem, o histórico de coletas, o mapa sem acesso ao OpenStreetMap, a exportação GeoJSON, o grafo, os cenários e o SQL. Também importa um CSV, abre uma citação, salva e recarrega um painel, propõe e aprova a atribuição de um caso. Confere a largura das telas em um celular.
 
 ## Qual computador você precisa?
 
@@ -201,6 +203,7 @@ GPU não é obrigatória: na CPU o Copilot responde, só que mais devagar. Mais 
 | Tesouro Nacional (Siconfi) | Contagem de municípios cadastrados por UF e Brasil | Dados abertos |
 | BrasilAPI | Feriados nacionais por ano | [Termos da BrasilAPI](https://brasilapi.com.br/docs) |
 | Banco Central (SGS) | Selic, IPCA, IPCA 12m, dólar PTAX, IBC-Br | Dados abertos |
+| PNCP | Publicações de despesa por UF e município da unidade contratante | Dados abertos |
 | INPE (Programa Queimadas) | Focos de calor diários com FRP | Dados abertos |
 | ANEEL (SIGA) | Usinas em operação ≥ 300 MW | Dados abertos |
 | USGS | Terremotos recentes (GeoJSON) | Domínio público |
@@ -218,7 +221,8 @@ Princípios: respeitar os termos e limites de requisição de cada fonte, identi
 
 O que está verificado:
 
-- A suíte de 66 testes passou em SQLite e PostgreSQL 16 com pgvector. Os conectores usam respostas HTTP simuladas nos testes.
+- A suíte de 71 testes passou em SQLite e PostgreSQL 16 com pgvector. Os conectores usam respostas HTTP simuladas nos testes.
+- Em uma coleta real de 10/09/2026, o PNCP devolveu 8.375 publicações em 17 páginas. A classificação resultou em 8.296 despesas e 79 receitas. Para 15/06/2026, o arquivo mensal do INPE forneceu 3.473 focos. Dados públicos podem receber retificações.
 - Em dezembro de 2026, a fila consultou as APIs reais do IBGE/SIDRA, Siconfi e BrasilAPI. Foram registradas 12 observações de IPCA, 5.570 códigos municipais distintos no Siconfi e 14 feriados nacionais para 2026.
 - O teste no Chromium passa pelo seletor, pelas quatro áreas, pela linhagem, pelo teste de busca do Copilot e pela navegação móvel.
 - A importação consultou uma tabela de teste real do PostgreSQL em modo de leitura. A suíte cobre CSV, Excel, SQLite, API JSON simulada, controle de acesso, versões e retomada de pipelines.

@@ -32,7 +32,7 @@ Os projetos delimitam os casos e seus históricos. O catálogo de entidades, os 
 
 ## Painéis, pipelines e decisões
 
-Qualquer membro pode guardar painéis pessoais e ver os compartilhados. Criar um painel compartilhado ou pipeline exige permissão de escrita no projeto. O autor ou um administrador com acesso de escrita pode editar uma configuração compartilhada. Os painéis pessoais só aparecem para o autor.
+Qualquer membro pode guardar painéis e recortes pessoais e ver os compartilhados. Criar um painel ou recorte compartilhado ou um pipeline exige permissão de escrita no projeto. O autor ou um administrador com acesso de escrita pode editar uma configuração compartilhada. Painéis e recortes pessoais só aparecem para o autor. O GeoJSON de eventos omite vínculos com casos, inclusive para administradores.
 
 Com a autenticação ativa, quem inicia uma execução não pode aprová-la ou recusá-la. A revisão requer outro analista do projeto ou administrador. O usuário de automação não pode decidir. No modo individual o usuário local faz a confirmação manual. Toda decisão exige justificativa. O histórico da execução mantém a sequência de blocos original e as decisões, mesmo após a exclusão do pipeline.
 

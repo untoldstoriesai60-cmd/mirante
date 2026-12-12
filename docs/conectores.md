@@ -6,13 +6,14 @@ Cada conector busca uma fonte pública e grava no modelo canônico do Mirante (e
 
 | Chave | Fonte | Grava | Frequência sugerida | Observações |
 | --- | --- | --- | --- | --- |
+| `pncp_contratos` | [Portal Nacional de Contratações Públicas](https://www.gov.br/pncp/pt-br/pncp/manuais) | `pncp.contratos`, `pncp.valor_global` e boletins estaduais | diário | parâmetro `data` de publicação em AAAA-MM-DD, padrão ontem em Brasília |
 | `ibge_ipca` | [IBGE SIDRA, tabela 1737](https://sidra.ibge.gov.br/tabela/1737) | série nacional `ibge.ipca_mensal` em % | mensal | últimos 12 períodos, variável 63, data no primeiro dia do mês |
 | `tesouro_entes` | [Tesouro Nacional, Siconfi](https://apidatalake.tesouro.gov.br/docs/siconfi/) | `tesouro.municipios_siconfi` por UF e Brasil | mensal | cadastro paginado, contagem de códigos de município únicos na data da coleta |
 | `brasilapi_feriados` | [BrasilAPI](https://brasilapi.com.br/docs#tag/Feriados-Nacionais) | eventos nacionais `holiday` em `pais:BR` | anual | parâmetro `ano` opcional, padrão do ano atual |
 | `ibge_municipios` | IBGE Localidades | 5.571 entidades `municipio` ligadas às UFs | mensal | parâmetro `uf` restringe a um estado |
 | `ibge_populacao` | IBGE SIDRA (agregado 6579) | série `ibge.populacao` por UF e Brasil | anual | |
 | `bcb_sgs` | Banco Central — SGS | `bcb.selic`, `bcb.ipca`, `bcb.ipca_12m`, `bcb.dolar`, `bcb.ibc_br` | diário | o SGS limita consultas diárias a 10 anos |
-| `inpe_queimadas` | INPE — CSV diário de focos | eventos `fire` com FRP, bioma e UF | a cada 3 h | `dias` de 1 a 10 e `data_fim` opcional em AAAA-MM-DD |
+| `inpe_queimadas` | INPE — CSV diário e histórico mensal de focos | eventos `fire` com FRP, bioma e UF | a cada 3 h | `dias` de 1 a 10 e `data_fim` opcional em AAAA-MM-DD |
 | `aneel_usinas` | ANEEL — SIGA (CKAN) | entidades `usina` ≥ `min_mw` em operação | semanal | une com as usinas do seed num raio de 15 km |
 | `usgs_terremotos` | USGS GeoJSON | eventos `earthquake` | horário | |
 | `nasa_eonet` | NASA EONET v3 | eventos `natural_event` | a cada 6 h | |
@@ -33,9 +34,25 @@ A fila reaproveita a execução ativa quando o conector e os parâmetros são ig
 
 O pipeline padrão (`POST /api/pipelines/run`) roda, nesta ordem: `ibge_populacao`, `bcb_sgs`, `worldbank`, `usgs_terremotos`, `nasa_eonet`, `inpe_queimadas`, `aneel_usinas`, `open_meteo`, `gdelt_noticias`.
 
-Os três conectores de IPCA do IBGE, cadastro do Siconfi e feriados são opcionais. Selecione-os no catálogo ou adicione um bloco **Coletar dados** no Workflow Studio. A suíte usa respostas simuladas. Uma validação adicional na fila real consultou as três APIs com sucesso em dezembro de 2026. O cliente considera as variáveis de proxy HTTP do ambiente. Confira a primeira execução em **Data Hub → Execuções** antes de usar os resultados. A contagem do Siconfi representa o cadastro de entes municipais, sem valores de receitas ou despesas.
+Os conectores de IPCA do IBGE, cadastro do Siconfi, feriados e PNCP são opcionais. Selecione-os no catálogo ou adicione um bloco **Coletar dados** no Workflow Studio. A suíte usa respostas simuladas. Uma validação adicional na fila real consultou as quatro APIs com sucesso em dezembro de 2026. O cliente considera as variáveis de proxy HTTP do ambiente. Confira a primeira execução em **Data Hub → Execuções** antes de usar os resultados. A contagem do Siconfi representa o cadastro de entes municipais, sem valores de receitas ou despesas.
 
 O [guia de operações](operacoes.md) explica como importar suas séries, conferir as fontes e usar um indicador em uma decisão.
+
+## Contratos e empenhos do PNCP
+
+O serviço [Contratos por data de publicação](https://www.gov.br/pncp/pt-br/pncp/manuais/ManualPNCPAPIConsultasVerso1.0.pdf/@@display-file/file) aceita consultas públicas sem chave. O Mirante percorre o Brasil por dia encerrado, com páginas de 500 registros e limite de 60 páginas. Datas em andamento, páginas inconsistentes, identificadores repetidos, dia vazio ou despesa sem UF ou valor válido interrompem a publicação. Um novo lote completo para o mesmo dia substitui os totais e mantém o histórico das revisões.
+
+A contagem usa `receita=false` e a data de publicação local do portal. A UF e o município vêm de `unidadeOrgao`. O local da unidade pode ser diferente do local de entrega. Municípios ausentes ou com código incompatível com a UF entram no grupo **Município não identificado**. O lote registra quantas receitas ficaram de fora e quantas despesas não tiveram município identificado. Os valores são somados em decimal antes da conversão para as séries numéricas do Mirante. A tela arredonda a centavos.
+
+O conector lê apenas os campos necessários da resposta pública. Não persiste a resposta bruta, o objeto do contrato ou os dados de fornecedores. Cada dia gera duas séries para o Brasil e as 27 UFs e um boletim por UF com os totais municipais. Um boletim com zero publicações é diferente de um dia sem coleta. O horário de meio-dia UTC é uma convenção para ordenar o boletim diário. A URL de origem abre a primeira página da consulta nacional.
+
+- `GET /api/analytics/contracts?day=2026-09-10` consulta o lote mais recente do dia. Sem `day`, retorna a última data publicada na base local.
+- `GET /api/analytics/lineage?indicator=pncp.valor_global&entity=uf:PA&day=2026-09-10` consulta revisões do indicador na data.
+- `GET /api/atlas/timeline?kind=procurement&uf=PA&days=30` retorna boletins estaduais. A rota `/api/atlas/events.geojson` usa os mesmos filtros de tipo, UF e período. Os parâmetros `project` e `page` valem apenas para a linha do tempo.
+
+## Arquivos históricos do INPE
+
+Com `data_fim` explícita, a coleta respeita exatamente os dias pedidos. Se um arquivo [diário](https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/diario/Brasil/) retornar 404, o Mirante consulta o [mensal](https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/mensal/Brasil/) uma vez por mês afetado, lê o CSV em fluxo e seleciona as datas UTC. O mensal pode ser grande. Dias sem linhas nesse arquivo ficam marcados como sem cobertura. Os campos `mensal` e `sem_cobertura` do lote discriminam as datas recuperadas e ausentes. A coleta automática continua priorizando arquivos diários recentes.
 
 ## Histórico e qualidade de um lote
 

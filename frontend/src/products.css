@@ -133,7 +133,56 @@
   .timeline-row { grid-template-columns: minmax(0,1fr); gap: 5px; }
 }
 
-#timeline-filters label { min-width: min(165px, 100%); flex-grow: 1; }
+#timeline-filters label { min-width: min(142px, 100%); flex: 1 1 145px; }
+#timeline-filters label:first-child, #timeline-filters label:nth-child(2) { flex-grow: 1.5; }
+#timeline-filters input, #timeline-filters select { min-width: 0; width: 100%; }
+@media (max-width: 760px) {
+  #timeline-filters label { flex-basis: 45%; }
+  #timeline-filters label:nth-child(3) { flex-basis: 100%; }
+}
 .product-pick { text-decoration: none; }
 .inactive-feeds { margin: 18px 0; color: #c1c5c9; font-size: 13px; }
 .inactive-feeds summary { cursor: pointer; }
+
+/* Mapas dos recortes e das contratações */
+.territory-grid { display: grid; gap: 16px; align-items: start; grid-template-columns: minmax(320px, 4fr) minmax(0, 5fr); }
+.territory-grid .card-head { flex-wrap: wrap; }
+.territory-map {
+  display: grid; gap: 8px; padding: 12px; border-radius: 9px; overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--brand) 5%, transparent), transparent 80%),
+    radial-gradient(#ffffff14 1px, transparent 1px) center / 15px 15px, #090a0a;
+}
+.territory-map svg { display: block; width: 100%; max-height: 47vh; }
+.territory-map path { fill: var(--brand); stroke: #757575; stroke-width: .8; cursor: pointer; }
+.territory-map path[aria-pressed=true], .territory-map path:hover, .territory-map path:focus-visible {
+  stroke: #fff; stroke-width: 1.8; outline: none;
+}
+.territory-map path:hover, .territory-map path:focus-visible { fill-opacity: .7; }
+.territory-map text, .territory-map circle { pointer-events: none; }
+.territory-map text { fill: white; font-size: 1.05px; font-weight: 650; stroke: #0c161a; stroke-width: .22; paint-order: stroke; }
+.territory-map circle { fill: #ffda8c; stroke: #702a0c; stroke-width: .5; vector-effect: non-scaling-stroke; fill-opacity: .84; }
+.map-caption { color: var(--brand); font-weight: 600; }
+.map-legend { display: flex; align-items: center; gap: 10px; justify-content: space-between; color: #d6d6d6; }
+.map-legend i { background: linear-gradient(90deg, #191919, var(--brand)); flex: 1; height: 6px; border-radius: 5px; }
+.timeline-map { position: sticky; top: 12px; }
+.saved-territories { padding-top: 13px; border-top: 1px solid var(--border); margin-top: 14px; }
+.saved-territories select { max-width: min(230px, 100%); font-size: 13px; }
+.save-region { flex-basis: 100%; padding-top: 6px; }
+.contract-filters { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+.contract-filters .controls label { min-width: 174px; }
+.contract-filters > * { min-width: 0; }
+@media (max-width: 760px) { .contract-filters > * { width: 100%; } }
+.pncp-stats .stat-value { font-size: clamp(16px, 1.5vw, 24px); overflow-wrap: anywhere; }
+.contract-table { max-height: min(55vh, 580px); font-variant-numeric: tabular-nums; }
+.contract-table td:not(:first-child), .contract-table th:not(:first-child) { text-align: right; }
+.contract-table td:first-child { white-space: normal; min-width: 124px; }
+.region-link { font: inherit; border: 0; background: none; padding: 0; text-align: left; color: var(--text); cursor: pointer; }
+.region-link:hover { color: var(--brand); text-decoration: underline; }
+.region-bar { height: 3px; background: var(--brand); border-radius: 3px; margin-top: 5px; }
+@media (max-width: 1080px) {
+  .territory-grid { grid-template-columns: minmax(0, 1fr); }
+  .timeline-map { position: static; }
+}
+@media (max-width: 760px) {
+  .saved-territories select { width: 100%; max-width: 100%; }
+}

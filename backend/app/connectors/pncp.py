@@ -1,0 +1,110 @@
+"""Publicações de despesa do PNCP. Persistimos somente agregados territoriais."""
+
+import time
+from collections import defaultdict
+from datetime import UTC, date, datetime, timedelta
+from decimal import Decimal
+from typing import Any
+
+from ..models import utcnow
+from ..seed.base_data import UFS
+from ..services.store import ensure_indicator, upsert_event, upsert_observations
+from .base import IngestContext
+
+URL = "https://pncp.gov.br/api/consulta/v1/contratos"
+PAGE_SIZE = 500
+MAX_PAGES = 60
+STATES = {uf: str(code) for uf, code, *_ in UFS}
+
+
+def yesterday() -> date:
+    # O PNCP começou em 2021, já sem horário de verão em Brasília.
+    return (utcnow() - timedelta(hours=3, days=1)).date()
+
+
+def _pages(ctx: IngestContext, day: date):
+    stamp = day.strftime("%Y%m%d")
+    total = pages = None
+    for number in range(1, MAX_PAGES + 1):
+        if number > 1:
+            time.sleep(2)
+        result = ctx.get_json(URL, params={"dataInicial": stamp, "dataFinal": stamp,
+                                           "pagina": number, "tamanhoPagina": PAGE_SIZE},
+                              allow_empty=True, parse_float=Decimal, backoff=10)
+        if not result or not result.get("data"):
+            raise ValueError(f"PNCP sem registros na página {number} de {day}. Nenhum dado publicado.")
+        if number == 1:
+            total, pages = result["totalRegistros"], result["totalPaginas"]
+            if pages > MAX_PAGES:
+                raise ValueError(f"O dia excede o limite de {MAX_PAGES} páginas do PNCP.")
+        if (result["numeroPagina"] != number or result["totalPaginas"] != pages
+                or result["totalRegistros"] != total or pages != (total + PAGE_SIZE - 1) // PAGE_SIZE
+                or len(result["data"]) != min(PAGE_SIZE, total - (number - 1) * PAGE_SIZE)):
+            raise ValueError("Paginação do PNCP incompleta ou alterada. Repita a coleta.")
+        yield result["data"]
+        if number == pages:
+            return
+
+
+def contratos(ctx: IngestContext, params: dict[str, Any]) -> dict[str, Any]:
+    raw = params.get("data") or yesterday().isoformat()
+    try:
+        day = date.fromisoformat(raw)
+        if day.isoformat() != raw or day > yesterday():
+            raise ValueError
+    except (ValueError, TypeError) as exc:
+        raise ValueError("Informe uma data encerrada em Brasília (AAAA-MM-DD).") from exc
+
+    counts = dict.fromkeys(STATES, 0)
+    totals = dict.fromkeys(STATES, Decimal(0))
+    cities = defaultdict(dict)
+    seen = set()
+    revenue = missing = 0
+    for page, rows in enumerate(_pages(ctx, day), 1):
+        if page == 1:
+            source = ctx.db.info["source_url"]
+        for row in rows:
+            control = row.get("numeroControlePNCP")
+            if not control or control in seen:
+                raise ValueError("Identificador ausente ou repetido no PNCP. Repita a coleta.")
+            seen.add(control)
+            if (row.get("dataPublicacaoPncp", "")[:10] != raw or not isinstance(row.get("receita"), bool)):
+                raise ValueError("Registro do PNCP com data ou classificação inconsistente.")
+            if row["receita"]:
+                revenue += 1
+                continue
+            unit = row.get("unidadeOrgao") or {}
+            uf, value = unit.get("ufSigla"), row.get("valorGlobal")
+            if uf not in STATES or type(value) not in (int, Decimal) or not Decimal(value).is_finite():
+                raise ValueError("Despesa do PNCP sem UF ou valor global válido.")
+            counts[uf] += 1
+            totals[uf] += value
+            code = str(unit.get("codigoIbge", ""))
+            name = unit.get("municipioNome")
+            if not (len(code) == 7 and code.isdecimal() and code.startswith(STATES[uf]) and name):
+                code, name = "", "Município não identificado"
+                missing += 1
+            city = cities[uf].setdefault(code, {"ibge": code, "nome": name, "registros": 0, "valor_global": Decimal(0)})
+            city["registros"] += 1
+            city["valor_global"] += value
+
+    # Gravar os zeros de um lote completo também corrige UFs que perderam registros em retificações.
+    ctx.db.info["source_url"] = source
+    observations = 0
+    for key, label, unit, values in [
+        ("pncp.contratos", "Contratos e empenhos publicados", "registros", counts),
+        ("pncp.valor_global", "Valor global publicado", "R$", totals),
+    ]:
+        ensure_indicator(ctx.db, key, f"PNCP · {label}", unit=unit, source="PNCP", frequency="diária",
+                         description="Publicações de despesa por UF da unidade. Valor global não equivale a pagamento.")
+        points = [(f"uf:{uf}", day, val) for uf, val in values.items()]
+        observations += upsert_observations(ctx.db, key, [*points, ("pais:BR", day, sum(values.values()))])
+    for uf, count in counts.items():
+        municipalities = [{**city, "valor_global": float(city["valor_global"])} for city in cities[uf].values()]
+        upsert_event(ctx.db, f"pncp:{day}:{uf}", "procurement", f"PNCP · {uf} · {count} publicações de despesa",
+                     datetime(day.year, day.month, day.day, 12, tzinfo=UTC), source="PNCP", url=source,
+                     entity_id=f"uf:{uf}", properties={"data": raw, "registros": count,
+                     "valor_global": float(totals[uf]), "municipios": municipalities})
+    return {"data": raw, "paginas": page, "lidos": len(seen), "receitas_excluidas": revenue,
+            "despesas": sum(counts.values()), "valor_global": float(sum(totals.values())),
+            "sem_municipio": missing, "observacoes": observations, "boletins": len(counts)}

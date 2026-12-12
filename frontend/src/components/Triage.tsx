@@ -27,6 +27,14 @@ function Queue({ project, sources }: { project: Project; sources: Projects["sour
   if (!cases.data) return <Loading />;
   const active = cases.data.filter((row) => row.status === "open" || row.status === "investigating");
   const rows = archive ? cases.data.filter((row) => !active.includes(row)) : active.sort((a, b) => b.score - a.score);
+  const period = new URLSearchParams({ project: String(project.id), kind: "fire", map: "1" });
+  if (project.uf) period.set("uf", project.uf);
+  if (project.reference_date) {
+    const end = new Date(project.reference_date);
+    period.set("end", project.reference_date);
+    end.setUTCDate(end.getUTCDate() - 6);
+    period.set("start", end.toISOString().slice(0, 10));
+  } else period.set("days", "7");
   const missing = !project.reference_date && sources.inpe_queimadas.stale;
   return (
     <>
@@ -49,8 +57,9 @@ function Queue({ project, sources }: { project: Project; sources: Projects["sour
         )}
       </div>
       {!project.demo && <div className="row wrap gap small coverage">
-        <span className="muted">INPE · {project.covered_days} de 7 arquivos diários disponíveis</span>
+        <span className="muted">INPE · {project.covered_days} de 7 dias disponíveis</span>
         {missing && <span>Sem coleta recente. A fila pode estar incompleta.</span>}
+        <Link to={`/atlas/linha-do-tempo?${period}`}>Ver focos e casos no mapa</Link>
         {project.can_edit && <Button small onClick={collect} disabled={collecting}>Coletar ANEEL e INPE</Button>}
         {notice && <Link to="/data" role="status">{notice}</Link>}
       </div>}

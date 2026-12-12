@@ -20,12 +20,13 @@ export default function Lineage() {
   const indicator = params.get("indicator") ?? indicators.data?.[0]?.key ?? "";
   const entity = params.get("entity") || "pais:BR";
   const series = indicators.data?.find((s) => s.key === indicator);
+  const day = params.get("day") ?? "";
   const qs = new URLSearchParams({ indicator, entity });
-  const result = useAsync(() => indicator ? api.get<LineageData>("/analytics/lineage", { indicator, entity }) :
-    Promise.resolve(undefined), [indicator, entity]);
+  const result = useAsync(() => indicator ? api.get<LineageData>("/analytics/lineage", { indicator, entity, day }) :
+    Promise.resolve(undefined), [indicator, entity, day]);
   const data = result.data;
   const origin = data?.revisions[0];
-  return <Page title="Linhagem de dados" subtitle="Rastreie a observação mais recente até a coleta e confira quais painéis e regras usam a série."
+  return <Page title="Linhagem de dados" subtitle="Rastreie a observação até a coleta e confira quais painéis e regras usam a série."
     actions={<Button onClick={() => { indicators.reload(); result.reload(); }}>Atualizar</Button>}>
     <ErrorBox error={indicators.error ?? result.error} />
     <Card><div className="row gap wrap controls">
@@ -34,6 +35,7 @@ export default function Lineage() {
         {indicators.data?.map((s) => <option key={s.key} value={s.key}>{s.label} · {s.key}</option>)}
       </select></label>
       <SeriesEntity indicators={[indicator]} entity={entity} change={(entity) => setParams({ indicator, entity })} />
+      {day && <Link className="btn" to={`/nucleo/linhagem?${qs}`}>Mais recente</Link>}
       <Link className="btn" to="/data">Data Hub</Link>
     </div></Card>
     {!indicator && !indicators.loading && <Empty>Importe uma série ou colete dados no Data Hub para começar.</Empty>}
@@ -66,7 +68,7 @@ export default function Lineage() {
           </div>)}
         </section>
       </div>
-      <Card title="Revisões da última observação" extra={<Badge>Até 10 versões</Badge>}>
+      <Card title={day ? `Revisões de ${fmtDate(day)}` : "Revisões da última observação"} extra={<Badge>Até 10 versões</Badge>}>
         {!origin && <Empty>Sem revisões rastreáveis para esta seleção.</Empty>}
         {data.revisions.map((r) => <div key={r.id} className="list-item wrap">
           <Link to={`/data?run=${r.run_id}`}>Coleta #{r.run_id}</Link>

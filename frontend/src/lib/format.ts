@@ -6,6 +6,7 @@ export const fmt = (v: number | null | undefined, digits = 2) =>
     ? "—"
     : new Intl.NumberFormat("pt-BR", { maximumFractionDigits: digits }).format(v);
 export const fmtCompact = (v: number | null | undefined) => (v == null ? "—" : compact.format(v));
+export const fmtBRL = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 export const fmtInt = (v: number | null | undefined) => (v == null ? "—" : nf.format(Math.round(v)));
 export const fmtDate = (iso?: string | null) => (iso ? new Date(/^\d{4}-\d\d-\d\d$/.test(iso) ? iso + "T00:00:00" : iso).toLocaleDateString("pt-BR") : "—");
 export const fmtDateTime = (iso?: string | null) =>
@@ -19,6 +20,7 @@ export const RISK_COLORS: Record<string, string> = {
 };
 
 export const EVENT_LABELS: Record<string, string> = {
+  procurement: "Boletim do PNCP",
   holiday: "Feriado nacional",
   fire: "Focos de calor",
   earthquake: "Terremotos",

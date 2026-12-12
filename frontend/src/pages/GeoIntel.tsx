@@ -115,6 +115,7 @@ export default function GeoIntel() {
             <br />Focos em {applied} dia(s) · sismos e eventos em 30 dias
             {["fires", "quakes", "natural"].some((key) => counts[key] >= 20000) && <><br />Limite de 20 mil registros por camada atingido.</>}
           </span>}
+          <Link className="small" to="/atlas/linha-do-tempo?kind=fire&map=1">Explorar e salvar recortes no Atlas →</Link>
           {offline && <span className="small">Ruas indisponíveis · limites locais das UFs</span>}
           {notice && <span role="status" className="small">{notice}</span>}
         </LayerPanel>

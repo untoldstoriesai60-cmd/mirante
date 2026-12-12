@@ -96,6 +96,10 @@ export function RunDetail({ id, retry, busy }: { id: number; retry: (run: Ingest
           <span className="muted small">Solicitada por {r.triggered_by} em {fmtDateTime(r.started_at)}
             {r.finished_at && <> · Fim em {fmtDateTime(r.finished_at)}</>}
           </span>
+          {r.status === "success" && r.connector === "pncp_contratos" &&
+            <Link to={`/nucleo/contratos?day=${r.stats.data}`}>Abrir publicações do dia no Núcleo →</Link>}
+          {r.status === "success" && r.connector === "inpe_queimadas" && Array.isArray(r.stats.dias) &&
+            <Link to={`/atlas/linha-do-tempo?kind=fire&map=1&start=${r.stats.dias.at(-1)}&end=${r.stats.dias[0]}`}>Explorar período no Atlas →</Link>}
           {r.message && <span className={r.status === "error" ? "error-box" : "small"}>{r.message}</span>}
           <div className="grid g2">
             <div><h3>Parâmetros</h3><pre className="code">{Object.keys(r.params).length ? JSON.stringify(r.params, null, 2) : "Padrão do conector"}</pre></div>

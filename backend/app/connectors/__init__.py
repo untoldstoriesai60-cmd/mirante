@@ -1,6 +1,6 @@
 """Catálogo de conectores do Data Hub."""
 
-from . import publicos
+from . import pncp, publicos
 from .base import Connector, ConnectorInfo
 from .brasil import aneel_usinas, bcb_sgs, ibge_municipios, ibge_populacao, inpe_queimadas
 from .globais import gdelt_noticias, nasa_eonet, open_meteo, osm_aeroportos, usgs_terremotos, worldbank
@@ -12,6 +12,11 @@ def _reg(info: ConnectorInfo, fn=None) -> None:
     CONNECTORS[info.key] = Connector(info=info, run=fn)
 
 
+_reg(ConnectorInfo(
+    "pncp_contratos", "PNCP — Contratos e empenhos", "Portal Nacional de Contratações Públicas",
+    "Publicações de despesa por UF e município da unidade contratante. O valor global não indica pagamento.",
+    "https://www.gov.br/pncp/pt-br/pncp/manuais", "Dados abertos (PNCP)", "governo",
+    params={"data": "Publicação (AAAA-MM-DD), padrão ontem em Brasília"}, schedule_hint="diário"), pncp.contratos)
 _reg(ConnectorInfo(
     "ibge_municipios", "IBGE — Municípios", "IBGE",
     "Malha de municípios (API de Localidades) com vínculo às UFs no grafo.",

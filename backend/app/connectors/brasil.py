@@ -1,7 +1,6 @@
 """Conectores de fontes públicas brasileiras: IBGE, Banco Central, INPE e ANEEL."""
 
 import csv
-import io
 import math
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
@@ -124,6 +123,35 @@ def bcb_sgs(ctx: IngestContext, params: dict[str, Any]) -> dict[str, Any]:
 INPE_URL = "https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/diario/Brasil/focos_diario_br_{d}.csv"
 
 
+INPE_MONTH = "https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/mensal/Brasil/focos_mensal_br_{m}.csv"
+
+
+def _inpe_sources(ctx: IngestContext, end: date, days: int, historical: bool):
+    months = {}
+    covered = 0
+    # Só a coleta automática pode compensar um dia ainda indisponível com o dia anterior.
+    for delta in range(days if historical else days + 1):
+        day = end - timedelta(days=delta)
+        url = INPE_URL.format(d=day.strftime("%Y%m%d"))
+        with ctx.http.stream("GET", url) as resp:
+            if resp.status_code == 404:
+                if historical:
+                    months.setdefault(day.strftime("%Y%m"), []).append(day)
+                continue
+            resp.raise_for_status()
+            yield url, [day], resp.iter_lines(), False
+        covered += 1
+        if covered == days:
+            return
+    for month, dates in months.items():
+        url = INPE_MONTH.format(m=month)
+        with ctx.http.stream("GET", url, timeout=60) as resp:
+            if resp.status_code == 404:
+                continue
+            resp.raise_for_status()
+            yield url, dates, resp.iter_lines(), True
+
+
 def inpe_queimadas(ctx: IngestContext, params: dict[str, Any]) -> dict[str, Any]:
     dias = max(1, min(int(params.get("dias", 2)), 10))
     ensure_indicator(ctx.db, "inpe.focos", "Focos de calor (satélites INPE)", unit="focos", source="INPE",
@@ -133,21 +161,24 @@ def inpe_queimadas(ctx: IngestContext, params: dict[str, Any]) -> dict[str, Any]
         hoje = date.fromisoformat(str(params["data_fim"]))
         if hoje > datetime.now(UTC).date():
             raise ValueError("A data final deve ser hoje ou anterior.")
-    total, dias_ok = 0, []
-    for delta in range(dias + 1):
-        d = hoje - timedelta(days=delta)
-        url = INPE_URL.format(d=d.strftime("%Y%m%d"))
-        resp = ctx.http.get(url)
-        if resp.status_code == 404:
-            continue
-        resp.raise_for_status()
+    total, dias_ok, mensal = 0, [], []
+    historical = bool(params.get("data_fim"))
+    for url, dates, lines, monthly in _inpe_sources(ctx, hoje, dias, historical):
         ctx.db.info["source_url"] = url
-        reader = csv.DictReader(io.StringIO(resp.text.lstrip("\ufeff")))
+        reader = csv.DictReader(line.lstrip("\ufeff") for line in lines)
         if not {"id", "lat", "lon", "data_hora_gmt"}.issubset(reader.fieldnames or []):
-            raise ValueError(f"CSV do INPE inválido em {d}")
+            raise ValueError(f"CSV do INPE inválido em {dates[0]}")
+        selected = {d.isoformat(): d for d in dates}
         seen = set()
-        por_uf: dict[str, int] = {}
+        counts = {d: {} for d in dates}
         for row in reader:
+            stamp = row["data_hora_gmt"].strip()
+            d = selected.get(stamp[:10])
+            if d is None:
+                if monthly:
+                    continue
+                raise ValueError("Data divergente no arquivo diário do INPE.")
+            por_uf = counts[d]
             lat, lon = br_float(row.get("lat")), br_float(row.get("lon"))
             if lat is None or lon is None or not row["id"].strip():
                 raise ValueError(f"Registro do INPE sem coordenadas ou identificador em {d}")
@@ -172,17 +203,29 @@ def inpe_queimadas(ctx: IngestContext, params: dict[str, Any]) -> dict[str, Any]
                 },
             )
             total += 1
-        upsert_observations(ctx.db, "inpe.focos",
-                            [(f"uf:{s}", d, float(c)) for s, c in por_uf.items() if s != "??"]
-                            + [("pais:BR", d, float(sum(por_uf.values())))])
-        dias_ok.append(d.isoformat())
-        ctx.db.flush()
-        if len(dias_ok) >= dias:
-            break
+            if total % 500 == 0:
+                ctx.db.flush()
+        for d, por_uf in counts.items():
+            if monthly:
+                if not por_uf:
+                    continue
+                mensal.append(d.isoformat())
+            upsert_observations(ctx.db, "inpe.focos",
+                                [(f"uf:{s}", d, float(c)) for s, c in por_uf.items() if s != "??"]
+                                + [("pais:BR", d, float(sum(por_uf.values())))])
+            dias_ok.append(d.isoformat())
+            ctx.db.flush()
     if not dias_ok:
-        raise ValueError("O INPE ainda não publicou arquivos para o período solicitado.")
-    ctx.note(f"Dias processados: {', '.join(dias_ok) or 'nenhum'}")
-    return {"focos": total, "dias": dias_ok}
+        raise ValueError("Nenhum arquivo do INPE disponível para o período solicitado.")
+    dias_ok.sort(reverse=True)
+    ctx.note(f"Dias processados: {', '.join(dias_ok)}")
+    if mensal:
+        ctx.note(f"Recuperados do arquivo mensal: {', '.join(mensal)}")
+    missing = [(hoje - timedelta(days=i)).isoformat() for i in range(dias)] if historical else []
+    missing = [day for day in missing if day not in dias_ok]
+    if missing:
+        ctx.note(f"Dias sem cobertura: {', '.join(missing)}")
+    return {"focos": total, "dias": dias_ok, "mensal": mensal, "sem_cobertura": missing}
 
 
 # --------------------------------------------------------------------------- ANEEL SIGA

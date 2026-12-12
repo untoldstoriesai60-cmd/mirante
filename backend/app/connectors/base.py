@@ -43,7 +43,8 @@ class IngestContext:
     def note(self, msg: str) -> None:
         self.log.append(msg)
 
-    def get_json(self, url: str, *, retries: int = 3, backoff: float = 2.0, **kwargs) -> Any:
+    def get_json(self, url: str, *, retries: int = 3, backoff: float = 2.0,
+                 allow_empty: bool = False, parse_float: Callable = float, **kwargs) -> Any:
         """GET com novas tentativas para falhas transitórias (rede, 429, 5xx, resposta não-JSON)."""
         last: Exception | None = None
         for attempt in range(retries):
@@ -53,7 +54,9 @@ class IngestContext:
                     raise RateLimited(f"{url.split('/')[2]} limitou as requisições (429): {r.text[:160]}")
                 r.raise_for_status()
                 self.db.info["source_url"] = str(r.request.url)
-                return r.json()
+                if allow_empty and r.status_code == 204:
+                    return None
+                return r.json(parse_float=parse_float)
             except (httpx.TransportError, httpx.HTTPStatusError, ValueError, RateLimited) as exc:
                 last = exc
                 if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code < 500:
