@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Sala de situação · Mirante Defesa</title>
+<meta name="description" content="Simule as 48 horas de uma cheia fictícia. Compare o atendimento em cinco abrigos e prepare a passagem de turno.">
+<meta name="theme-color" content="#080d12">
+<style>
+body{color:#e5eff9;background:#080d12;font:14px/1.5 system-ui,sans-serif;margin:auto;width:min(96%,1620px)}
+header,nav,footer{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:16px 0}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+strong{font-size:19px;letter-spacing:-.04em}strong span,button{color:#6fe1c8}
+h1{font-size:16px;font-weight:500;color:#c0d2e3;border-left:1px solid #3d484e;padding-left:16px;margin:0}
+button{cursor:pointer;font:inherit;background:#132827;border:1px solid #30534d;padding:6px 13px;border-radius:6px}
+footer,nav{color:#afbfcd;font-size:13px}footer a{text-decoration:underline}
+@media(max-width:690px){header{gap:8px}nav,footer{font-size:12px;gap:8px}h1{font-size:14px;padding-left:9px}header div{gap:8px}}
+</style>
+</head>
+<body>
+<header>
+<nav><a href="https://mirante-gilt.vercel.app/"><strong>Mirante <span>Defesa</span></strong></a><h1>Sala de situação</h1></nav>
+<nav><a href="https://mirante-gilt.vercel.app/defesa/">Oficina de kits</a><button id="portable">Baixar sala offline ↓</button></nav>
+</header>
+<main><mirante-sala></mirante-sala></main>
+<noscript>Ative o JavaScript no navegador para usar a sala.</noscript>
+<footer><span>Treinamento de defesa civil · Cenário fictício, sem validade operacional. Para retomar suas alterações, baixe também o plano.</span>
+<a href="https://github.com/untoldstoriesai60-cmd/mirante/blob/main/docs/sala.md">Método e fontes</a></footer>
+<script type="module">
+// O arquivo intercambiável guarda somente alocações sobre a edição local.
+const reasons = {
+  demand: "Procura por vagas",
+  stock: "Falta de kits",
+  anticipate: "Preparação para o próximo turno",
+  revision: "Revisão do plano",
+};
+const hour = (i) =>
+  "D" + (1 + Math.floor((i + 1) / 4)) + " · " + String(((i + 1) * 6) % 24).padStart(2, "0") + "h";
+const blank = (c) => ({ format: "mirante.abrigo/v1", fingerprint: c.fingerprint, entries: [] });
+
+function exact(obj, keys) {
+  return obj && typeof obj === "object" && !Array.isArray(obj) && Object.keys(obj).sort().join(",") === keys;
+}
+
+function validate(c, p) {
+  if (
+    !exact(p, "entries,fingerprint,format") ||
+    p.format !== "mirante.abrigo/v1" ||
+    !Array.isArray(p.entries) ||
+    p.entries.length > 45
+  )
+    throw Error("Use o arquivo JSON de plano da Sala de situação.");
+  if (p.fingerprint !== c.fingerprint) throw Error("A edição difere do exercício atual.");
+  let modules = 0,
+    packs = 0;
+  const used = new Set();
+  const reserved = {};
+  for (const e of p.entries) {
+    if (!exact(e, "modules,packs,reason,site,step")) throw Error("Decisão inválida.");
+    const s = c.sites.find((site) => site.id === e.site);
+    if (
+      !s ||
+      ![e.step, e.modules, e.packs].every((n) => Number.isSafeInteger(n) && n >= 0) ||
+      e.step >= c.levels.length ||
+      typeof e.reason !== "string" ||
+      !Object.hasOwn(reasons, e.reason)
+    )
+      throw Error("Confira os campos da decisão.");
+    const key = e.site + e.step;
+    if (used.has(key)) throw Error("Um abrigo só pode receber uma alocação por horário.");
+    used.add(key);
+    if (!e.modules && !e.packs) throw Error("Escolha ao menos um módulo ou lote.");
+    modules += e.modules;
+    packs += e.packs;
+    reserved[s.id] = (reserved[s.id] || 0) + e.modules;
+    if (reserved[s.id] > s.limit)
+      throw Error(s.name + " admite no máximo " + s.limit + " módulo(s) no exercício.");
+    if (modules > c.modules || packs > c.packs)
+      throw Error("A reserva comum é insuficiente. Verifique as decisões de todos os turnos.");
+  }
+  return { ...p, entries: [...p.entries].sort((a, b) => a.step - b.step || a.site.localeCompare(b.site)) };
+}
+
+function simulate(c, plan) {
+  const { entries } = validate(c, plan);
+  const capacity = c.sites.map((s) => s.beds),
+    stocks = c.sites.map((s) => s.opening);
+  const frames = c.levels.map((_, step) => {
+    const rows = c.sites.map((s, i) => {
+      const e = entries.find((e) => e.step === step && e.site === s.id);
+      capacity[i] += (e?.modules || 0) * c.unit;
+      const available = stocks[i] + s.receipts[step] + (e?.packs || 0) * c.unit;
+      const people = s.people[step],
+        given = Math.min(available, s.requests[step]);
+      stocks[i] = available - given;
+      return {
+        site: s.id,
+        capacity: capacity[i],
+        people,
+        gap: people === null ? null : Math.max(0, people - capacity[i]),
+        available,
+        given,
+        stock: stocks[i],
+        missing: s.requests[step] - given,
+      };
+    });
+    return {
+      rows,
+      step,
+      reported: rows.filter((r) => r.people !== null).length,
+      gap: rows.reduce((n, r) => n + (r.gap ?? 0), 0),
+      missing: rows.reduce((n, r) => n + r.missing, 0),
+    };
+  });
+  return {
+    frames,
+    peak: Math.max(...frames.map((f) => f.gap)),
+    shortage: frames.reduce((n, f) => n + f.missing, 0),
+    absent: frames.reduce((n, f) => n + c.sites.length - f.reported, 0),
+    modules: c.modules - entries.reduce((n, e) => n + e.modules, 0),
+    packs: c.packs - entries.reduce((n, e) => n + e.packs, 0),
+  };
+}
+// Carta ilustrativa desenhada localmente. As posições são frações do quadro, sem georreferência.
+const W = 1000,
+  H = 730;
+const river =
+  "M 327 -45 C 295 49 484 97 461 161 S 260 233 320 311 S 474 398 535 415 S 678 449 630 543 S 556 647 720 780";
+const branch = "M 1050 238 C 891 201 895 319 820 315 S 669 293 598 375 Q 577 396 529 414";
+const roads = [
+  "M -35 438 Q 94 375 130 372 T 368 320 S 550 263 647 260 S 866 197 1044 94",
+  "M 65 -45 Q 170 100 181 146 T 250 251 T 353 453 T 427 600 T 609 768",
+  "M 605 -30 Q 590 130 574 175 T 549 259 Q 559 332 472 373 T 329 502 T 176 665 L 98 765",
+  "M -50 507 C 209 570 240 594 365 565 S 592 492 708 526 S 842 642 874 754",
+  "M 955 -45 C 814 88 788 167 786 217 S 821 380 720 487 Q 654 562 621 615 T 312 780",
+  "M -35 154 Q 138 161 234 111 T 433 35 T 632 68 T 779 144",
+  "M 727 461 Q 813 466 899 531 T 1030 572",
+  "M 140 383 L 209 305 Q 246 247 344 191 T 513 187 T 794 201",
+  "M 40 750 Q 153 599 165 535 T 104 387 T 82 165",
+  "M 385 332 Q 419 262 471 310 T 685 409 T 866 407 L 1030 441",
+];
+function seeded() {
+  let seed = 8035;
+  return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+}
+
+function relief(ctx, random) {
+  const grid = Float32Array.from({ length: 65536 }, () => random() * 2 - 1);
+  function noise(x, y) {
+    const i = x | 0,
+      j = y | 0;
+    let u = x - i,
+      v = y - j;
+    u = u * u * (3 - 2 * u);
+    v = v * v * (3 - 2 * v);
+    const a = i + j * 256;
+    return (
+      (grid[a] * (1 - u) + grid[a + 1] * u) * (1 - v) + (grid[a + 256] * (1 - u) + grid[a + 257] * u) * v
+    );
+  }
+  const img = ctx.createImageData(W, H),
+    z = new Float32Array(W * H);
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      z[y * W + x] =
+        noise(x / 195, y / 195) * 57 +
+        noise(x / 86, y / 86) * 19 +
+        noise(x / 31, y / 31) * 5 +
+        noise(x / 13, y / 13) * 1.8 +
+        noise(x / 5, y / 5) * 0.8;
+    }
+  for (let i = 0; i < z.length; i++) {
+    const h = z[i],
+      a = z[i - 1] ?? h,
+      b = z[i - W] ?? h;
+    const line = Math.floor(h / 5) !== Math.floor(a / 5) || Math.floor(h / 5) !== Math.floor(b / 5);
+    const light = (h - a + h - b) * 7 + random() * 5 + (line ? 8 : 0) + h * 0.1;
+    img.data.set([22 + light, 37 + light, 44 + light, 255], i * 4);
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+function paint(ctx, d, color, width) {
+  ctx.lineWidth = width;
+  ctx.strokeStyle = color;
+  ctx.stroke(new Path2D(d));
+}
+
+function terrain(sites) {
+  const base = document.createElement("canvas");
+  base.width = W;
+  base.height = H;
+  const g = base.getContext("2d"),
+    random = seeded();
+  relief(g, random);
+  // Bairros com quadras, pequenas ruas e vazios de tamanhos diferentes.
+  for (const s of [
+    ...sites,
+    { x: 0.53, y: 0.3 },
+    { x: 0.69, y: 0.54 },
+    { x: 0.39, y: 0.72 },
+    { x: 0.17, y: 0.45 },
+    { x: 0.58, y: 0.87 },
+  ]) {
+    g.save();
+    g.translate(s.x * W, s.y * H);
+    g.rotate(random() * 1.6 - 0.8);
+    const l = 12 + random() * 9,
+      h = 10 + random() * 6;
+    for (let i = -9; i <= 9; i++)
+      for (let j = -8; j <= 8; j++) {
+        if (i * i + j * j * 1.24 + random() * 29 > 64) continue;
+        const x = i * l,
+          y = j * h;
+        g.fillStyle = "rgba(124,153,164,.14)";
+        g.fillRect(x, y, l - 0.9, h - 0.9);
+        g.fillStyle = "#142128";
+        g.fillRect(x + 1, y + 1, l - 3, h - 3);
+        for (let k = 0; k < 5; k++) {
+          g.fillStyle = "rgba(122,147,157," + (0.12 + random() * 0.3) + ")";
+          g.fillRect(
+            x + 1.5 + random() * (l - 7),
+            y + 1 + random() * (h - 5),
+            random() * 4 + 2,
+            random() * 2 + 1.3,
+          );
+        }
+      }
+    g.restore();
+  }
+  for (let i = 0; i < 26; i++) {
+    const x = random() * W,
+      y = random() * H;
+    paint(g, "M" + x + " " + y + "q -30 20 -60 5 t -112 78 t -87 70 t -143 40", "#8198a04a", 0.8);
+  }
+  for (const [i, d] of roads.entries()) {
+    paint(g, d, "#0e181e", i < 5 ? 5 : 3);
+    paint(g, d, i < 5 ? "#7b8f94" : "#536a74", i < 5 ? 2.5 : 1.4);
+  }
+  for (let i = 0; i <= 10; i++) {
+    paint(g, "M" + i * 100 + " 0v730 M0 " + i * 100 + "h1000", "#ffffff0c", 1);
+  }
+  for (const [path, size] of [
+    [river, 18],
+    [branch, 7],
+  ]) {
+    paint(g, path, "#0b242e", size + 7);
+    paint(g, path, "#5295ac", size + 2);
+    paint(g, path, "#16455c", size);
+  }
+  return base;
+}
+
+function drawValley(canvas, base, level, flood) {
+  canvas.width = W;
+  canvas.height = H;
+  const g = canvas.getContext("2d");
+  g.drawImage(base, 0, 0);
+  if (!flood) return;
+  for (const [path, r] of [
+    [river, 1],
+    [branch, 0.46],
+  ]) {
+    const w = r * (level * 22 - 7);
+    paint(g, path, "#73dcff70", w + 1);
+    paint(g, path, "#1a6489bf", w - 1);
+    paint(g, path, "#277dada6", w * 0.75);
+    paint(g, path, "#268cbd9c", w * 0.52);
+    paint(g, path, "#2b97caae", w * 0.29);
+    paint(g, path, "#278ec3", r * 14);
+    paint(g, path, "#69d5ff", r * 2.5);
+  }
+}
+
+const paths = {
+  home: "M3 10 12 3l9 7v10H3ZM9 20v-7h6v7",
+  back: "M6 5v14m13-14L9 12l10 7Z",
+  next: "M18 5v14M5 5l10 7-10 7Z",
+  play: "M6 4v16l14-8Z",
+  pause: "M8 4v16M16 4v16",
+  down: "M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4",
+  up: "M12 15V3M7 8l5-5 5 5M4 16v4h16v-4",
+  layers: "m3 7 9-4 9 4-9 4ZM3 12l9 4 9-4M3 17l9 4 9-4",
+  plus: "M5 12h14M12 5v14",
+  minus: "M5 12h14",
+  reset: "M3 9V4h5M16 4h5v5M21 15v5h-5M8 20H3v-5",
+  info: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 11v6m0-10v.5",
+  wave: "M2 8q2-3 5 0t5 0 5 0 5 0M2 14q2-3 5 0t5 0 5 0 5 0",
+  focus: "M4 4h16v16H4ZM4 15l5-5 4 4 3-3 4 4",
+  check: "m4 12 5 5L20 6",
+  file: "M5 2h10l4 4v16H5ZM9 11h6M9 16h6",
+  note: "M3 5h18v12H9l-5 4v-4H3ZM8 9h8M8 13h5",
+  box: "M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10M8 5l9 4",
+};
+const icon = (k) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
+const button = (id, label, glyph, extra = "") =>
+  `<button data-act="${id}" title="${label}" aria-label="${label}" ${extra}>${icon(glyph)}</button>`;
+const tag = (t, enabled) => (enabled ? " " + t : "");
+const missing = (r) => r.gap === null;
+const state = (r) => (missing(r) ? "partial" : r.gap || r.missing ? "deficit" : "safe");
+const statusText = (r) => (missing(r) ? "Sem contagem" : r.gap || r.missing ? "Com falta" : "Atendido");
+const meters = (v) => v.toFixed(1).replace(".", ",") + " m";
+const stamp = (i) => hour(i).replace(" · ", " ");
+function downloadFile(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+class ShelterDesk extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this.step = 2;
+    this.site = 1;
+    this.guided = false;
+    this.closing = false;
+    this.tab = "map";
+    this.mode = "plan";
+    this.zoom = 1;
+    this.offset = [0, 0];
+    this.layers = { flood: true, labels: true };
+    this.history = [];
+    this.timer = null;
+    this.note = "";
+    this.problem = "";
+  }
+  disconnectedCallback() {
+    this.pause();
+  }
+  start(scenario, css, canRecord = false, loaded) {
+    this.c = scenario;
+    this.canRecord = canRecord;
+    if (!loaded && new URLSearchParams(location.search).get("turnos") === "1") {
+      this.guided = true;
+      this.step = 0;
+    }
+    this.base = terrain(scenario.sites);
+    this.plan = loaded ? validate(scenario, loaded) : blank(scenario);
+    this.reference = simulate(scenario, blank(scenario));
+    this.shadowRoot.innerHTML = `<style>${css}</style><div class="shell"></div><input hidden type="file" accept=".json,application/json" aria-label="Abrir plano JSON"><input hidden type="file" accept=".txt,text/plain" aria-label="Selecionar boletim TXT"><div class="reader" aria-live="polite"></div>`;
+    this.root = this.shadowRoot.querySelector(".shell");
+    this.onfullscreenchange = () => {
+      this.pause();
+      this.presenting = document.fullscreenElement === this;
+      this.render();
+    };
+    this.root.onclick = (e) => {
+      const b = e.target.closest("[data-act]");
+      if (b) this.action(b.dataset.act);
+    };
+    this.root.onfocusin = (e) => {
+      if (this.timer && e.target.closest("form")) {
+        this.pause();
+        const pb = this.root.querySelector('[data-act="play"]');
+        pb.outerHTML = button("play", "Reproduzir", "play", "class='primary'");
+      }
+    };
+    this.root.onchange = (e) => {
+      if (e.target.matches("[name=cursor]")) this.action("at-" + e.target.value);
+      if (e.target.matches("form select")) this.preview();
+    };
+    this.root.oninput = (e) => {
+      if (e.target.matches("[name=cursor]")) {
+        this.pause();
+        this.step = Number(e.target.value);
+        this.render(true);
+      }
+    };
+    this.root.onsubmit = (e) => {
+      e.preventDefault();
+      this.edit();
+    };
+    this.root.onkeydown = (e) => {
+      const box = e.target.closest(".scene");
+      if (!box || !e.key.startsWith("Arrow")) return;
+      e.preventDefault();
+      const d = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowDown: [0, -40], ArrowUp: [0, 40] }[e.key];
+      if (d) this.move(d[0], d[1]);
+    };
+    this.bulletin = this.shadowRoot.querySelector("input[accept^='.txt']");
+    this.bulletin.onchange = () => {
+      const file = this.bulletin.files[0];
+      this.bulletin.value = "";
+      if (file) this.verifyBulletin(file);
+    };
+    this.picker = this.shadowRoot.querySelector("input[type=file]");
+    this.picker.onchange = () => {
+      const file = this.picker.files[0];
+      this.picker.value = "";
+      if (file) this.open(file);
+    };
+    this.render();
+  }
+  async open(file) {
+    try {
+      if (file.size > 16384) throw Error("O limite do plano é 16 KB.");
+      const p = validate(this.c, JSON.parse(await file.text()));
+      if (!this.isConnected || this.guided) return;
+      this.pause();
+      this.setPlan(p, "Plano aberto e recalculado. Desfazer restaura o plano anterior.");
+      this.tab = "plan";
+    } catch (e) {
+      this.problem =
+        (e instanceof SyntaxError ? "JSON inválido." : e.message) + " Plano anterior preservado.";
+    }
+    this.render();
+  }
+  setPlan(p, message) {
+    validate(this.c, p);
+    this.closing = false;
+    if (!this.guided) this.history.push(this.plan);
+    if (this.history.length > 50) this.history.shift();
+    this.plan = p;
+    this.mode = "plan";
+    this.note = message;
+    this.problem = "";
+    this.dispatchEvent(new CustomEvent("adjust"));
+  }
+  pause() {
+    clearInterval(this.timer);
+    this.timer = null;
+  }
+  action(command) {
+    const [act, arg] = command.split("-");
+    const running = !!this.timer;
+    this.pause();
+    this.note = "";
+    this.problem = "";
+    if (this.guided) {
+      const permitted = [
+        "select",
+        "report",
+        "brief",
+        "layer",
+        "plus",
+        "minus",
+        "reset",
+        "remove",
+        "json",
+        "seal",
+        "confirm",
+        "cancel",
+        "leave",
+      ];
+      if (!permitted.includes(act) && !["tab-map", "tab-report"].includes(command)) return;
+      if (act === "remove" && this.plan.entries[Number(arg)]?.step !== this.step) return;
+      if (act === "leave") {
+        this.guided = false;
+        this.note = "Modo livre. O plano foi mantido e pode ser alterado.";
+      }
+      if (act === "confirm" && this.closing) {
+        this.zoom = 1;
+        if (this.step < 8) {
+          this.step++;
+          this.tab = "map";
+          this.note = "Novo informe disponível. As decisões anteriores estão fechadas.";
+        } else {
+          this.guided = false;
+          this.tab = "plan";
+          this.note =
+            "Exercício concluído. Compare as 48 horas e baixe o plano antes de fazer novas alterações.";
+        }
+      }
+      this.closing = act === "seal";
+    }
+    if (act === "guided" && !this.plan.entries.length) {
+      this.guided = true;
+      this.history = [];
+      this.step = 0;
+      this.site = 1;
+      this.tab = "map";
+      this.mode = "plan";
+      this.zoom = 1;
+    }
+    if (act === "screen") {
+      if (this.presenting) document.exitFullscreen();
+      else
+        this.requestFullscreen().catch(() => {
+          this.problem = "O navegador não permitiu a tela cheia.";
+          this.render();
+        });
+    }
+    if (act === "tab") this.tab = arg;
+    if (act === "show" || act === "report" || act === "example") {
+      if (act === "example") {
+        this.step = 2;
+        this.site = 1;
+        this.mode = "plan";
+      }
+      if (act === "show") this.step = Number(arg);
+      if (act === "report") this.site = Number(arg);
+      this.tab = "map";
+      this.center();
+    }
+    if (act === "mode") this.mode = arg;
+    if (act === "select") {
+      this.site = Number(arg);
+      if (this.zoom > 1) this.center();
+    }
+    if (act === "jump") {
+      const entry = this.plan.entries[Number(arg)];
+      this.step = entry.step;
+      this.site = this.c.sites.findIndex((s) => s.id === entry.site);
+      this.tab = "map";
+      this.mode = "plan";
+      this.center();
+    }
+    if (act === "at") this.step = Number(arg);
+    if (act === "back") this.step = Math.max(this.step - 1, 0);
+    if (act === "next") this.step = Math.min(this.step + 1, 8);
+    if (act === "play" && !running) {
+      if (this.step === 8) this.step = 0;
+      this.timer = setInterval(() => {
+        this.step++;
+        if (this.step >= 8) this.pause();
+        this.render();
+      }, 2400);
+    }
+    if (act === "layer") this.layers[arg] = !this.layers[arg];
+    if (act === "reset" || act === "plus" || act === "minus") {
+      this.zoom = act === "reset" ? 1 : Math.min(3, Math.max(1, this.zoom + (act === "plus" ? 0.5 : -0.5)));
+      this.center();
+    }
+    if (act === "remove") {
+      this.setPlan(
+        { ...this.plan, entries: this.plan.entries.filter((_, i) => i !== Number(arg)) },
+        "Decisão retirada. Recursos liberados.",
+      );
+    }
+    if (act === "undo" && this.history.length) {
+      this.plan = this.history.pop();
+      this.mode = "plan";
+      this.note = "Última alteração desfeita.";
+      this.dispatchEvent(new CustomEvent("adjust"));
+    }
+    if (act === "clear") this.setPlan(blank(this.c), "Reserva restaurada. Use Desfazer para voltar.");
+    if (act === "json")
+      downloadFile("mirante-cedro.json", JSON.stringify(this.plan, null, 2), "application/json");
+    if (act === "load") this.picker.click();
+    if (act === "csv") this.csv();
+    if (act === "debrief") this.debrief(true);
+    if (act === "brief")
+      downloadFile(
+        "boletim-cedro-" + this.step + ".txt",
+        this.bulletinLines(this.step, this.mode).join("\n"),
+        "text/plain;charset=utf-8",
+      );
+    if (act === "verify") this.bulletin.click();
+    if (act === "save")
+      this.dispatchEvent(new CustomEvent("saveplan", { detail: structuredClone(this.plan) }));
+    this.render();
+    if (!this.presenting && (act === "select" || act === "jump") && this.root.clientWidth < 960)
+      this.root.querySelector(".inspect")?.scrollIntoView({ block: "nearest" });
+  }
+  center() {
+    const s = this.c.sites[this.site];
+    this.offset = [s.x, s.y].map((n) => 0.5 - n * this.zoom);
+  }
+  move(x, y) {
+    const scene = this.root.querySelector(".scene"),
+      plane = scene.querySelector(".plane");
+    this.offset = this.offset.map((v, i) =>
+      Math.max(1 - this.zoom, Math.min(0, v + (i ? y / scene.clientHeight : x / scene.clientWidth))),
+    );
+    plane.style.left = this.offset[0] * 100 + "%";
+    plane.style.top = this.offset[1] * 100 + "%";
+  }
+  paint() {
+    const scene = this.root.querySelector(".scene");
+    if (!scene) return;
+    drawValley(scene.querySelector("canvas"), this.base, this.c.levels[this.step], this.layers.flood);
+    this.move(0, 0);
+    let pt;
+    scene.onpointerdown = (e) => {
+      if (this.zoom <= 1 || e.target.closest("button")) return;
+      pt = [e.clientX, e.clientY];
+      scene.setPointerCapture(e.pointerId);
+    };
+    scene.onpointermove = (e) => {
+      if (!pt || !scene.hasPointerCapture(e.pointerId)) return;
+      this.move(e.clientX - pt[0], e.clientY - pt[1]);
+      pt = [e.clientX, e.clientY];
+    };
+    scene.onlostpointercapture = () => {
+      pt = null;
+    };
+  }
+  draft() {
+    const fields = new FormData(this.root.querySelector("form"));
+    const site = this.c.sites[this.site].id;
+    const entry = {
+      site,
+      step: this.step,
+      modules: Number(fields.get("modules")),
+      packs: Number(fields.get("packs")),
+      reason: fields.get("reason"),
+    };
+    const entries = this.plan.entries.filter((e) => e.site !== site || e.step !== this.step);
+    return validate(this.c, { ...this.plan, entries: [...entries, entry] });
+  }
+  preview() {
+    const hint = this.root.querySelector(".preview"),
+      apply = this.root.querySelector("form button[type=submit]");
+    try {
+      const next = this.draft(),
+        snap = simulate(this.c, next).frames[this.step].rows[this.site];
+      hint.textContent =
+        "Falta após aplicar · " + (snap.gap ?? "—") + " vaga(s) e " + snap.missing + " kit(s)";
+      apply.disabled = false;
+    } catch (e) {
+      hint.textContent = e.message;
+      apply.disabled = true;
+    }
+  }
+  edit() {
+    this.pause();
+    try {
+      this.setPlan(this.draft(), "Decisão incluída no plano de exercício.");
+    } catch (e) {
+      this.problem = e.message;
+    }
+    this.render();
+  }
+  csv() {
+    const header =
+      "dia_hora;abrigo;procura;capacidade;falta_vagas;pedidos_kits;disponivel;distribuido;saldo;falta_kits;modulos;lotes;motivo;falta_vagas_base;falta_kits_base";
+    const rows = this.result.frames.flatMap((f, i) =>
+      f.rows.map((r, j) => {
+        const s = this.c.sites[j],
+          b = this.reference.frames[i].rows[j],
+          e = this.plan.entries.find((e) => e.site === s.id && e.step === i);
+        return [
+          stamp(i),
+          s.name,
+          r.people ?? "ND",
+          r.capacity,
+          r.gap ?? "ND",
+          s.requests[i],
+          r.available,
+          r.given,
+          r.stock,
+          r.missing,
+          e?.modules ?? 0,
+          e?.packs ?? 0,
+          e ? reasons[e.reason] : "",
+          b.gap ?? "ND",
+          b.missing,
+        ].join(";");
+      }),
+    );
+    downloadFile("mirante-cedro.csv", "\uFEFF" + [header, ...rows].join("\r\n"), "text/csv;charset=utf-8");
+  }
+  bulletinLines(step, mode) {
+    const t = this.handover(step, mode);
+    return [
+      "MIRANTE DEFESA · EXERCÍCIO FICTÍCIO · VALE DO CEDRO",
+      stamp(step) + " · " + t.label,
+      this.c.events[step],
+      "Nível ilustrativo do rio · " + meters(this.c.levels[step]),
+      t.coverage,
+      ...t.reports.map((r) => r.name + " — " + r.text),
+      "",
+      t.summary,
+      "",
+      "Decisões simuladas até este horário",
+      ...t.decisions,
+      "",
+      "Sem validade operacional. ND indica dado não informado.",
+      "Edição · " + this.c.fingerprint,
+    ];
+  }
+  async verifyBulletin(file) {
+    this.pause();
+    this.problem = "";
+    this.note = "";
+    const plan = this.plan;
+    try {
+      if (file.size > 16384) throw Error("O limite do boletim é 16 KB.");
+      const lines = (await file.text()).replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n");
+      if (!this.isConnected || this.guided || this.tab !== "report" || this.plan !== plan) return;
+      if (lines.at(-1) !== "Edição · " + this.c.fingerprint)
+        throw Error("A edição do boletim está ausente ou difere desta sala. Confira o arquivo TXT.");
+      const step = this.c.events.findIndex((_, i) => lines[1]?.startsWith(stamp(i) + " · "));
+      const mode = lines[1]?.endsWith(" · Meu plano") ? "plan" : "base";
+      if (step < 0) throw Error("Horário inválido. Selecione o boletim TXT emitido nesta sala.");
+      const expected = this.bulletinLines(step, mode);
+      if (expected[1] !== lines[1]) throw Error("Não foi possível reconhecer o tipo de boletim.");
+      this.step = step;
+      this.mode = mode;
+      const place = expected.findIndex((s, i) => lines[i] !== s);
+      if (place !== -1 || lines.length !== expected.length) {
+        const i = place < 0 ? expected.length : place;
+        throw Error(
+          "Primeira divergência na linha " +
+            (i + 1) +
+            ". A sala esperava " +
+            (i >= expected.length
+              ? "o fim do arquivo."
+              : expected[i]
+                ? "“" + expected[i] + "”"
+                : "uma linha em branco.") +
+            " Confira se abriu o plano correto.",
+        );
+      }
+      this.note =
+        mode === "base"
+          ? "Boletim compatível com a referência sem reforços em " +
+            stamp(step) +
+            ". O plano não foi avaliado."
+          : "Boletim compatível com o plano aberto até " +
+            stamp(step) +
+            ". Decisões posteriores não foram verificadas.";
+    } catch (e) {
+      this.problem = e.message;
+    }
+    this.render();
+  }
+
+  header() {
+    const count = this.plan.entries.length;
+    const labels = { map: "Situação", plan: "Plano · " + count, report: "Boletim", guide: "Como usar" };
+    if (this.presenting)
+      return `<div class="mast"><div class="identity"><span class="badge">Exercício</span><b>Vale do Cedro</b><span>48 h · Dados fictícios</span></div>
+    <div class="actions"><div class="toggle">${["base", "plan"].map((m) => `<button data-act="mode-${m}" aria-pressed="${m === this.mode}">${m === "base" ? "Referência" : "Meu plano"}</button>`).join("")}</div>
+    <button data-act="screen">${icon("reset")} Sair do telão</button></div></div>`;
+    if (this.guided)
+      return `<div class="mast"><div class="identity"><span class="badge">Exercício</span><b>Vale do Cedro</b><span>Turno ${this.step + 1} / 9</span></div>
+    <div class="actions">
+      <button data-act="json">${icon("down")} Baixar plano</button>
+      <button data-act="leave">Sair dos turnos</button>
+    </div></div>
+    <div class="tabs"><nav aria-label="Exercício por turnos">
+      <button data-act="tab-map" aria-pressed="${this.tab === "map"}">Situação</button>
+      <button data-act="tab-report" aria-pressed="${this.tab === "report"}">Boletim</button>
+    </nav><small>Somente o turno atual pode ser editado.</small></div>
+    ${this.problem ? '<div class="error" role="alert"></div>' : this.note ? '<div class="success" role="status"></div>' : ""}`;
+    return `<div class="mast"><div class="identity"><span class="badge">Exercício</span><b>Vale do Cedro</b><span>Cheia de verão</span></div>
+      <div class="actions">
+        ${!count ? '<button data-act="guided">Por turnos</button>' : ""}
+        ${this.tab === "map" && document.fullscreenEnabled ? `<button data-act="screen">${icon("reset")} Telão</button>` : ""}
+        <button data-act="load">${icon("up")} Abrir plano</button><button data-act="json">${icon("down")} Baixar plano</button>
+        ${this.canRecord ? `<button data-act="save" class="primary" ${tag("disabled", !count)}>Registrar no projeto</button>` : ""}
+      </div></div>
+      <div class="tabs"><nav aria-label="Sala de situação">${Object.keys(labels)
+        .map((k) => `<button data-act="tab-${k}" aria-pressed="${k === this.tab}">${labels[k]}</button>`)
+        .join("")}</nav>
+      ${["map", "report"].includes(this.tab) ? `<div class="toggle">${["base", "plan"].map((m) => `<button data-act="mode-${m}" aria-pressed="${m === this.mode}">${m === "base" ? "Referência" : "Meu plano"}</button>`).join("")}</div>` : ""}</div>
+      ${this.problem ? '<div class="error" role="alert"></div>' : this.note ? '<div class="success" role="status"></div>' : ""}`;
+  }
+  stats() {
+    const f = this.frame;
+    return `<div class="stats">
+    ${[
+      ["Horário simulado", hour(this.step), "tint"],
+      ["Nível do rio", meters(this.c.levels[this.step]), "blue"],
+      ["Contagens de vagas", f.reported + " / 5", f.reported < 5 ? "partial" : ""],
+      ["Vagas em falta", f.gap + (f.reported < 5 ? "*" : ""), f.gap ? "deficit" : ""],
+      ["Kits em falta", f.missing, f.missing ? "deficit" : ""],
+    ]
+      .map(
+        ([label, n, cl]) =>
+          `<div><small>${label}</small><strong class="${cl}">${n}</strong>${cl === "tint" && !this.guided ? `<span class="mini">${button("back", "Voltar seis horas", "back", tag("disabled", !this.step))}${button("next", "Avançar seis horas", "next", tag("disabled", this.step === 8))}</span>` : ""}</div>`,
+      )
+      .join("")}
+    </div>`;
+  }
+  roster() {
+    return `<aside class="roster"><div class="row spread"><h3>Abrigos</h3><span class="mono">05</span></div>
+    <div class="locations">${this.frame.rows
+      .map((r, j) => {
+        const s = this.c.sites[j],
+          issue = missing(r)
+            ? "Sem contagem"
+            : r.gap
+              ? "Faltam " + r.gap + " vagas"
+              : r.missing
+                ? "Faltam " + r.missing + " kits"
+                : "Atendido";
+        return `<button class="shelter ${state(r)}" data-act="select-${j}" aria-pressed="${this.site === j}">
+      <span class="row"><span class="code">${s.id}</span><b>${s.name}</b></span>
+      <span class="meter"><i style="width:${missing(r) ? 0 : Math.min(100, (100 * r.people) / r.capacity)}%"></i></span>
+      <span class="row spread"><span>${r.people ?? "—"} / ${r.capacity}</span><em>${issue}</em></span></button>`;
+      })
+      .join("")}</div>
+    <div class="caption">Procura / vagas disponíveis</div></aside>`;
+  }
+  chart() {
+    const labels = this.layers.labels;
+    return `<section class="chart" aria-label="Mapa fictício de abrigos"><div class="scene ${this.zoom > 1 ? "zoomed" : ""}" tabindex="0" aria-label="Vale do Cedro. Com zoom, arraste ou use as setas para mover.">
+      <div class="plane" style="width:${this.zoom * 100}%;height:${this.zoom * 100}%">
+        <canvas aria-hidden="true"></canvas>
+        ${labels ? '<div class="lettering river">Rio Cedro</div><div class="lettering hill">Serra Azul</div><div class="lettering plain">Vila Nova</div>' : ""}
+        ${this.frame.rows
+          .map((r, j) => {
+            const s = this.c.sites[j],
+              sel = j === this.site;
+            return `<button class="marker ${state(r)}" data-act="select-${j}" aria-label="Mapa · ${s.name} · ${statusText(r)}" aria-pressed="${sel}" style="left:${100 * s.x}%;top:${100 * s.y}%"><span>${icon("home")}</span>
+             <b>${s.id}${labels ? " · " + s.name : ""}</b></button>`;
+          })
+          .join("")}
+      </div></div>
+      <div class="row layerbar"><button data-act="layer-flood" aria-pressed="${this.layers.flood}">${icon("wave")} Cheia</button><button data-act="layer-labels" aria-pressed="${labels}">${icon("layers")} Nomes</button></div>
+      <div class="zoombar">${button("plus", "Ampliar", "plus", tag("disabled", this.zoom === 3))}${button("minus", "Reduzir", "minus", tag("disabled", this.zoom === 1))}${button("reset", "Enquadrar mapa", "reset")}</div>
+      <div class="north" aria-hidden="true">N<svg viewBox="0 0 16 23"><path d="M8 0 15 22 8 17 1 22Z" fill="#f7fcff"/></svg></div>
+      <span class="fiction">Carta fictícia · sem escala</span>
+      <div class="key">${[
+        ["safe", "Atendido"],
+        ["deficit", "Com falta"],
+        ["partial", "Sem contagem"],
+      ]
+        .map(([k, v]) => `<span class="${k}"><i></i>${v}</span>`)
+        .join("")}</div>
+      </section>`;
+  }
+  inspector() {
+    const j = this.site,
+      s = this.c.sites[j],
+      i = this.step,
+      r = this.frame.rows[j];
+    const e = this.plan.entries.find((e) => e.step === i && e.site === s.id);
+    const others = this.plan.entries.filter((x) => x !== e && x.site === s.id);
+    const max = Math.min(
+      this.result.modules + (e?.modules || 0),
+      s.limit - others.reduce((n, x) => n + x.modules, 0),
+    );
+    const count = (name, top, v) =>
+      `<select name="${name}">${Array.from({ length: top + 1 }, (_, i) => `<option ${tag("selected", v === i)}>${i}</option>`).join("")}</select>`;
+    const previous = s.people.slice(0, i).findLastIndex((n) => n !== null);
+    return `<aside class="inspect"><div class="row spread"><small class="mono">ABRIGO ${s.id}</small><em class="${state(r)}">${statusText(r)}</em></div>
+      <h2>${s.name}</h2>
+      <dl>${[
+        ["Procura por vagas", r.people ?? "Sem contagem"],
+        ["Capacidade", r.capacity],
+        ["Vagas em falta", r.gap ?? "—"],
+        ["Pedidos de kits", s.requests[i]],
+        ["Kits entregues", r.given],
+        ["Falta / saldo de kits", r.missing + " / " + r.stock],
+      ]
+        .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`)
+        .join("")}</dl>
+      ${missing(r) ? `<p class="partial">Última contagem · ${s.people[previous]} em ${hour(previous)}. Excluída do total atual.</p>` : ""}
+      ${
+        this.mode === "plan"
+          ? `<form>
+        <h3>${e ? "Editar decisão" : "Simular reforço"} · ${stamp(i)}</h3>
+        <small>Reserva livre · ${this.result.modules} módulos e ${this.result.packs} lotes</small>
+        <div class="pair"><label>Módulos × 10 vagas${count("modules", max, e?.modules || 0)}</label>
+        <label>Lotes × 10 kits${count("packs", this.result.packs + (e?.packs || 0), e?.packs || 0)}</label></div>
+        <label>Justificativa<select name="reason">${Object.entries(reasons)
+          .map(([k, v]) => `<option value="${k}" ${tag("selected", k === e?.reason)}>${v}</option>`)
+          .join("")}</select></label>
+        <small class="preview" aria-live="polite">Limite local de ${s.limit} módulo(s) nas 48 h.</small>
+        <button type="submit" class="primary" ${tag("disabled", !e)}>${icon(e ? "check" : "plus")}${e ? "Atualizar decisão" : "Incluir no plano"}</button>
+      </form>`
+          : `<p>Referência sem uso da reserva. Alterne para Meu plano para testar decisões.</p><button data-act="mode-plan">Voltar ao plano</button>`
+      }
+      <details><summary>Origem e cálculo · ${s.id}0${i + 1}</summary>
+      <p>Ficha de acolhimento · ${stamp(i)}. Capacidade de ${s.beds} + ${r.capacity - s.beds} vagas de reforço.</p>
+      <p>Registro do almoxarifado · ${i ? this.active.frames[i - 1].rows[j].stock : s.opening} kits iniciais + ${s.receipts[i]} previstos + ${this.mode === "plan" && e ? e.packs * 10 : 0} do plano = ${r.available} disponíveis. Saíram ${r.given}.</p></details>
+    </aside>`;
+  }
+
+  guidedTurn() {
+    const decisions = this.plan.entries
+      .map((entry, i) => {
+        if (entry.step !== this.step) return "";
+        const site = this.c.sites.find((s) => s.id === entry.site);
+        return `<div class="row spread"><span>${site.name} · +${entry.modules * 10} vagas · +${entry.packs * 10} kits · ${reasons[entry.reason]}</span>
+      <button data-act="remove-${i}" aria-label="Retirar decisão de ${site.name}">Retirar</button></div>`;
+      })
+      .join("");
+    return `<section class="sheet">
+      <div class="row spread"><h2>Turno ${this.step + 1} / 9 · ${hour(this.step)}</h2>
+      <div class="actions">${this.closing ? `<button data-act="cancel">Continuar editando</button><button class="primary" data-act="confirm">${this.step === 8 ? "Concluir exercício" : "Confirmar e avançar"}</button>` : '<button class="primary" data-act="seal">Fechar turno</button>'}</div></div>
+      <p>${this.closing ? "Ao confirmar, você encerra as decisões deste horário." : "Confira o boletim antes de avançar. O próximo informe só aparece ao fechar este turno."} Reserva livre de ${this.result.modules} módulos e ${this.result.packs} lotes.</p>
+      ${decisions || "<small>Nenhum reforço neste turno.</small>"}
+    </section>`;
+  }
+  timeline() {
+    if (this.guided) return this.guidedTurn();
+    const i = this.step,
+      frames = this.active.frames;
+    const track = (name, values, max, skin, fmt = (x) => x) =>
+      `<div class="track ${skin}"><span>${name}</span>${values.map((n, j) => `<button data-act="at-${j}" aria-label="${name} · ${stamp(j)} · ${fmt(n)}" aria-pressed="${i === j}"><i style="width:${(100 * n) / max}%"></i><span>${fmt(n)}</span></button>`).join("")}</div>`;
+    return `<div class="clock"><div class="controls">
+      <div class="row">${button("back", "Horário anterior", "back", tag("disabled", !i))}${button("play", this.timer ? "Pausar" : "Reproduzir", this.timer ? "pause" : "play", "class='primary'")}${button("next", "Próximo horário", "next", tag("disabled", i === 8))}</div>
+      <b>${hour(i)}</b><input name="cursor" type="range" min="0" max="8" value="${i}" aria-label="Horário do exercício" aria-valuetext="${hour(i)}">
+      <span class="mono">48 H · 6 H/PASSO</span>
+    </div><div class="tracks">
+      <div class="track times"><span>Linha do tempo</span>${frames.map((f, j) => `<button data-act="at-${j}" aria-label="Ir para ${hour(j)}" aria-pressed="${i === j}">${stamp(j)}${f.reported < 5 ? "*" : ""}</button>`).join("")}</div>
+      ${track("Rio (m)", this.c.levels, 5, "blue", (x) => meters(x).slice(0, -2))}
+      ${track(
+        "Falta de vagas",
+        frames.map((f) => f.gap),
+        this.reference.peak,
+        "deficit",
+      )}
+      ${track(
+        "Falta de kits",
+        frames.map((f) => f.missing),
+        Math.max(...this.reference.frames.map((f) => f.missing)),
+        "partial",
+      )}
+    </div><div class="foot">* Contagem parcial de vagas. As barras usam a escala da referência. Todos os dados são simulados.</div></div>`;
+  }
+  debrief(save = false) {
+    const plan = this.plan;
+    const shifts = plan.entries.filter((e) => e.step < 8).map((e) => ({ ...e, step: e.step + 1 }));
+    const later = simulate(this.c, { ...plan, entries: shifts });
+    const scenario = [this.reference, this.result, later];
+    const columns = ["Sem reforço", "Plano", "Atraso de 6 h"];
+    const metrics = [
+      ["Pico de vagas em falta", ...scenario.map((s) => s.peak)],
+      ["Kits em falta", ...scenario.map((s) => s.shortage)],
+      ["Kits restantes no fim", ...scenario.map((s) => s.frames[8].rows.reduce((n, r) => n + r.stock, 0))],
+      ["Horários com falta de kits", ...scenario.map((s) => s.frames.filter((f) => f.missing).length)],
+    ];
+    const rows = this.c.sites.map((s, j) => [
+      s.name,
+      ...scenario.map((x) => x.frames.reduce((n, f) => n + f.rows[j].missing, 0)),
+    ]);
+    const delta = later.shortage - this.result.shortage;
+    const effect =
+      delta === 0
+        ? "A falta total de kits permanece igual."
+        : "A falta acumulada de kits " + (delta > 0 ? "aumenta" : "diminui") + " em " + Math.abs(delta) + ".";
+    const scope =
+      "Todos os reforços passam para o horário seguinte. Decisões fora das 48 h ficam sem efeito (" +
+      (plan.entries.length - shifts.length) +
+      "). As entregas previstas permanecem nas datas originais.";
+    const questions =
+      "Em que horários ainda faltaram kits? Como as contagens ausentes afetam a conclusão sobre vagas?";
+    if (save) {
+      const lines = [
+        "MIRANTE DEFESA · EXERCÍCIO FICTÍCIO · VALE DO CEDRO",
+        "Revisão das 48 horas",
+        scope,
+        effect,
+        "",
+        ["Indicador", ...columns].join(" | "),
+        ...metrics.map((r) => r.join(" | ")),
+        "",
+        ["Kits em falta por abrigo", ...columns].join(" | "),
+        ...rows.map((r) => r.join(" | ")),
+        "",
+        "Decisões simuladas",
+        ...plan.entries.map(
+          (e) =>
+            stamp(e.step) +
+            " · " +
+            e.site +
+            " · " +
+            e.modules * 10 +
+            " vagas e " +
+            e.packs * 10 +
+            " kits · " +
+            reasons[e.reason],
+        ),
+        "",
+        "Lacunas na contagem de pessoas",
+        ...this.result.frames.flatMap((f) =>
+          f.rows.filter((r) => r.people === null).map((r) => stamp(f.step) + " · " + r.site),
+        ),
+        "O pico considera somente os informes recebidos.",
+        questions,
+        "Sem validade operacional. Edição · " + this.c.fingerprint,
+      ];
+      downloadFile("revisao-cedro.txt", lines.join("\n"), "text/plain;charset=utf-8");
+      return;
+    }
+    const renderRows = (items) =>
+      items.map((r) => `<tr>${r.map((v) => "<td>" + v + "</td>").join("")}</tr>`).join("");
+    return `<section class="delay"><div class="row spread"><h3>Se os reforços atrasarem 6 horas</h3><button data-act="debrief">${icon("file")} Baixar revisão das 48 h</button></div>
+      <p>${scope} <b class="tint">${effect}</b></p>
+      <div class="scroll"><table><thead><tr><th>Indicador</th>${columns.map((s) => "<th>" + s + "</th>").join("")}</tr></thead>
+      <tbody>${renderRows(metrics)}<tr><th colspan="4">Kits em falta por abrigo</th></tr>${renderRows(rows)}</tbody></table></div>
+      <p>${questions}</p></section>`;
+  }
+  planTab() {
+    const a = this.reference,
+      b = this.result;
+    return `<section class="sheet"><div class="row spread"><h2>Comparação · 48 horas</h2>
+    <div class="actions"><button data-act="undo" ${tag("disabled", !this.history.length)}>Desfazer</button><button data-act="clear" ${tag("disabled", !this.plan.entries.length)}>Limpar plano</button>
+      <button data-act="csv">${icon("down")} Baixar CSV</button></div></div>
+    <p>Pico entre as contagens recebidas. Os dois horários com cobertura parcial podem ocultar uma falta maior. Cada falta de kit é contada no turno do pedido.</p>
+    <div class="compare">${[
+      ["Pico de vagas em falta", a.peak, b.peak],
+      ["Kits em falta no período", a.shortage, b.shortage],
+      ["Módulos livres", a.modules, b.modules],
+      ["Lotes livres", a.packs, b.packs],
+    ]
+      .map(([t, x, y]) => `<div><small>${t}</small><strong>${x} → <em class="tint">${y}</em></strong></div>`)
+      .join("")}</div>
+    <h3>Decisões do plano</h3>
+    ${
+      this.plan.entries.length
+        ? this.plan.entries
+            .map(
+              (
+                e,
+                i,
+              ) => `<div class="entry"><b>${stamp(e.step)} · ${this.c.sites.find((s) => s.id === e.site).name}</b><span>+${e.modules * 10} vagas · +${e.packs * 10} kits</span><small>${reasons[e.reason]}</small>
+      <div class="actions"><button data-act="jump-${i}" aria-label="Reabrir decisão ${i + 1}">Reabrir</button><button data-act="remove-${i}" aria-label="Retirar decisão ${i + 1}">Retirar</button></div></div>`,
+            )
+            .join("")
+        : '<p>A reserva ainda está intacta. Na aba Situação, escolha um abrigo e inclua um reforço.</p><button data-act="tab-map">Voltar ao mapa</button>'
+    }
+    ${this.plan.entries.length ? this.debrief() : ""}
+    <h3>Impacto por horário · referência → plano</h3>
+    <div class="scroll"><table><thead><tr><th>Horário</th><th>Contagens</th><th>Vagas em falta</th><th>Kits em falta</th></tr></thead>
+    <tbody>${b.frames.map((f, i) => `<tr><td><button data-act="show-${i}">${hour(i)}</button></td><td>${f.reported}/5</td><td>${a.frames[i].gap} → ${f.gap}</td><td>${a.frames[i].missing} → ${f.missing}</td></tr>`).join("")}</tbody></table></div></section>`;
+  }
+  handover(i = this.step, mode = this.mode) {
+    const active = mode === "base" ? this.reference : this.result;
+    const f = active.frames[i];
+    const reports = f.rows.map((r, j) => {
+      const s = this.c.sites[j];
+      const text =
+        (missing(r)
+          ? "Contagem pendente. Capacidade de " + r.capacity + " vagas."
+          : r.people + " pedidos para " + r.capacity + " vagas. Faltam " + r.gap + ".") +
+        " Kits · " +
+        r.given +
+        " de " +
+        s.requests[i] +
+        " entregues, " +
+        r.missing +
+        " em falta, saldo " +
+        r.stock +
+        ".";
+      return { name: s.id + "0" + (i + 1) + " · " + s.name, text };
+    });
+    const entries = mode === "base" ? [] : this.plan.entries.filter((e) => e.step <= i);
+    return {
+      reports,
+      label: mode === "base" ? "Referência sem reforços" : "Meu plano",
+      coverage:
+        f.reported +
+        " de 5 contagens recebidas. Faltam " +
+        f.gap +
+        " vagas nos locais com contagem e " +
+        f.missing +
+        " kits no conjunto.",
+      summary:
+        "No período até este horário, ficaram sem atendimento " +
+        active.frames.slice(0, i + 1).reduce((v, t) => v + t.missing, 0) +
+        " pedidos de kit. Vagas são avaliadas por horário.",
+      decisions: entries.length
+        ? entries.map(
+            (e) =>
+              stamp(e.step) +
+              " · " +
+              this.c.sites.find((s) => s.id === e.site).name +
+              " · +" +
+              e.modules * 10 +
+              " vagas, +" +
+              e.packs * 10 +
+              " kits · " +
+              reasons[e.reason],
+          )
+        : ["Sem reforços até este horário."],
+    };
+  }
+  report() {
+    const t = this.handover();
+    return `<section class="sheet"><div class="row spread"><h2>Passagem de turno · ${hour(this.step)}</h2><div class="actions">
+    ${this.guided ? "" : '<button data-act="verify">Conferir boletim TXT</button>'}
+    <button data-act="brief" class="primary">${icon("file")} Baixar boletim</button></div></div>
+    ${this.guided ? "" : "<small>Para conferir um boletim recebido, abra o plano correspondente e selecione o TXT. A sala compara o conteúdo até o horário do arquivo. A conferência é local e não comprova autoria.</small>"}
+    <p>${t.label} · ${t.coverage} ${t.summary}</p><h3>Informes dos abrigos</h3>
+    ${t.reports.map((r, i) => `<div class="report"><button data-act="report-${i}">${r.name}</button><span>${r.text}</span></div>`).join("")}
+    <h3>Decisões até este horário</h3>${t.decisions.map((d) => "<p>" + d + "</p>").join("")}
+    </section>`;
+  }
+  guide() {
+    return `<section class="sheet guide"><h2>Exercício de mesa · cheia no Vale do Cedro</h2>
+    <p>Use esta sala para treinar uma passagem de turno. Os lugares, as contagens e os níveis do rio são fictícios. A faixa de cheia é uma ilustração. A sala não faz previsões, não envia alertas e não tem validade em emergências reais.</p>
+    <p>Para começar sem ver o futuro, use <b>Por turnos</b> com o plano vazio. A cada seis horas, confira o boletim e feche suas decisões. Só o último turno abre a comparação. Sair dos turnos preserva o plano e volta ao modo livre.</p>
+    <h3>01 · Reconstituir</h3><p>Volte ao dia 1 às 18h. O Ginásio Central tem 142 pedidos para 120 vagas. A Escola Lagoa está sem contagem. A contagem anterior não entra no total. O almoxarifado tem uma série independente de kits. Use os botões, o cursor ou a reprodução para percorrer as 48 horas.</p>
+    <h3>02 · Decidir</h3><p>Em Meu plano, selecione o ginásio e experimente dois módulos e dois lotes. Cada módulo oferece 10 vagas permanentes a partir do horário escolhido. Cada lote adiciona 10 kits antes da distribuição. O estoque passa ao horário seguinte e os pedidos não atendidos expiram. Não há transferências entre abrigos.</p>
+    <h3>03 · Conferir o efeito</h3><p>Há cinco módulos e oito lotes para toda a rede. A reserva livre desconta inclusive decisões futuras. Cada abrigo tem um limite de módulos. É possível editar uma decisão por abrigo e horário, retirá-la na aba Plano e desfazer até 50 alterações. Compare o resultado com a Referência, que não usa a reserva.</p>
+    <h3>04 · Passar o turno</h3><p>Baixe o boletim referente ao horário simulado. O plano JSON registra todas as decisões dos nove horários. Reabra esse arquivo em outra cópia desta edição para refazer os cálculos. O CSV usa ND para lacunas. Salve o plano antes de sair ou mudar de projeto.</p>
+    <small>Edição ${this.c.edition} · SHA-256 do cenário · ${this.c.fingerprint}</small><p><button class="primary" data-act="example">Abrir o ginásio no dia 1 às 18h</button></p></section>`;
+  }
+  render(sliding = false) {
+    const last = this.shadowRoot.activeElement?.dataset.act;
+    const slider = this.root.querySelector("input[name=cursor]");
+    const scroll = this.root.querySelector(".tracks")?.scrollLeft || 0;
+    this.result = simulate(this.c, this.plan);
+    this.active = this.mode === "base" ? this.reference : this.result;
+    this.frame = this.active.frames[this.step];
+    const timed = this.tab === "map" || this.tab === "report";
+    const incident = `<div class="incident">${icon("note")}<b>Informe ${String(this.step + 1).padStart(2, "0")}</b><span>${this.c.events[this.step]}</span></div>`;
+    const content =
+      this.tab === "map"
+        ? `<div class="desk">${this.roster()}${this.chart()}${this.inspector()}</div>`
+        : this.tab === "report"
+          ? this.report()
+          : this.tab === "plan"
+            ? this.planTab()
+            : this.guide();
+    const html =
+      this.header() + (timed ? this.stats() : "") + content + (timed ? incident + this.timeline() : "");
+    if (sliding) {
+      // Mantém o mesmo nó de range durante o arraste.
+      const tmp = document.createElement("div");
+      tmp.innerHTML = html;
+      for (const key of [".stats", ".desk", ".sheet", ".incident", ".tracks"]) {
+        const src = tmp.querySelector(key);
+        if (src) this.root.querySelector(key).replaceWith(src);
+      }
+      slider.setAttribute("aria-valuetext", hour(this.step));
+      const pb = this.root.querySelector('[data-act="play"]');
+      pb.replaceWith(tmp.querySelector('[data-act="play"]'));
+    } else this.root.innerHTML = html;
+    const msg = this.root.querySelector(".success,.error");
+    if (msg) msg.textContent = this.problem || this.note;
+    this.paint();
+    const tracks = this.root.querySelector(".tracks");
+    if (tracks) {
+      tracks.scrollLeft = scroll;
+      const a = tracks.querySelector('.times [aria-pressed="true"]');
+      if (
+        a.offsetLeft - tracks.scrollLeft < 106 ||
+        a.offsetLeft + a.offsetWidth > tracks.scrollLeft + tracks.clientWidth
+      )
+        tracks.scrollLeft = a.offsetLeft - tracks.clientWidth / 2;
+    }
+    if (last && !sliding)
+      Array.from(this.root.querySelectorAll('[data-act="' + last + '"]'))
+        .find((b) => b.offsetWidth)
+        ?.focus({ preventScroll: true });
+    this.shadowRoot.querySelector(".reader").textContent = timed
+      ? hour(this.step) +
+        " · " +
+        this.frame.gap +
+        " vagas em falta em " +
+        this.frame.reported +
+        " abrigos com contagem"
+      : "";
+  }
+}
+customElements.define("mirante-sala", ShelterDesk);
+const scenario={"edition": "vale-do-cedro/1", "modules": 5, "packs": 8, "unit": 10, "levels": [1.4, 2.6, 3.8, 4.1, 4.6, 4.0, 3.2, 2.5, 1.9], "events": ["Abertura dos cinco abrigos. Confira os estoques iniciais e a reserva comum.", "A procura aumenta na Escola Ip\u00ea. A equipe de acolhimento enviou uma nova contagem.", "O Gin\u00e1sio Central recebe mais pedidos de vaga. Falta a contagem de pessoas na Escola Lagoa.", "A Escola Lagoa volta a informar a procura. O intervalo anterior continua sem contagem.", "O n\u00edvel simulado do rio atinge o pico. Chegam as reposi\u00e7\u00f5es previstas no exerc\u00edcio.", "O Centro Horizonte fica sem contagem de pessoas neste hor\u00e1rio. Os registros de kits seguem dispon\u00edveis.", "A procura diminui em quatro abrigos. Confira as faltas que permaneceram nos turnos anteriores.", "Novo lote de kits chega ao Gin\u00e1sio Central. Reveja o saldo de cada abrigo.", "Encerramento do exerc\u00edcio. Compare o plano com a refer\u00eancia e registre as lacunas de informa\u00e7\u00e3o."], "sites": [{"id": "A", "name": "Escola Ip\u00ea", "x": 0.228, "y": 0.25, "beds": 80, "limit": 2, "opening": 42, "people": [35, 68, 85, 91, 96, 90, 81, 65, 54], "requests": [12, 18, 15, 9, 8, 5, 3, 3, 1], "receipts": [0, 0, 0, 0, 20, 0, 0, 0, 0]}, {"id": "B", "name": "Gin\u00e1sio Central", "x": 0.5, "y": 0.46, "beds": 120, "limit": 3, "opening": 66, "people": [60, 94, 142, 148, 151, 137, 122, 98, 85], "requests": [22, 24, 35, 12, 11, 9, 5, 4, 3], "receipts": [0, 0, 0, 0, 30, 0, 0, 15, 0]}, {"id": "C", "name": "Escola Lagoa", "x": 0.767, "y": 0.217, "beds": 65, "limit": 2, "opening": 40, "people": [29, 47, null, 60, 71, 78, 69, 51, 42], "requests": [9, 9, 6, 10, 10, 5, 6, 3, 3], "receipts": [0, 0, 0, 0, 10, 0, 0, 0, 0]}, {"id": "D", "name": "Centro Horizonte", "x": 0.76, "y": 0.73, "beds": 95, "limit": 2, "opening": 55, "people": [42, 57, 70, 76, 95, null, 105, 89, 68], "requests": [18, 16, 12, 9, 8, 10, 8, 4, 3], "receipts": [0, 0, 0, 0, 20, 0, 0, 0, 0]}, {"id": "E", "name": "Clube das \u00c1guas", "x": 0.282, "y": 0.762, "beds": 50, "limit": 1, "opening": 23, "people": [20, 35, 42, 53, 58, 61, 45, 36, 29], "requests": [5, 7, 6, 6, 9, 5, 3, 2, 1], "receipts": [0, 0, 0, 0, 10, 0, 0, 0, 0]}], "fingerprint": "e4f3bca29156b4cd85a39f6569c7245dfe7816f2169eee71bf6a94c441a3579b"};
+const css=":host {\n  display: block;\n  max-width: 100%;\n  min-width: 0;\n  container-type: inline-size;\n  color-scheme: dark;\n  --bg: #0b1117;\n  --panel: #101820;\n  --line: #273441;\n  --soft: #a6b6c6;\n  --mint: #6fe1c8;\n  --sky: #65c9fa;\n  --hot: #ff986a;\n  --amber: #f0c675;\n  --ink: #ebf1f7;\n  font:\n    13px/1.45 \"Inter\",\n    system-ui,\n    sans-serif;\n  color: var(--ink);\n  font-variant-numeric: tabular-nums;\n  text-align: left;\n}\n* {\n  box-sizing: border-box;\n}\n.shell {\n  border: 1px solid var(--line);\n  background: var(--bg);\n  border-radius: 10px;\n  overflow: hidden;\n}\nh2,\nh3,\ndl,\ndd,\np {\n  margin: 0;\n}\nh2 {\n  font-size: 19px;\n  letter-spacing: -0.04em;\n  line-height: 1.3;\n  font-weight: 610;\n}\nh3 {\n  font-size: 14px;\n  font-weight: 600;\n  letter-spacing: -0.02em;\n}\nb,\nstrong {\n  font-weight: 620;\n}\nsvg {\n  width: 16px;\n  height: 16px;\n  flex: none;\n}\n.mono,\n.badge,\n.fiction,\n.lettering,\n.times button,\n.code {\n  font:\n    11px/1.3 ui-monospace,\n    \"SFMono-Regular\",\n    Consolas,\n    monospace;\n  letter-spacing: 0.05em;\n}\nsmall,\n.caption,\n.mono,\n.foot {\n  font-size: 12px;\n  color: var(--soft);\n}\nsmall {\n  overflow-wrap: anywhere;\n}\nbutton,\nselect {\n  appearance: none;\n  border: 1px solid #324250;\n  background: #17222d;\n  color: var(--ink);\n  border-radius: 6px;\n  min-width: 0;\n  font: inherit;\n  font-size: 12px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background 0.15s;\n}\nbutton {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  min-height: 32px;\n  padding: 6px 10px;\n}\nbutton:hover:not(:disabled) {\n  background: #263847;\n  border-color: #476477;\n}\nbutton:disabled {\n  opacity: 0.53;\n  cursor: default;\n}\n:focus-visible {\n  outline: 2px solid var(--mint);\n  outline-offset: -2px;\n}\nbutton.primary {\n  background: var(--mint);\n  border-color: transparent;\n  color: #072720;\n  font-weight: 650;\n}\nbutton.primary:hover:not(:disabled) {\n  background: #93eed9;\n}\n.primary:disabled {\n  background: #254640;\n  color: #cee6e2;\n}\n.row,\n.actions,\n.mast,\n.identity,\n.tabs,\nnav,\n.toggle,\n.controls,\n.layerbar,\n.incident,\n.key,\n.key span {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n.row,\n.actions,\n.mast,\n.identity,\n.tabs,\n.controls {\n  flex-wrap: wrap;\n}\n.spread,\n.mast,\n.tabs {\n  justify-content: space-between;\n}\n.mast,\n.tabs {\n  padding: 13px 18px;\n  border-bottom: 1px solid var(--line);\n}\n.mast {\n  background: var(--panel);\n  gap: 12px;\n}\n.identity {\n  font-size: 13px;\n  color: var(--soft);\n  gap: 12px;\n}\n.identity b {\n  font-size: 18px;\n  letter-spacing: -0.035em;\n  color: var(--ink);\n}\n.badge {\n  color: var(--amber);\n  background: #322b1e;\n  border: 1px solid #5a4725;\n  text-transform: uppercase;\n  padding: 4px 7px;\n  border-radius: 4px;\n  letter-spacing: 0.09em;\n}\n.tabs {\n  padding-block: 0;\n  gap: 4px;\n}\nnav {\n  gap: 18px;\n}\nnav button,\nnav button:hover:not(:disabled) {\n  height: 43px;\n  color: var(--soft);\n  border: none;\n  background: transparent;\n  padding: 0;\n  border-radius: 0;\n  font-size: 13px;\n}\nnav button[aria-pressed=\"true\"],\nnav button:hover:not(:disabled) {\n  color: var(--mint);\n  box-shadow: inset 0 -2px var(--mint);\n}\n.toggle {\n  border: 1px solid var(--line);\n  border-radius: 6px;\n  gap: 1px;\n  padding: 2px;\n  margin: 5px 0;\n}\n.toggle button {\n  border: none;\n  background: none;\n  padding: 4px 12px;\n  min-height: 24px;\n  color: var(--soft);\n}\n.toggle button[aria-pressed=\"true\"] {\n  color: var(--mint);\n  background: #173532;\n}\n.stats,\n.compare {\n  display: grid;\n  grid-template-columns: repeat(5, minmax(0, 1fr));\n  border-bottom: 1px solid var(--line);\n}\n.stats > div,\n.compare > div {\n  padding: 11px 18px;\n  min-width: 0;\n}\n.stats > div + div,\n.compare > div + div {\n  border-left: 1px solid var(--line);\n}\n.stats strong,\n.compare strong {\n  display: block;\n  font-size: clamp(17px, 2cqw, 24px);\n  font-weight: 550;\n  letter-spacing: -0.04em;\n}\n.tint,\n.safe {\n  --tone: var(--mint);\n}\n.partial {\n  --tone: var(--amber);\n}\n.deficit {\n  --tone: var(--hot);\n}\n.blue {\n  --tone: var(--sky);\n}\nem {\n  font-weight: 500;\n  font-style: normal;\n  font-size: inherit;\n}\nem,\n.stats strong,\n.inspect .partial {\n  color: var(--tone, var(--ink));\n}\n.desk {\n  display: grid;\n  grid-template-columns: clamp(204px, 18cqw, 259px) minmax(0, 1fr) clamp(255px, 22cqw, 313px);\n  min-height: clamp(464px, 35cqw, 540px);\n}\n.roster,\n.inspect {\n  background: var(--panel);\n  min-width: 0;\n  padding: 15px;\n}\n.roster {\n  display: flex;\n  flex-direction: column;\n  justify-content: space-between;\n  gap: 12px;\n  border-right: 1px solid var(--line);\n}\n.locations {\n  display: grid;\n  gap: 7px;\n  flex: 1;\n}\n.shelter {\n  display: grid;\n  gap: 8px;\n  text-align: left;\n  padding: 10px;\n  justify-content: stretch;\n  align-content: center;\n  color: var(--soft);\n  background: #101922;\n  border-color: var(--line);\n  font-size: 11px;\n}\n.shelter .row {\n  gap: 3px;\n}\n.shelter b {\n  font-size: 13px;\n  letter-spacing: -0.025em;\n  color: var(--ink);\n}\n.code {\n  color: var(--tone);\n  margin-right: 4px;\n  background: #0a1015;\n  border-radius: 3px;\n  padding: 2px 5px;\n  border: 1px solid var(--tone);\n}\n.shelter[aria-pressed=\"true\"] {\n  border-color: var(--mint);\n  background: #192f34;\n}\n.meter {\n  display: block;\n  position: relative;\n  background: #2b3945;\n  border-radius: 2px;\n  overflow: hidden;\n  height: 3px;\n  width: 100%;\n}\n.meter i {\n  display: block;\n  height: 100%;\n  background: var(--tone);\n}\n.caption {\n  text-align: center;\n  font-size: 11px;\n}\n.chart,\n.scene {\n  position: relative;\n  isolation: isolate;\n  overflow: hidden;\n}\n.scene,\n.plane,\n.plane canvas {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n}\n.scene {\n  background: #1f323e;\n  user-select: none;\n}\n.scene.zoomed {\n  touch-action: none;\n  cursor: grab;\n}\n.plane canvas {\n  pointer-events: none;\n}\n.scene:after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  box-shadow: inset 0 0 60px #08121988;\n  pointer-events: none;\n}\n.marker,\n.marker:hover:not(:disabled) {\n  border: none;\n  background: none;\n  transform: translate(-50%, -50%);\n  position: absolute;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  color: var(--tone);\n  z-index: 1;\n}\n.marker span {\n  display: grid;\n  place-items: center;\n  position: absolute;\n  inset: 2px;\n  background: #101a22;\n  border: 2px solid;\n  border-radius: 100%;\n  box-shadow:\n    0 0 0 5px #101c2370,\n    0 2px 8px #0009;\n}\n.marker[aria-pressed=\"true\"] {\n  z-index: 2;\n}\n.marker[aria-pressed=\"true\"] span {\n  color: #131d22;\n  background: var(--tone);\n  border-color: #fff;\n  box-shadow:\n    0 0 0 5px #172128,\n    0 0 0 6px var(--tone),\n    0 0 0 16px #ffffff17;\n}\n.marker b {\n  position: absolute;\n  top: calc(100% + 6px);\n  white-space: nowrap;\n  color: #edf6ff;\n  background: #09121be8;\n  border: 1px solid #536b79;\n  border-radius: 4px;\n  padding: 3px 6px;\n  box-shadow: 0 1px 7px #0006;\n  font: 550 11.5px/1.2 system-ui;\n}\n.marker:hover b,\n.marker[aria-pressed=\"true\"] b {\n  color: var(--tone);\n  border-color: var(--tone);\n}\n.lettering {\n  position: absolute;\n  white-space: nowrap;\n  text-transform: uppercase;\n  letter-spacing: 0.17em;\n  color: #d1e5f384;\n  font-size: 10px;\n  text-shadow: 0 1px 4px #111;\n}\n.river {\n  left: 52%;\n  top: 61%;\n  transform: rotate(22deg);\n  color: #bceaff;\n}\n.hill {\n  top: 57%;\n  left: 6%;\n  transform: rotate(-34deg);\n}\n.plain {\n  left: 66%;\n  top: 43%;\n}\n.layerbar,\n.north,\n.zoombar,\n.fiction,\n.key {\n  position: absolute;\n  z-index: 3;\n}\n.layerbar {\n  top: 12px;\n  left: 12px;\n  gap: 5px;\n}\n.layerbar button,\n.zoombar button {\n  background: #0d1a22ed;\n  border-color: #456072;\n  box-shadow: 0 2px 5px #09121966;\n}\n.layerbar button[aria-pressed=\"true\"] {\n  background: #15384b;\n  color: #98dfff;\n  border-color: #417898;\n}\n.north {\n  right: 20px;\n  top: 14px;\n  display: grid;\n  justify-items: center;\n  font: 600 11px/1.5 monospace;\n}\n.zoombar {\n  right: 12px;\n  top: 44%;\n  display: grid;\n  gap: 4px;\n}\n.zoombar button {\n  width: 32px;\n}\n.fiction {\n  bottom: 48px;\n  left: 12px;\n  text-shadow: 0 1px 3px #000;\n  color: #c9d9e2;\n  letter-spacing: 0;\n  pointer-events: none;\n}\n.key {\n  inset: auto 0 0;\n  background: #0c161fe8;\n  padding: 10px 6px;\n  justify-content: center;\n  gap: 18px;\n  font-size: 11.5px;\n  border-top: 1px solid #344959;\n}\n.key span {\n  gap: 6px;\n}\n.key i {\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: var(--tone);\n}\n.inspect {\n  border-left: 1px solid var(--line);\n}\n.inspect h2 {\n  margin: 4px 0 10px;\n}\ndl > div {\n  display: flex;\n  justify-content: space-between;\n  gap: 6px;\n  margin: 4px 0;\n  font-size: 12.5px;\n}\ndt {\n  color: var(--soft);\n}\ndd {\n  font-weight: 550;\n  text-align: right;\n}\nform {\n  border-top: 1px solid var(--line);\n  padding-top: 12px;\n  margin-top: 12px;\n  display: grid;\n  gap: 8px;\n}\nlabel {\n  display: grid;\n  gap: 4px;\n  color: var(--soft);\n  font-size: 11.5px;\n  min-width: 0;\n}\n.pair {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 7px;\n}\nselect {\n  appearance: auto;\n  width: 100%;\n  padding: 6px 4px;\n  background: #0c131b;\n}\n.preview {\n  font-size: 11.5px;\n}\nsummary {\n  font-size: 12px;\n  color: #bdcfe0;\n  cursor: pointer;\n}\ndetails {\n  margin-top: 11px;\n}\n.inspect p {\n  margin: 10px 0;\n  color: var(--soft);\n  font-size: 12px;\n}\n.incident,\n.error,\n.success {\n  background: #14262a;\n  border-block: 1px solid #28464b;\n  color: #deefee;\n  gap: 10px;\n  padding: 11px 16px;\n  font-size: 12.5px;\n}\n.incident svg,\n.incident b {\n  color: var(--mint);\n  white-space: nowrap;\n}\n.error {\n  color: #ffbea6;\n  background: #452c27;\n}\n.success {\n  color: var(--mint);\n}\n.reader {\n  position: absolute;\n  clip-path: inset(100%);\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n}\n\n.clock {\n  background: #0f171f;\n  padding: 12px 15px;\n}\n.controls {\n  gap: 18px;\n  margin-bottom: 10px;\n}\n.controls button {\n  padding: 6px 8px;\n}\ninput[type=\"range\"] {\n  min-width: 50px;\n  flex: 1;\n  accent-color: var(--mint);\n  cursor: pointer;\n}\n.tracks,\n.scroll {\n  overflow: auto;\n  position: relative;\n}\n.track {\n  display: grid;\n  grid-template-columns: 110px repeat(9, minmax(62px, 1fr));\n  min-width: 668px;\n  border-top: 1px solid #24313a;\n  align-items: stretch;\n}\n.track > span {\n  position: sticky;\n  left: 0;\n  background: #0f171f;\n  z-index: 2;\n  padding: 6px 0;\n  font-size: 12px;\n  color: var(--soft);\n}\n.track button,\n.track button:hover:not(:disabled) {\n  position: relative;\n  border: 0;\n  border-left: 1px solid #28333b;\n  background: transparent;\n  isolation: isolate;\n  padding: 3px;\n  min-height: 28px;\n  border-radius: 0;\n  font-size: 11.5px;\n}\n.track button[aria-pressed=\"true\"] {\n  background: #6fe1c81a;\n  box-shadow:\n    inset 1px 0 var(--mint),\n    inset -1px 0 var(--mint);\n  color: var(--mint);\n}\n.track button:hover:not(:disabled) {\n  background: #294047;\n}\n.times button {\n  letter-spacing: 0;\n  color: var(--soft);\n}\n.times button[aria-pressed=\"true\"] {\n  background: var(--mint);\n  color: #081a19;\n}\n.track i {\n  position: absolute;\n  left: 0;\n  top: 5px;\n  bottom: 5px;\n  background: var(--tone);\n  opacity: 0.28;\n  z-index: -1;\n}\n.foot {\n  font-size: 11px;\n  padding-top: 7px;\n}\n.sheet {\n  padding: 20px;\n  line-height: 1.6;\n}\n.sheet p,\n.report span {\n  color: #bbcad8;\n}\n.sheet p {\n  margin: 10px 0 15px;\n}\n.sheet h3 {\n  margin: 16px 0 10px;\n}\n.sheet.guide {\n  max-width: 840px;\n  margin: auto;\n  padding: 32px 28px;\n}\n.entry,\n.report {\n  display: grid;\n  grid-template-columns: 1fr 1fr 1fr auto;\n  gap: 12px;\n  align-items: center;\n  padding: 10px 0;\n  border-top: 1px solid var(--line);\n}\n.report {\n  grid-template-columns: 205px 1fr;\n}\n.report button {\n  justify-content: flex-start;\n}\n.compare {\n  grid-template-columns: repeat(4, 1fr);\n  border: 1px solid var(--line);\n  background: var(--panel);\n}\ntable {\n  border-collapse: collapse;\n  width: 100%;\n  text-align: left;\n  white-space: nowrap;\n}\nth,\ntd {\n  padding: 6px 14px;\n  border-bottom: 1px solid var(--line);\n}\nth {\n  font-size: 12px;\n  font-weight: 500;\n  color: var(--soft);\n}\n@container (max-width:1020px) {\n  .desk {\n    grid-template-columns: 1fr 263px;\n  }\n  .roster {\n    grid-column: 1/-1;\n    padding: 10px;\n    border: 0;\n    border-bottom: 1px solid var(--line);\n  }\n  .locations {\n    grid-template-columns: repeat(5, minmax(148px, 1fr));\n    overflow-x: auto;\n  }\n  .roster > .row,\n  .caption {\n    display: none;\n  }\n  .shelter {\n    padding: 7px;\n  }\n  .shelter b {\n    font-size: 12px;\n  }\n  .shelter .row:last-child {\n    font-size: 10px;\n  }\n  .entry {\n    grid-template-columns: 1fr 1fr;\n  }\n}\n@container (max-width:750px) {\n  .desk {\n    display: flex;\n    flex-direction: column;\n  }\n  .chart {\n    min-height: clamp(395px, 79cqw, 495px);\n    order: -1;\n  }\n  .inspect {\n    border: 0;\n    padding: 15px;\n  }\n  .roster {\n    padding: 8px 10px;\n  }\n  .locations {\n    grid-template-columns: repeat(5, minmax(155px, 1fr));\n  }\n  .stats > div,\n  .compare > div {\n    padding: 9px;\n  }\n  .mast,\n  .tabs {\n    padding-inline: 12px;\n  }\n  .tabs {\n    justify-content: space-between;\n  }\n  .identity {\n    gap: 8px;\n  }\n  .identity b {\n    font-size: 16px;\n  }\n  .identity > span:last-child {\n    font-size: 12px;\n  }\n  .controls {\n    gap: 10px;\n  }\n  .controls > .mono {\n    display: none;\n  }\n  .incident {\n    flex-wrap: wrap;\n    gap: 5px;\n  }\n  .stats small {\n    font-size: 11px;\n  }\n  .sheet,\n  .sheet.guide {\n    padding: 14px;\n  }\n  .clock {\n    padding: 10px;\n  }\n  .compare {\n    grid-template-columns: 1fr 1fr;\n  }\n  .report {\n    grid-template-columns: 1fr;\n    gap: 6px;\n  }\n  .report button {\n    width: fit-content;\n  }\n  nav {\n    gap: 12px;\n  }\n  .stats {\n    grid-template-columns: repeat(3, 1fr);\n  }\n  .stats > div:first-child {\n    grid-column: span 2;\n  }\n  .stats > div:nth-child(3) {\n    border-left: 0;\n  }\n  .stats > div:nth-child(n + 3) {\n    border-top: 1px solid var(--line);\n  }\n  .entry {\n    grid-template-columns: 1fr;\n    gap: 7px;\n  }\n  .layerbar {\n    left: 7px;\n    top: 7px;\n  }\n  .layerbar button {\n    padding: 5px 7px;\n  }\n  .zoombar {\n    right: 6px;\n    top: 39%;\n  }\n  .marker b {\n    font-size: 10px;\n    padding: 3px;\n  }\n  .marker {\n    width: 32px;\n    height: 32px;\n  }\n  .key {\n    gap: 10px;\n    font-size: 10.5px;\n  }\n  .lettering {\n    font-size: 8px;\n  }\n  .river {\n    left: 42%;\n  }\n  .fiction {\n    font-size: 10px;\n    bottom: 39px;\n  }\n}\n@container (max-width:390px) {\n  nav {\n    gap: 9px;\n  }\n  nav button {\n    font-size: 12px;\n  }\n  .identity > span:last-child {\n    display: none;\n  }\n  .marker b {\n    font-size: 9px;\n  }\n  .stats small {\n    font-size: 10px;\n  }\n  .layerbar button {\n    font-size: 11px;\n  }\n  .key {\n    gap: 6px;\n    font-size: 10px;\n  }\n  .key span {\n    gap: 3px;\n  }\n  .clock input {\n    flex-basis: 100%;\n  }\n  .chart {\n    min-height: 390px;\n  }\n  .lettering {\n    display: none;\n  }\n}\n\n.mini {\n  display: none;\n}\n@container (max-width:750px) {\n  .stats > div:first-child {\n    display: grid;\n    grid-template-columns: 1fr auto;\n    align-items: center;\n  }\n  .mini {\n    display: flex;\n    grid-column: 2;\n    grid-row: 1/3;\n    gap: 4px;\n  }\n  .mini button {\n    padding: 6px;\n  }\n  .stats strong {\n    font-size: 16px;\n  }\n  .stats small {\n    line-height: 1.25;\n  }\n}\n\n:host(:fullscreen) {\n  background: var(--bg);\n  width: 100vw;\n  height: 100dvh;\n  overflow: auto;\n}\n:host(:fullscreen) .shell {\n  border: 0;\n  border-radius: 0;\n  display: grid;\n  min-height: 100dvh;\n  grid-template-rows: auto auto 1fr auto auto;\n}\n:host(:fullscreen) .inspect,\n:host(:fullscreen) .success,\n:host(:fullscreen) .caption {\n  display: none;\n}\n:host(:fullscreen) .mast {\n  padding: 6px 16px;\n}\n:host(:fullscreen) .stats > div {\n  padding: 7px 16px;\n}\n:host(:fullscreen) .desk {\n  grid-template-columns: clamp(205px, 20cqw, 330px) minmax(0, 1fr);\n  min-height: 365px;\n}\n:host(:fullscreen) .roster {\n  grid-column: 1;\n  padding: 8px 12px;\n}\n:host(:fullscreen) .locations {\n  grid-template-columns: 1fr;\n}\n:host(:fullscreen) .shelter {\n  gap: 5px;\n  padding: 8px 12px;\n}\n:host(:fullscreen) .shelter b {\n  font-size: clamp(13px, 1.15cqw, 22px);\n}\n:host(:fullscreen) .shelter .row:last-child {\n  font-size: clamp(11px, 1cqw, 18px);\n}\n:host(:fullscreen) .marker b {\n  font-size: clamp(12px, 1cqw, 17px);\n}\n:host(:fullscreen) .clock {\n  padding: 6px 14px;\n}\n:host(:fullscreen) .incident {\n  font-size: clamp(13px, 1.1cqw, 20px);\n}\n@media (max-height: 850px) {\n  :host(:fullscreen) .controls {\n    margin-bottom: 4px;\n  }\n  :host(:fullscreen) .track button {\n    min-height: 24px;\n  }\n  :host(:fullscreen) .track > span {\n    padding-block: 3px;\n  }\n  :host(:fullscreen) .roster > .row {\n    display: none;\n  }\n  :host(:fullscreen) .shelter {\n    gap: 3px;\n    padding: 5px 9px;\n  }\n  :host(:fullscreen) .stats strong {\n    font-size: 18px;\n  }\n  :host(:fullscreen) .incident {\n    padding: 6px 14px;\n    font-size: 12px;\n  }\n  :host(:fullscreen) .mast {\n    padding-block: 2px;\n  }\n}\n@container (max-width:850px) {\n  button[data-act=\"screen\"] {\n    display: none;\n  }\n}\n\n.delay {\n  border-top: 1px solid var(--line);\n  margin: 14px 0;\n  padding: 8px 0;\n}\n.delay b {\n  color: var(--mint);\n}\n.delay tr td:nth-child(3) {\n  color: var(--mint);\n  font-weight: 600;\n}\n.reader {\n  top: 0;\n  left: 0;\n}\n@container (max-width:850px) {\n  :host(:fullscreen) button[data-act=\"screen\"] {\n    display: inline-flex;\n  }\n}\n";
+document.querySelector("mirante-sala").start(scenario,css);
+document.getElementById("portable").onclick=()=>{
+  downloadFile("mirante-sala.html","<!doctype html>\n"+document.documentElement.outerHTML,"text/html;charset=utf-8")
+};
+</script>
+</body>
+</html>

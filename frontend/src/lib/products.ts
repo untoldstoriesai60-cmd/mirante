@@ -59,9 +59,11 @@ export const products: Product[] = [
       { path: "/infra", name: "Monitoramento", icon: Activity },
       { path: "/governance", name: "Governance", icon: ShieldCheck },
     ] },
-  { id: "defesa", name: "Defesa", category: "Apoio humanitário", icon: HandHeart,
-    description: "Treine a distribuição de kits de higiene em abrigos fictícios e revise os resultados com outra equipe.",
+  { id: "defesa", name: "Defesa", category: "Proteção e defesa civil", icon: HandHeart,
+    description: "Reproduza uma cheia de 48 horas, compare o atendimento em cinco abrigos e treine a passagem de turno.",
     items: [
+      { path: "/defesa/sala", name: "Sala de situação", icon: MapPinned },
+      { path: "/defesa/turnos", name: "Planos e turnos", icon: ListChecks },
       { path: "/defesa", name: "Oficina humanitária", icon: PackageOpen },
       { path: "/defesa/rodadas", name: "Rodadas e revisões", icon: ClipboardList },
     ] },

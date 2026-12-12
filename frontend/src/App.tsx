@@ -4,6 +4,7 @@ import Layout from "./components/Layout";
 import { Loading } from "./components/ui";
 
 const Research = lazy(() => import("./pages/Research"));
+const Situation = lazy(() => import("./pages/Situation"));
 const Defense = lazy(() => import("./pages/Defense"));
 const Municipal = lazy(() => import("./pages/Municipal"));
 const Plans = lazy(() => import("./pages/Plans"));
@@ -49,6 +50,8 @@ export default function App() {
             <Route path="atlas/municipios" element={<Municipal />} />
             <Route path="atlas" element={<CommandCenter />} />
             <Route path="atlas/linha-do-tempo" element={<Timeline />} />
+            <Route path="defesa/sala" element={<Situation />} />
+            <Route path="defesa/turnos" element={<Situation history />} />
             <Route path="defesa" element={<Defense />} />
             <Route path="defesa/rodadas" element={<Defense history />} />
             <Route path="solucoes" element={<Solutions />} />

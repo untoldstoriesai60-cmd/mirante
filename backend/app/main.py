@@ -21,6 +21,7 @@ from .api import (
     plans,
     research,
     sector_data,
+    shelters,
     solutions,
     studio,
     workspaces,
@@ -62,6 +63,7 @@ def create_app() -> FastAPI:
     app.include_router(cases.router)
     app.include_router(center.router)
     app.include_router(defense.router)
+    app.include_router(shelters.router)
     app.include_router(imports.router)
     app.include_router(operations.router)
     app.include_router(plans.router)

@@ -1,0 +1,13 @@
+{
+  "format": "mirante.abrigo/v1",
+  "fingerprint": "e4f3bca29156b4cd85a39f6569c7245dfe7816f2169eee71bf6a94c441a3579b",
+  "entries": [
+    {
+      "site": "B",
+      "step": 2,
+      "modules": 2,
+      "packs": 2,
+      "reason": "demand"
+    }
+  ]
+}

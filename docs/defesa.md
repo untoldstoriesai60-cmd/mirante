@@ -1,5 +1,7 @@
 # Mirante Defesa · Oficina humanitária
 
+A oficina de sete dias continua em `/defesa`. Para simular as primeiras 48 horas de uma cheia em cinco abrigos, use a [Sala de situação](sala.md) em `/defesa/sala`. Os arquivos dos exercícios têm formatos distintos.
+
 A oficina simula sete dias de distribuição de kits de higiene em um abrigo fictício. O objetivo é explicar por que pode faltar material em um dia mesmo quando há sobra ao fim da semana. Use apenas contagens fictícias. Este exercício de capacitação civil não foi validado para decisões em emergências.
 
 ## Oficina de 15 minutos

@@ -32,3 +32,8 @@ def test_public_prices_use_the_same_ledger():
     assert build() == data
     paper = json.loads(data)["sp-461889"]["lots"]["EMBALAGEM (EMB) · 500 FL"]
     assert paper["3509502"]["median"] == "19.85" and paper[""]["median"] == "19.96"
+
+
+def test_public_situation_matches_application():
+    build = runpy.run_path(str(ROOT / "tools/sala.py"))["build"]
+    assert build() == (ROOT / "site/defesa/sala/index.html").read_text(encoding="utf-8")

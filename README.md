@@ -26,7 +26,7 @@ Abra o Mirante em `/` e escolha uma área. Para trocar de produto, use o nome no
 | **Núcleo** | `/nucleo` | Pesquisar preços por apresentação, revisar compras por município, monitorar mudanças e montar aplicativos, painéis e automações. |
 | **IA** | `/ia` | Localizar trechos em PDFs, consultar o Copilot, configurar agentes, testar evidências e comparar versões do assistente de preços. |
 | **Infra** | `/infra` | Verificar a saúde da instalação, conferir filas, gerenciar acessos e consultar auditoria. |
-| **Defesa** | `/defesa` | Praticar a distribuição de kits de higiene em abrigos fictícios e revisar as rodadas por projeto. |
+| **Defesa** | `/defesa/sala` | Simular uma cheia em cinco abrigos, testar reforços e conferir a passagem de turno entre equipes. |
 
 ![Seletor de produtos do Mirante](site/assets/img/produtos.png)
 
@@ -35,6 +35,8 @@ Veja o [guia dos cinco produtos e a pesquisa de funcionalidades](docs/produtos.m
 **Experimente sem instalar.** Abra o [Atlas municipal de saúde](https://mirante-gilt.vercel.app/atlas/). Compare os municípios brasileiros com suas regiões em um mapa interativo. Baixe um recorte para repetir a análise no Mirante local, conferir entradas, saídas e mudanças nas contagens e atribuir a revisão a um responsável. O [guia de metodologia](docs/municipios.md) cobre as fontes, limitações e o fluxo de trabalho.
 
 **Brasil em 3D.** Em Atlas → Globo 3D, explore as 22 edições da série de estimativas do IBGE de 2001 a 2026. Escolha uma UF, reproduza a linha do tempo e baixe a série. [Ver demonstração](https://mirante-gilt.vercel.app/assets/video/atlas-populacao.mp4) · [Fontes e limites](docs/produtos.md#população-no-globo-3d).
+
+**Sala de situação.** [Comece o exercício por turnos](https://mirante-gilt.vercel.app/defesa/sala/?turnos=1) ou [explore as 48 horas](https://mirante-gilt.vercel.app/defesa/sala/). A sala funciona em um HTML portátil. Na instalação, os planos podem ser registrados e revisados por projeto. Consulte o [roteiro com cálculos](docs/sala.md) e o [estudo das interfaces de referência](docs/pesquisa-defesa.md).
 
 **Treinamento em proteção e defesa civil.** Abra a [oficina humanitária do Mirante Defesa](https://mirante-gilt.vercel.app/defesa/) e baixe a versão offline. O [roteiro de sete dias](docs/defesa.md) explica como conferir o saldo e revisar o exercício com outra pessoa. Faça também o [exercício de capacidade de abrigos](https://mirante-gilt.vercel.app/acolhimento/) com dados fictícios. Baixe as premissas e [reproduza a simulação no Núcleo](docs/acolhimento.md).
 

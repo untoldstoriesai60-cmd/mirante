@@ -441,3 +441,25 @@ class ResearchRecord(Base):
     dedup: Mapped[str | None] = mapped_column(String(64))
     summary: Mapped[dict] = mapped_column(JSON)
     payload: Mapped[dict] = mapped_column(JSON, deferred=True)
+
+
+class ShelterPlan(Base):
+    """Plano simulado com revisão e recebimento por turno."""
+
+    __tablename__ = "project_shelter_plans"
+    __table_args__ = (
+        UniqueConstraint("project_id", "digest", name="uq_shelter_digest"),
+        Index("ix_shelter_history", "project_id", "id"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"))
+    parent_id: Mapped[int | None] = mapped_column(ForeignKey("project_shelter_plans.id"))
+    digest: Mapped[str] = mapped_column(String(64))
+    plan: Mapped[dict] = mapped_column(JSON)
+    result: Mapped[dict] = mapped_column(JSON)
+    author: Mapped[str] = mapped_column(String(160))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    review: Mapped[dict | None] = mapped_column(JSON)
+    receipt: Mapped[dict | None] = mapped_column(JSON)
+    version: Mapped[int] = mapped_column(default=1)
+    __mapper_args__ = {"version_id_col": version}

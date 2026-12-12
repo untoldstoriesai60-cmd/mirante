@@ -1,0 +1,30 @@
+{
+  "edition": "vale-do-cedro/1",
+  "modules": 5,
+  "packs": 8,
+  "unit": 10,
+  "levels": [1.4, 2.6, 3.8, 4.1, 4.6, 4.0, 3.2, 2.5, 1.9],
+  "events": [
+    "Abertura dos cinco abrigos. Confira os estoques iniciais e a reserva comum.",
+    "A procura aumenta na Escola Ipê. A equipe de acolhimento enviou uma nova contagem.",
+    "O Ginásio Central recebe mais pedidos de vaga. Falta a contagem de pessoas na Escola Lagoa.",
+    "A Escola Lagoa volta a informar a procura. O intervalo anterior continua sem contagem.",
+    "O nível simulado do rio atinge o pico. Chegam as reposições previstas no exercício.",
+    "O Centro Horizonte fica sem contagem de pessoas neste horário. Os registros de kits seguem disponíveis.",
+    "A procura diminui em quatro abrigos. Confira as faltas que permaneceram nos turnos anteriores.",
+    "Novo lote de kits chega ao Ginásio Central. Reveja o saldo de cada abrigo.",
+    "Encerramento do exercício. Compare o plano com a referência e registre as lacunas de informação."
+  ],
+  "sites": [
+    {"id":"A","name":"Escola Ipê","x":0.228,"y":0.25,"beds":80,"limit":2,"opening":42,
+      "people":[35,68,85,91,96,90,81,65,54],"requests":[12,18,15,9,8,5,3,3,1],"receipts":[0,0,0,0,20,0,0,0,0]},
+    {"id":"B","name":"Ginásio Central","x":0.50,"y":0.46,"beds":120,"limit":3,"opening":66,
+      "people":[60,94,142,148,151,137,122,98,85],"requests":[22,24,35,12,11,9,5,4,3],"receipts":[0,0,0,0,30,0,0,15,0]},
+    {"id":"C","name":"Escola Lagoa","x":0.767,"y":0.217,"beds":65,"limit":2,"opening":40,
+      "people":[29,47,null,60,71,78,69,51,42],"requests":[9,9,6,10,10,5,6,3,3],"receipts":[0,0,0,0,10,0,0,0,0]},
+    {"id":"D","name":"Centro Horizonte","x":0.76,"y":0.73,"beds":95,"limit":2,"opening":55,
+      "people":[42,57,70,76,95,null,105,89,68],"requests":[18,16,12,9,8,10,8,4,3],"receipts":[0,0,0,0,20,0,0,0,0]},
+    {"id":"E","name":"Clube das Águas","x":0.282,"y":0.762,"beds":50,"limit":1,"opening":23,
+      "people":[20,35,42,53,58,61,45,36,29],"requests":[5,7,6,6,9,5,3,2,1],"receipts":[0,0,0,0,10,0,0,0,0]}
+  ]
+}

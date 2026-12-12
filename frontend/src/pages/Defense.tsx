@@ -306,6 +306,7 @@ export default function Defense({ history = false }: { history?: boolean }) {
               <Link className="btn btn-sm" to={route + "?project=" + project.id}>
                 {history ? "Abrir oficina" : "Rodadas e revisões"}
               </Link>
+              <Link to={"/defesa/sala?project=" + project.id}>Sala de situação</Link>
               <Link to={"/solucoes?project=" + project.id}>Modelos de capacidade no Núcleo</Link>
             </div>
             {history ? (
