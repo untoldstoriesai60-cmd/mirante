@@ -39,6 +39,23 @@ class Part(Strict):
         return self
 
 
+class Exercise(Strict):
+    """Parâmetros opcionais de um exercício fictício. A instalação não cria registros."""
+
+    capacity: Quantity
+    demand: Quantity
+    days: int = Field(strict=True, ge=1, le=30)
+    growth: int = Field(strict=True, ge=-50, le=25)
+    addition: Quantity
+    start: int = Field(strict=True, ge=1, le=30)
+
+    @model_validator(mode="after")
+    def valid(self):
+        if self.start > self.days:
+            raise ValueError("O reforço deve ocorrer dentro do exercício.")
+        return self
+
+
 class Manifest(Strict):
     format: Literal["mirante.solution/v1"]
     key: Key
@@ -52,9 +69,12 @@ class Manifest(Strict):
     source: Literal["saude", "logistica", "ambiental", "energia", "governo", "industria", "agro", "none"]
     items: list[Part] = Field(max_length=10)
     actions: list[Action] = Field(min_length=1, max_length=4)
+    exercise: Exercise | None = None
 
     @model_validator(mode="after")
     def valid(self):
+        if self.exercise and (self.source != "none" or self.actions != ["measure"]):
+            raise ValueError("Exercícios aceitam apenas medição e não usam uma fonte setorial.")
         if len(set(self.actions)) != len(self.actions) or ("pause" in self.actions) != (
             "resume" in self.actions
         ):

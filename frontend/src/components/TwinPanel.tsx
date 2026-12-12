@@ -23,7 +23,7 @@ import "./twins.css";
 
 function Add({ project, m, done }: { project: Project; m: Solution; done: (id?: number) => void }) {
   const [params] = useSearchParams();
-  const [source, setSource] = useState(params.has("entity") ? "entity" : "manual");
+  const [source, setSource] = useState(!m.exercise && params.has("entity") ? "entity" : "manual");
   const [q, setQ] = useState(params.get("entity") || "");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -31,7 +31,9 @@ function Add({ project, m, done }: { project: Project; m: Solution; done: (id?: 
   const facilities = useAsync(() => api.get<Facility[]>(root(project.id) + "/facilities"), [project.id]);
   const matches = useAsync(
     async () =>
-      source === "entity" ? (await api.get<{ items: EntitySummary[] }>("/entities", { q, limit: 40 })).items : [],
+      source === "entity"
+        ? (await api.get<{ items: EntitySummary[] }>("/entities", { q, limit: 40 })).items
+        : [],
     [source, q],
   );
   async function add(e: FormEvent<HTMLFormElement>) {
@@ -59,11 +61,16 @@ function Add({ project, m, done }: { project: Project; m: Solution; done: (id?: 
         <div className="grid g2">
           <label>
             Nome do gêmeo
-            <input name="name" required maxLength={120} defaultValue={params.get("name") || ""} />
+            <input
+              name="name"
+              required
+              maxLength={120}
+              defaultValue={m.exercise ? "Exercício fictício · " + m.object : params.get("name") || ""}
+            />
           </label>
           <label>
             Origem
-            <select value={source} onChange={(e) => setSource(e.target.value)}>
+            <select disabled={!!m.exercise} value={source} onChange={(e) => setSource(e.target.value)}>
               <option value="manual">Cadastro manual</option>
               <option value="entity">Entidade do catálogo</option>
               <option value="facility">Empresa ou ativo do projeto</option>
@@ -109,7 +116,11 @@ function Add({ project, m, done }: { project: Project; m: Solution; done: (id?: 
           ) : (
             <label>
               UF
-              <select key={String(!!states.data)} name="uf" defaultValue={params.get("uf") || project.uf || ""}>
+              <select
+                key={String(!!states.data)}
+                name="uf"
+                defaultValue={params.get("uf") || project.uf || ""}
+              >
                 <option value="">Sem UF</option>
                 {Object.keys(states.data?.states || {}).map((s) => (
                   <option key={s}>{s}</option>
@@ -120,12 +131,18 @@ function Add({ project, m, done }: { project: Project; m: Solution; done: (id?: 
           <Measure m={m} />
           <label>
             Fonte e data da medição
-            <input name="note" required maxLength={500} placeholder="Ex. Plano de operação de 20/06" />
+            <input
+              name="note"
+              required
+              maxLength={500}
+              defaultValue={m.exercise ? "Exercício com dados fictícios" : ""}
+              placeholder="Ex. Plano de operação de 20/06"
+            />
           </label>
         </div>
         <span className="small muted">
-          Registre totais operacionais sem dados pessoais. O vínculo guarda a referência do cadastro. A atualização
-          das medições é manual.
+          Registre totais operacionais sem dados pessoais. O vínculo guarda a referência do cadastro. A
+          atualização das medições é manual.
         </span>
         <ErrorBox error={error || matches.error || facilities.error} />
         <div className="row gap wrap">
@@ -144,11 +161,25 @@ function Measure({ m, twin }: { m: Solution; twin?: Twin }) {
     <>
       <label>
         {m.capacity} ({m.unit})
-        <input type="number" required min={0} max={100000000} name="capacity" defaultValue={twin?.capacity} />
+        <input
+          type="number"
+          required
+          min={0}
+          max={100000000}
+          name="capacity"
+          defaultValue={twin?.capacity ?? m.exercise?.capacity}
+        />
       </label>
       <label>
         {m.demand} ({m.unit})
-        <input type="number" required min={0} max={100000000} name="demand" defaultValue={twin?.demand} />
+        <input
+          type="number"
+          required
+          min={0}
+          max={100000000}
+          name="demand"
+          defaultValue={twin?.demand ?? m.exercise?.demand}
+        />
       </label>
     </>
   );
@@ -219,7 +250,11 @@ function Actions({
     if (action === "transfer") {
       const target = targets.find((t) => t.id === Number(f.get("target")));
       if (!target) return;
-      Object.assign(body, { amount: Number(f.get("amount")), target: target.id, target_version: target.version });
+      Object.assign(body, {
+        amount: Number(f.get("amount")),
+        target: target.id,
+        target_version: target.version,
+      });
     }
     run(body);
   }
@@ -357,11 +392,13 @@ function Results({ plan }: { plan: Forecast }) {
 }
 
 function Simulator({
+  exercise,
   twin,
   path,
   editable,
   reload,
 }: {
+  exercise: Solution["exercise"];
   twin: Twin;
   path: string;
   editable: boolean;
@@ -416,11 +453,19 @@ function Simulator({
         >
           <label>
             Horizonte em dias
-            <input name="days" type="number" min={1} max={90} required defaultValue={14} />
+            <input name="days" type="number" min={1} max={90} required defaultValue={exercise?.days ?? 14} />
           </label>
           <label>
             Crescimento diário (%)
-            <input name="growth" type="number" step=".01" min={-50} max={25} required defaultValue={1} />
+            <input
+              name="growth"
+              type="number"
+              step=".01"
+              min={-50}
+              max={25}
+              required
+              defaultValue={exercise?.growth ?? 1}
+            />
           </label>
           <label>
             Indisponibilidade (%)
@@ -428,11 +473,18 @@ function Simulator({
           </label>
           <label>
             Capacidade extra
-            <input name="addition" type="number" min={0} max={100000000} required defaultValue={0} />
+            <input
+              name="addition"
+              type="number"
+              min={0}
+              max={100000000}
+              required
+              defaultValue={exercise?.addition ?? 0}
+            />
           </label>
           <label>
             A partir do dia
-            <input name="start" type="number" min={1} max={90} required defaultValue={1} />
+            <input name="start" type="number" min={1} max={90} required defaultValue={exercise?.start ?? 1} />
           </label>
           <Button variant="primary" type="submit" disabled={busy}>
             Simular
@@ -440,8 +492,8 @@ function Simulator({
         </form>
         <span className="small muted">
           Demanda com crescimento composto diário, arredondada para cima. A capacidade atual perde a fração
-          indisponível e recebe o reforço na data selecionada. O déficit considera cada dia isoladamente. Cenário
-          hipotético sem efeito operacional.
+          indisponível e recebe o reforço na data selecionada. O déficit considera cada dia isoladamente.
+          Cenário hipotético sem efeito operacional.
         </span>
         <ErrorBox error={error} />
         {result && (
@@ -502,8 +554,8 @@ function Records({ path, rev }: { path: string; rev: number }) {
                 </summary>
                 <p>
                   Demanda inicial de {l.scenario.base.demand}, capacidade de {effective(l.scenario.base)}.
-                  Crescimento de {l.scenario.inputs.growth}% ao dia, perda de {l.scenario.inputs.outage}% e reforço
-                  de {l.scenario.inputs.addition} a partir do dia {l.scenario.inputs.start}.
+                  Crescimento de {l.scenario.inputs.growth}% ao dia, perda de {l.scenario.inputs.outage}% e
+                  reforço de {l.scenario.inputs.addition} a partir do dia {l.scenario.inputs.start}.
                 </p>
                 <Results plan={l.scenario} />
               </details>
@@ -578,13 +630,21 @@ export default function TwinPanel({ project, m }: { project: Project; m: Solutio
   function choose(id?: number) {
     setAdding(false);
     setNotice("");
-    setParams({ project: String(project.id), setor: m.key, aba: "unidades", ...(id ? { twin: String(id) } : {}) });
+    setParams({
+      project: String(project.id),
+      setor: m.key,
+      aba: "unidades",
+      ...(id ? { twin: String(id) } : {}),
+    });
   }
   const path = apiRoot + "/" + twin?.id;
   return (
     <div className="stack">
       <div className="twin-note row spread gap wrap">
-        <span className="small">{m.guide}</span>
+        <span className="small">
+          {m.exercise && <b>Exercício fictício · </b>}
+          {m.guide}
+        </span>
         {project.can_edit && !adding && (
           <Button small variant="primary" onClick={() => setAdding(true)}>
             <Plus size={14} />
@@ -606,7 +666,9 @@ export default function TwinPanel({ project, m }: { project: Project; m: Solutio
       {twins.loading && !twins.data ? (
         <Loading />
       ) : list.length === 0 ? (
-        !adding && <Empty>Cadastre a primeira unidade para comparar demanda e capacidade nesta solução.</Empty>
+        !adding && (
+          <Empty>Cadastre a primeira unidade para comparar demanda e capacidade nesta solução.</Empty>
+        )
       ) : (
         <div className="grid twin-workspace">
           <div className="stack">
@@ -626,7 +688,21 @@ export default function TwinPanel({ project, m }: { project: Project; m: Solutio
             <div className="stack" key={twin.id + "-" + twin.version}>
               <div className="row gap spread wrap">
                 <h2>{twin.name}</h2>
-                {project.can_edit && <Link className="btn btn-sm" to={"/nucleo/acoes?project="+project.id+"&unidade="+twin.id+"&versao="+twin.version}>Criar ação</Link>}
+                {project.can_edit && !m.exercise && (
+                  <Link
+                    className="btn btn-sm"
+                    to={
+                      "/nucleo/acoes?project=" +
+                      project.id +
+                      "&unidade=" +
+                      twin.id +
+                      "&versao=" +
+                      twin.version
+                    }
+                  >
+                    Criar ação
+                  </Link>
+                )}
                 <Button
                   small
                   onClick={() => {
@@ -642,7 +718,9 @@ export default function TwinPanel({ project, m }: { project: Project; m: Solutio
                 {twin.context.origin && (
                   <>
                     {twin.context.entity ? (
-                      <Link to={"/entity/" + encodeURIComponent(twin.context.entity)}>{twin.context.origin}</Link>
+                      <Link to={"/entity/" + encodeURIComponent(twin.context.entity)}>
+                        {twin.context.origin}
+                      </Link>
                     ) : (
                       twin.context.origin
                     )}{" "}
@@ -678,7 +756,13 @@ export default function TwinPanel({ project, m }: { project: Project; m: Solutio
                   }}
                 />
               )}
-              <Simulator twin={twin} path={path} editable={project.can_edit} reload={() => setRev(rev + 1)} />
+              <Simulator
+                exercise={m.exercise}
+                twin={twin}
+                path={path}
+                editable={project.can_edit}
+                reload={() => setRev(rev + 1)}
+              />
               <Records path={path} rev={rev} />
             </div>
           ) : (

@@ -130,6 +130,8 @@ def evidence(db, project, source):
         context.update(city=city, region=region, edition=municipal.EDITION)
     elif isinstance(source, Unit):
         twin = _get(db, Twin, source.id, project)
+        if twin.context.get("exercise"):
+            raise HTTPException(422, "Exercícios fictícios não podem originar ações de projeto.")
         if twin.version != source.version:
             raise HTTPException(409, "A unidade mudou. Reabra a ficha antes de criar a ação.")
         context.update(

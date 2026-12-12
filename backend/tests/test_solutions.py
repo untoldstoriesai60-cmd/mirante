@@ -100,6 +100,42 @@ def test_library(client):
     assert client.get(path).json()[-1]["manifest"] == custom
 
 
+def test_shelter_exercise(client):
+    root = project(client, "Treinamento")
+    path = root + "/solutions"
+    model = example("abrigos.json")
+    inputs = model["exercise"]
+    for bad in (
+        {"exercise": inputs | {"start": 8}},
+        {"exercise": inputs | {"capacity": -1}},
+        {"exercise": inputs | {"address": "teste"}},
+        {"actions": ["measure", "transfer"]},
+        {"source": "saude"},
+    ):
+        assert client.post(path + "/validate", json=model | bad).status_code == 422
+    assert client.post(path, json=model).status_code == 201
+    assert client.get(root + "/twins").json() == []
+    data = dict(name="Treino", sector=model["key"], capacity=80, demand=70, note="Fictício")
+    assert client.post(root + "/twins", json=data | {"entity": "uf:PA"}).status_code == 422
+    twin = unit(client, root, **data)
+    assert twin["context"]["exercise"]
+    endpoint = root + f"/twins/{twin['id']}/simulate"
+    args = {k: inputs[k] for k in ("growth", "days", "start", "addition")}
+    res = client.post(endpoint, json=dict(args, version=1, outage=0)).json()
+    assert (res["baseline"], res["peak"], res["critical"]) == (19, 2, 1)
+    assert [r["demand"] for r in res["days"]] == [74, 78, 82, 86, 90, 94, 99]
+    plan = dict(
+        priority="high",
+        title="Registro de teste",
+        note="Não misturar com dados reais",
+        assignee="Teste",
+        due="2027-01-14",
+        source=dict(kind="twin", id=twin["id"], version=1),
+    )
+    blocked = client.post(root + "/plans", json=plan)
+    assert blocked.status_code == 422 and "fictícios" in blocked.text
+
+
 def test_transfers(client):
     a, b = project(client, "Operações"), project(client, "Outro projeto")
     start = unit(client, a, "Origem", entity="uf:PA", demand=110)

@@ -1,0 +1,29 @@
+{
+  "format": "mirante.solution/v1",
+  "key": "abrigos_exercicio",
+  "name": "Abrigos temporários",
+  "unit": "vagas",
+  "object": "Abrigo temporário",
+  "capacity": "Vagas disponíveis",
+  "demand": "Vagas necessárias",
+  "description": "Compare a necessidade projetada de acolhimento com as vagas em um abrigo fictício durante uma enchente.",
+  "guide": "Use apenas totais fictícios. Clique em Novo gêmeo, confira os valores e salve. Em Simular capacidade, compare o resultado com e sem vagas extras. Não use para encaminhar pessoas ou afirmar disponibilidade real.",
+  "source": "none",
+  "actions": [
+    "measure"
+  ],
+  "exercise": {
+    "capacity": 80,
+    "demand": 70,
+    "days": 7,
+    "growth": 5,
+    "addition": 20,
+    "start": 4
+  },
+  "items": [
+    {
+      "type": "intro",
+      "text": "Exercício de mesa sobre acolhimento civil. Documente premissas, resultados e pontos a rever. Use um projeto de treinamento sem dados pessoais ou endereços."
+    }
+  ]
+}

@@ -82,8 +82,8 @@ function Importer({ project, refresh }: { project: Project; refresh: () => void 
       <summary>Importar extensão do projeto</summary>
       <div className="stack studio-form">
         <p className="small muted">
-          Exporte uma solução, altere a chave e personalize o JSON. O arquivo só define blocos e ações permitidos.
-          Revise textos e instruções antes de compartilhar com o projeto.
+          Exporte uma solução, altere a chave e personalize o JSON. O arquivo só define blocos e ações
+          permitidos. Revise textos e instruções antes de compartilhar com o projeto.
         </p>
         <input
           aria-label="Arquivo da extensão"
@@ -127,6 +127,12 @@ function Importer({ project, refresh }: { project: Project; refresh: () => void 
               {preview.name} · {preview.key} · {preview.unit}
             </b>
             {preview.guide}
+            {preview.exercise && (
+              <b>
+                Exercício fictício · {preview.exercise.capacity} {preview.unit} de capacidade e{" "}
+                {preview.exercise.demand} de demanda inicial. A instalação não cria unidades.
+              </b>
+            )}
             <span>
               {preview.items.length} blocos adicionais · {preview.actions.map((a) => commands[a]).join(" · ")}
             </span>
@@ -263,7 +269,9 @@ export default function Solutions() {
   return (
     <Page
       title={m ? "Mirante " + m.name : "Soluções setoriais"}
-      subtitle={m ? m.description : "Explore dados do Brasil, configure unidades e simule decisões por setor."}
+      subtitle={
+        m ? m.description : "Explore dados do Brasil, configure unidades e simule decisões por setor."
+      }
       actions={
         <div className="row gap wrap">
           {params.has("setor") && <Link to={project ? url(project.id) : "/solucoes"}>Biblioteca</Link>}

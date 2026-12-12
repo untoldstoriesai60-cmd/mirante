@@ -31,6 +31,8 @@ Veja o [guia dos quatro produtos e a pesquisa de funcionalidades](docs/produtos.
 
 **Experimente sem instalar.** Abra o [Atlas municipal de saúde](https://mirante-gilt.vercel.app/atlas/). Compare os municípios brasileiros com suas regiões em um mapa interativo. Baixe um recorte para repetir a análise no Mirante local, conferir entradas, saídas e mudanças nas contagens e atribuir a revisão a um responsável. O [guia de metodologia](docs/municipios.md) cobre as fontes, limitações e o fluxo de trabalho.
 
+**Treinamento em proteção e defesa civil.** Faça o [exercício de capacidade de abrigos](https://mirante-gilt.vercel.app/acolhimento/) com dados fictícios. Baixe as premissas e [reproduza a simulação no Núcleo](docs/acolhimento.md).
+
 **Coordene um plantão em Belém.** Em **Núcleo → Centro de operações** (`/nucleo/operacoes`), reúna os casos, alertas, aprovações e déficits de um projeto. O [guia de uso no setor público](docs/governo.md) explica como testar informes restritos, revisão de minutas, demonstração offline e restauração de cópias.
 
 **Experimente o Mirante Saúde.** Abra **Núcleo → Soluções setoriais** em `/solucoes`, selecione o Pará e compare a distribuição dos hospitais. O [passo a passo](docs/solucoes.md) mostra como simular uma ampliação de leitos com dados fictícios. A referência local do CNES de abril de 2026 funciona sem internet. Consulte também a [biblioteca de modelos](biblioteca/) e o [SDK Python](sdk/python/).

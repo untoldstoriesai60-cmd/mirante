@@ -473,6 +473,22 @@ def exercise_municipal(page):
         return page.get_by_role("button", name=name, exact=True)
 
     page.set_viewport_size({"width": 1440, "height": 1024})
+    page.goto("/solucoes")
+    page.get_by_text("Importar extensão do projeto").click()
+    page.get_by_label("Arquivo da extensão").set_input_files(
+        Path(__file__).resolve().parents[2] / "biblioteca/abrigos.json"
+    )
+    button("Validar extensão").click()
+    button("Instalar no projeto").click()
+    page.get_by_role("heading", name="Abrigos temporários", exact=True).click()
+    button("Novo gêmeo").click()
+    expect(page.locator('input[name="capacity"]')).to_have_value("80")
+    button("Salvar gêmeo").click()
+    expect(page.get_by_label("Horizonte em dias")).to_have_value("7")
+    expect(page.get_by_label("Capacidade extra")).to_have_value("20")
+    expect(page.get_by_role("link", name="Criar ação", exact=True)).to_have_count(0)
+    button("Simular").click()
+    expect(page.get_by_label("Nome da simulação")).to_be_visible()
     page.goto("/atlas/municipios?uf=PA&cidade=1501402")
     expect(page.locator(".municipal-map .in-scope")).to_have_count(144)
     expect(page.get_by_text("IBGE 1501402")).to_be_visible()

@@ -91,7 +91,11 @@ def create_twin(
 ):
     incidents.access(db, project_id, user, write=True)
     m = t.manifest(db, project_id, body.sector)
+    if m.exercise and (body.entity or body.facility):
+        raise HTTPException(422, "Use dados fictícios sem vincular cadastros ao exercício.")
     context = {"unit": m.unit, "uf": body.uf}
+    if m.exercise:
+        context["exercise"] = True
     if body.entity:
         entity = db.get(Entity, body.entity)
         if not entity:

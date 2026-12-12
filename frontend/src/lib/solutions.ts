@@ -1,4 +1,5 @@
-export type Source = "saude" | "agro" | "industria" | "governo" | "ambiental" | "logistica" | "energia" | "none";
+export type Source =
+  "saude" | "agro" | "industria" | "governo" | "ambiental" | "logistica" | "energia" | "none";
 export type Action = "measure" | "pause" | "resume" | "transfer";
 export interface Solution {
   format: string;
@@ -12,6 +13,14 @@ export interface Solution {
   guide: string;
   source: Source;
   actions: Action[];
+  exercise?: {
+    capacity: number;
+    demand: number;
+    days: number;
+    growth: number;
+    addition: number;
+    start: number;
+  } | null;
   items: { type: string }[];
 }
 export interface Package {

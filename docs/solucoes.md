@@ -2,6 +2,8 @@
 
 Abra **Núcleo → Soluções setoriais** em `/solucoes` e confira o projeto selecionado. As sete soluções vêm com a instalação. Cada uma tem uma visão territorial e um modelo de capacidade. A instalação local sem autenticação funciona como administrador. Para trabalhar com mais pessoas, configure [login e permissões](seguranca.md).
 
+Para experimentar uma extensão em um projeto de treinamento, veja o [exercício de abrigos temporários](acolhimento.md). Ele usa apenas dados fictícios e pode ser reproduzido sem conexão no Núcleo.
+
 ## Uma decisão de capacidade em dez minutos
 
 1. Abra **Saúde**. Em **CNES · abril de 2026**, selecione **Hospitais gerais e especializados**. Clique no Pará e marque Belém e Ananindeua. Na tabela de comparação, confira a quantidade de hospitais, UBS e estabelecimentos de cada município. A pesquisa aceita nome, código municipal de seis dígitos e UF.

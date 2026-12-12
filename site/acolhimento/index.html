@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abrigos temporários · Mirante</title>
+  <meta name="description" content="Faça um exercício de acolhimento civil com vagas fictícias. Compare uma semana de demanda e capacidade e leve a simulação ao Mirante local.">
+  <link rel="canonical" href="https://mirante-gilt.vercel.app/acolhimento/">
+  <link rel="icon" href="../assets/img/mirante.svg">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="exercicio.css">
+  <script src="exercicio.js" defer></script>
+</head>
+<body>
+  <header>
+    <a href="../"><img src="../assets/img/mirante.svg" width="34" height="34" alt="">Mirante</a>
+    <nav><a href="../atlas/">Atlas municipal</a><a href="#metodo">Método</a></nav>
+  </header>
+  <main>
+    <div class="section">Acolhimento civil &nbsp; / &nbsp; Exercício fictício</div>
+    <h1>Vagas em <em>abrigos temporários</em></h1>
+    <p class="lead">Depois de uma enchente fictícia, um abrigo se prepara para receber mais pessoas. Em que dia faltariam vagas? Experimente mudar a data de abertura do espaço extra.</p>
+    <noscript>Ative o JavaScript para fazer o exercício.</noscript>
+    <div class="workspace">
+      <form id="inputs">
+        <div class="line"><h2>Premissas</h2><button type="reset">Restaurar</button></div>
+        <label>Vagas disponíveis <output for="capacity">80</output>
+          <input id="capacity" name="capacity" type="range" min="0" max="300" step="5" value="80"></label>
+        <label>Demanda inicial <output for="demand">70</output>
+          <input id="demand" name="demand" type="range" min="0" max="300" step="5" value="70"></label>
+        <label>Crescimento diário <output for="growth">5%</output>
+          <input id="growth" name="growth" type="range" min="-10" max="20" step="1" value="5"></label>
+        <label>Vagas extras <output for="addition">20</output>
+          <input id="addition" name="addition" type="range" min="0" max="200" step="5" value="20"></label>
+        <label>A partir do dia <output for="start">4</output>
+          <input id="start" name="start" type="range" min="1" max="7" step="1" value="4"></label>
+      </form>
+      <section class="result">
+        <div class="line"><h2>Próximos sete dias</h2><button id="csv">Baixar CSV ↓</button></div>
+        <div class="summary" aria-live="polite" aria-atomic="true">
+          <div>Pico sem reforço<strong id="base"></strong></div>
+          <div>Pico com reforço<strong id="peak"></strong></div>
+          <div>Dias com déficit<strong id="critical"></strong></div>
+        </div>
+        <div class="legend"><span>Demanda</span><span>Capacidade</span><span>Déficit</span></div>
+        <div id="chart" aria-hidden="true"></div>
+        <p id="explain"></p>
+        <details><summary>Conferir valores por dia</summary>
+          <table><thead><tr><th>Dia</th><th>Demanda</th><th>Vagas</th><th>Déficit</th></tr></thead><tbody id="values"></tbody></table>
+        </details>
+      </section>
+    </div>
+    <div class="end">
+      <section>
+        <h2>Repetir com a equipe</h2>
+        <p>Baixe as premissas atuais. No Mirante local atualizado, abra um projeto de treinamento em <b>Soluções setoriais</b>. Em <b>Importar extensão do projeto</b>, escolha o JSON, valide e instale. Abra <b>Abrigos temporários</b>, crie o gêmeo e clique em <b>Simular</b>.</p>
+        <button id="json" class="btn btn-solid">Baixar exercício para o Núcleo ↓</button>
+      </section>
+      <section id="metodo">
+        <h2>Como interpretar</h2>
+        <p>O déficit é a quantidade de vagas que faltam em cada dia. A taxa diária se aplica de forma composta desde o primeiro dia. A demanda é arredondada para cima ao final de cada cálculo. As vagas extras ficam disponíveis do dia escolhido até o sétimo.</p>
+        <p>Os dados são fictícios. O cálculo ignora entradas e saídas individuais e não informa vagas reais. O exercício roda no navegador, sem enviar as premissas ao Mirante. <a href="https://github.com/untoldstoriesai60-cmd/mirante/blob/main/docs/acolhimento.md">Ver o guia</a>.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
