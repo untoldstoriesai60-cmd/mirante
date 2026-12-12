@@ -423,3 +423,21 @@ class ReliefExercise(Base):
     review: Mapped[dict | None] = mapped_column(JSON)
     version: Mapped[int] = mapped_column(default=1)
     __mapper_args__ = {"version_id_col": version}
+
+
+class ResearchRecord(Base):
+    """Lote, memória de cálculo ou execução de testes. Somente acréscimos pela API."""
+
+    __tablename__ = "project_research_records"
+    __table_args__ = (
+        Index("ix_research_history", "project_id", "kind", "id"),
+        UniqueConstraint("project_id", "kind", "dedup", name="uq_research_content"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"))
+    kind: Mapped[str] = mapped_column(String(20))
+    author: Mapped[str] = mapped_column(String(160))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    dedup: Mapped[str | None] = mapped_column(String(64))
+    summary: Mapped[dict] = mapped_column(JSON)
+    payload: Mapped[dict] = mapped_column(JSON, deferred=True)

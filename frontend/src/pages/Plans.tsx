@@ -24,6 +24,7 @@ import {
   type Evidence,
   type Stage,
 } from "../lib/plans";
+import { money, path as researchPath } from "../lib/research";
 import "./studio.css";
 import "./plans.css";
 
@@ -35,6 +36,19 @@ const plusWeek = (text: string) =>
   new Date(Date.parse(text + "T00:00:00Z") + 7 * 86400000).toISOString().slice(0, 10);
 
 function Source({ project, entry }: { project: number; entry: Evidence }) {
+  if (entry.kind === "study")
+    return (
+      <div className="delta">
+        <Link to={researchPath(project, entry.id)}>
+          Memória #{entry.id} · CATMAT {entry.code}
+        </Link>
+        <div>
+          {entry.pack} · {entry.count} compras · mediana de {money(entry.median)}
+        </div>
+        <div>{entry.note}</div>
+        <small>SHA-256 · {entry.digest}</small>
+      </div>
+    );
   if (entry.kind === "manual")
     return <span className="small muted">Ação manual · visível aos membros do projeto</span>;
   if (entry.kind === "municipality") {
@@ -48,12 +62,12 @@ function Source({ project, entry }: { project: number; entry: Evidence }) {
           <Link to={route + "?project=" + project + "&uf=" + r.uf + "&cidade=" + r.id}>Abrir no Atlas</Link>
         </div>
         <div>
-          {fmtInt(r.population)} habitantes estimados · {r.hospitals} hospitais gerais e especializados · {r.basic}{" "}
-          centros de saúde e UBS
+          {fmtInt(r.population)} habitantes estimados · {r.hospitals} hospitais gerais e especializados ·{" "}
+          {r.basic} centros de saúde e UBS
         </div>
         <div>
-          UBS por 10 mil hab. · {fmt(r.basic10k, 3)} no município e {fmt(entry.region.basic10k, 3)} na região de{" "}
-          {r.regionName}
+          UBS por 10 mil hab. · {fmt(r.basic10k, 3)} no município e {fmt(entry.region.basic10k, 3)} na região
+          de {r.regionName}
         </div>
         <small>
           {entry.edition} · Código {r.id}
@@ -81,7 +95,14 @@ function Source({ project, entry }: { project: number; entry: Evidence }) {
           {entry.name} · v{entry.first} → v{entry.last}
         </strong>
         <Link
-          to={"/nucleo/monitores?project=" + project + "&monitor=" + entry.monitor + "&revisao=" + entry.revision}
+          to={
+            "/nucleo/monitores?project=" +
+            project +
+            "&monitor=" +
+            entry.monitor +
+            "&revisao=" +
+            entry.revision
+          }
         >
           Abrir monitor
         </Link>
@@ -159,7 +180,10 @@ interface PanelProps {
 function NewPlan({ project, board, username, path, refresh }: PanelProps) {
   const [params, setParams] = useSearchParams();
   const source = fromParams(params);
-  const preview = useAsync(() => api.post<Evidence>(path + "/preview", source), [path, JSON.stringify(source)]);
+  const preview = useAsync(
+    () => api.post<Evidence>(path + "/preview", source),
+    [path, JSON.stringify(source)],
+  );
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
   const info = preview.data;
@@ -185,7 +209,9 @@ function NewPlan({ project, board, username, path, refresh }: PanelProps) {
         ? "Conferir alteração em " + info.name
         : info?.kind === "twin"
           ? "Revisar capacidade de " + info.name
-          : "";
+          : info?.kind === "study"
+            ? "Revisar pesquisa de preços · CATMAT " + info.code
+            : "";
   return (
     <Card title="Nova ação" extra={<Link to={planPath(project.id)}>Cancelar</Link>}>
       <ErrorBox error={preview.error || failure} />
@@ -197,7 +223,13 @@ function NewPlan({ project, board, username, path, refresh }: PanelProps) {
             <Source project={project.id} entry={info} />
             <label>
               Título da ação
-              <input name="title" required minLength={3} maxLength={140} defaultValue={proposal.slice(0, 140)} />
+              <input
+                name="title"
+                required
+                minLength={3}
+                maxLength={140}
+                defaultValue={proposal.slice(0, 140)}
+              />
             </label>
             <Schedule board={board} username={username} />
             <label>
@@ -211,8 +243,8 @@ function NewPlan({ project, board, username, path, refresh }: PanelProps) {
               />
             </label>
             <span className="small muted">
-              A equipe verá a referência e as decisões. Use apenas dados públicos ou agregados. Prazo no horário de
-              Brasília.
+              A equipe verá a referência e as decisões. Use apenas dados públicos ou agregados. Prazo no
+              horário de Brasília.
             </span>
             <Button variant="primary" type="submit" disabled={busy}>
               Registrar ação
@@ -433,8 +465,8 @@ function Results({ path }: { path: string }) {
           </div>
           <p className="small muted">
             O período atual inclui hoje. As conclusões usam a última data de encerramento das ações ainda
-            concluídas. O tempo vai da criação à conclusão. O prazo e a referência são avaliados nas concluídas. O
-            relatório não inclui responsáveis ou textos.
+            concluídas. O tempo vai da criação à conclusão. O prazo e a referência são avaliados nas
+            concluídas. O relatório não inclui responsáveis ou textos.
           </p>
           <div className="row gap wrap">
             <Button small onClick={reload}>
@@ -467,7 +499,8 @@ function Queue({ project, username }: { project: Project; username: string }) {
   const [report, setReport] = useState(false);
   const [offset, setOffset] = useState(0);
   const { data, error, loading, reload } = useAsync(
-    () => api.get<Board>(path, { state, mine, priority: priority || undefined, kind: kind || undefined, offset }),
+    () =>
+      api.get<Board>(path, { state, mine, priority: priority || undefined, kind: kind || undefined, offset }),
     [path, state, mine, priority, kind, offset],
     25000,
   );

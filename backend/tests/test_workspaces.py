@@ -90,6 +90,11 @@ def test_evaluate_retrieval_without_supplying_the_answer(client, monkeypatch):
     assert [r["status"] for r in result["results"]] == ["matched", "missed", "no_data"]
     match = result["results"][0]
     assert match["rank"] == 1 and match["evidence"][0]["run_id"] == run["id"]
+    project = client.post("/api/projects", json={"name": "Histórico do indicador", "demo": True}).json()["id"]
+    history = f"/api/projects/{project}/research"
+    saved = client.post(history + "/retrieval", json={"checks": [expected]}).json()
+    replay = client.get(history + f"/history/retrieval/{saved['id']}").json()["payload"]
+    assert saved["score"] == 1 and replay["results"][0] == match
     for invalid in [[], [expected] * 6, [{**expected, "question": " "}]]:
         assert client.post(path, json={"checks": invalid}).status_code == 422
 

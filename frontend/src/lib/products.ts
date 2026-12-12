@@ -1,5 +1,5 @@
 import {
-  HandHeart, ClipboardList, PackageOpen, ListChecks, MapPinned, Boxes, AppWindow, BellRing, Building2, FileSearch, Activity, BarChart3, Bot, BrainCircuit, ChartNoAxesGantt, CircleCheckBig, Compass, Cpu, Database,
+  ReceiptText, TestTubes, HandHeart, ClipboardList, PackageOpen, ListChecks, MapPinned, Boxes, AppWindow, BellRing, Building2, FileSearch, Activity, BarChart3, Bot, BrainCircuit, ChartNoAxesGantt, CircleCheckBig, Compass, Cpu, Database,
   FlaskConical, Globe, Globe2, Landmark, LayoutDashboard, LibraryBig, Network, PanelsTopLeft, Search,
   Shapes, ShieldCheck, Sparkles, Split, Workflow, type LucideIcon,
 } from "lucide-react";
@@ -35,6 +35,7 @@ export const products: Product[] = [
       { path: "/nucleo/acoes", name: "Plano de ação", icon: ListChecks },
       { path: "/solucoes", name: "Soluções setoriais", icon: Boxes },
       { path: "/nucleo/contratos", name: "Contratações públicas", icon: Landmark },
+      { path: "/nucleo/precos", name: "Pesquisa de preços", icon: ReceiptText },
       { path: "/nucleo/monitores", name: "Monitores", icon: BellRing },
       { path: "/nucleo/aplicativos", name: "Aplicativos", icon: AppWindow },
       { path: "/nucleo/linhagem", name: "Linhagem de dados", icon: Split },
@@ -47,6 +48,7 @@ export const products: Product[] = [
     description: "Consulte evidências, configure agentes e avalie a busca do Copilot.",
     items: [
       { path: "/ia", name: "AI Copilot", icon: BrainCircuit, aliases: ["/copilot"] },
+      { path: "/ia/laboratorio", name: "Laboratório de IA", icon: TestTubes },
       { path: "/ia/documentos", name: "Leitor de PDF", icon: FileSearch },
       { path: "/agents", name: "Agent Studio", icon: Bot },
       { path: "/ia/avaliacoes", name: "Avaliações", icon: CircleCheckBig },

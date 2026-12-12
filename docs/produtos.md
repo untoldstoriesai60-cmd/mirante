@@ -5,14 +5,18 @@ O Mirante atende equipes que precisam conferir dados públicos brasileiros e reg
 | Produto | Entrada | Ferramentas |
 | --- | --- | --- |
 | Atlas | `/atlas` | Command Center, Atlas municipal, triagem, mapas 2D e 3D, empresas e ativos, recortes salvos, linha do tempo, grafo, cenários e busca |
-| Núcleo | `/nucleo` | Data Hub, Centro de operações, plano de ação, soluções setoriais, contratações públicas, linhagem, ontologia, pipelines, aprovações, Analytics, painéis, monitores e aplicativos |
-| IA | `/ia` | Copilot, leitor de PDF, agentes e avaliação da busca de evidências |
+| Núcleo | `/nucleo` | Data Hub, Centro de operações, plano de ação, soluções setoriais, contratações públicas, [pesquisa de preços](precos.md), linhagem, ontologia, pipelines, aprovações, Analytics, painéis, monitores e aplicativos |
+| IA | `/ia` | Copilot, leitor de PDF, agentes, laboratório de preços e avaliação da busca de evidências |
 | Infra | `/infra` | Monitoramento, projetos, permissões e auditoria |
 | Defesa | `/defesa` | [Oficina de apoio civil](defesa.md), importação de premissas, histórico e revisão de exercícios por projeto |
 
 Um único backend e um único banco atendem as cinco áreas. A sessão é compartilhada. A separação de acesso continua nos [papéis e permissões de projeto](seguranca.md). Uma pessoa com acesso a um indicador global pode consultar sua origem, mas só vê os painéis e pipelines que já tem permissão para abrir.
 
 O [guia de monitoramento](monitoramento.md) acompanha uma consulta ao PNCP da primeira leitura à revisão de um alerta. Inclui comparação por data e hora, pesquisa em editais e um aplicativo de equipe.
+
+## Da compra ao laboratório de IA
+
+No [exemplo de Campinas](precos.md), compare itens do mesmo CATMAT e apresentação em `/nucleo/precos`. Ao salvar a análise você pode atribuir uma revisão e abrir `/ia/laboratorio`. Experimente perguntas em português e siga as referências até o item original. A [pesquisa sobre o mercado brasileiro](nucleo-brasil.md) compara esse fluxo com as interfaces oficiais do Foundry e do AIP e com as opções disponíveis no Brasil.
 
 ## População no globo 3D
 
@@ -61,7 +65,7 @@ O [guia de soluções](solucoes.md) mostra como usar o CNES no Mirante Saúde, c
 4. Clique em **Testar busca**. Pergunte “Qual foi a última variação mensal do IPCA no Brasil?” e execute o teste. A busca recebe apenas a pergunta. A avaliação confere se a observação esperada entrou no contexto e em qual posição. Experimente remover a palavra IPCA ou escolher outra série esperada para verificar os limites da busca.
 5. Na **Infra**, confira a situação do processador de coletas desta instância e as conclusões e falhas das últimas 24 horas. Os links de histórico abrem todas as execuções com o filtro indicado. O contador de 24 horas e o histórico completo podem ter totais diferentes.
 
-Para trabalhar sem conexão, use o [exemplo local do Pará](operacoes.md). A avaliação de até cinco perguntas funciona sem Ollama e mantém os resultados em memória apenas enquanto a tela está aberta. Ela mede a recuperação de evidências. A exatidão do texto gerado ainda requer revisão humana.
+Para trabalhar sem conexão, use o [exemplo local do Pará](operacoes.md). A avaliação de até cinco perguntas funciona sem Ollama. Use **Executar testes** para um resultado temporário ou **Executar e salvar no projeto** para guardar a busca e comparar a posição da evidência em dias diferentes. A exatidão do texto gerado ainda requer revisão humana.
 
 ## Pesquisa de produto e próximos passos
 
@@ -73,7 +77,7 @@ Referências públicas consultadas em dezembro de 2026. A comparação considera
 | [Foundry](https://www.palantir.com/platforms/foundry/) e [Object Explorer](https://www.palantir.com/docs/foundry/object-explorer/overview/) | Explorar entidades, relações, indicadores e ações. | Salvar conjuntos dinâmicos por projeto, como as usinas de uma bacia por faixa de potência. Aplicar o mesmo conjunto a painéis e mapas e registrar entradas e saídas após uma coleta. |
 | [Workshop](https://www.palantir.com/docs/foundry/workshop/overview/) e [Automate](https://www.palantir.com/docs/foundry/automate/overview/) | Montar aplicativos, comparar versões e criar uma ação ligada a uma alteração, preservando os dois registros. | Verificar, após a próxima coleta, se a mudança que motivou a ação persiste. |
 | [Data Lineage](https://www.palantir.com/docs/foundry/data-lineage/overview/) | Localizar a origem de uma observação e as referências diretas em gráficos e condições. | Rastrear transformações por coluna e mostrar o impacto de uma mudança de unidade antes de publicar a nova versão. |
-| [AIP](https://www.palantir.com/platforms/aip/) e [AIP Evals](https://www.palantir.com/docs/foundry/aip-evals/overview/) | Conferir citações e testar a recuperação de um indicador na base local. | Salvar baterias de perguntas em português com resultados esperados e versões dos dados. Comparar duas versões do assistente e registrar omissões, citações inválidas e respostas sem apoio. |
+| [AIP](https://www.palantir.com/platforms/aip/) e [AIP Evals](https://www.palantir.com/docs/foundry/aip-evals/overview/) | Testar e guardar a recuperação de indicadores. Comparar versões do assistente de preços sobre a mesma memória, com perguntas, gabarito e referências. | Medir a precisão de citações e omissões em textos livres do Copilot usando conjuntos revisados por especialistas. |
 | [Monitoring views do Foundry](https://www.palantir.com/docs/foundry/monitoring-views/overview/) | Acompanhar fila, falhas, serviços e atualização de INPE e ANEEL. | Permitir prazos de atualização por fonte e notificações locais. Uma fonte atrasada deve gerar um único incidente até a recuperação. |
 | [Apollo](https://www.palantir.com/platforms/apollo/) | Consultar a versão da API e os componentes da instalação. | Criar um manifesto de versões e validar restauração de banco e imagem em uma instalação de teste. Distribuição e reversão automatizadas entre ambientes ainda estão fora do produto. |
 

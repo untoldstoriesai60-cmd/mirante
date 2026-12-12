@@ -104,9 +104,10 @@ function Chat({ caseId, indicator, entity }: { caseId: string | null; indicator:
       title="AI Copilot"
       subtitle={caseId ? "Confira as evidências e revise a análise antes de decidir." : "Confira os registros citados antes de usar uma conclusão do modelo."}
       actions={
+        <><Link className="btn btn-sm" to="/ia/laboratorio">Laboratório de IA</Link>
         <Badge color={status.data?.online ? "#22c55e" : "#ef4444"}>
           {status.data?.online ? `Ollama · ${status.data.chat_model}` : "Ollama offline"}
-        </Badge>
+        </Badge></>
       }
     >
       {caseId && <Link to={`/cases/${caseId}`}>← Voltar ao caso #{caseId}</Link>}

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mirante — dados públicos brasileiros para planejar e decidir</title>
-  <meta name="description" content="Cruze dados públicos brasileiros, explore o mapa de hospitais do CNES e simule decisões em sete setores. Software de código aberto com instalação local.">
+  <meta name="description" content="Compare preços de compras públicas, explore o mapa de hospitais do CNES e simule decisões em sete setores. Software de código aberto com instalação local.">
   <meta name="theme-color" content="#f4f2ec">
   <link rel="icon" href="assets/img/mirante.svg" type="image/svg+xml">
   <link rel="canonical" href="https://mirante-gilt.vercel.app/">
@@ -53,6 +53,7 @@
         <p>Instale no seu computador, confira a origem dos dados e crie ferramentas para sua equipe. O código é aberto e a IA local é opcional.</p>
         <div class="actions">
           <a class="btn btn-solid" href="atlas/">Explorar o Atlas municipal</a>
+          <a class="btn btn-line" href="precos/">Comparar preços em Campinas</a>
           <a class="btn btn-line" href="#globo">Ver o globo em ação</a>
           <a class="btn btn-line" href="defesa/">Abrir oficina offline</a>
           <a class="btn btn-line" href="#instalar">Como instalar</a>
@@ -164,7 +165,7 @@
       </div>
       <ul class="body wide sources">
         <li><b>CNES</b><span>rede de saúde em 2015 e abril de 2026</span></li>
-        <li><b>Compras.gov.br</b><span>unidades de serviços gerais ativas por UF</span></li>
+        <li><b>Compras.gov.br</b><span>preços de materiais e unidades compradoras por UF</span></li>
         <li><b>PNCP</b><span>pregões, contratos e empenhos</span></li>
         <li><b>IBGE</b><span>5.571 municípios, população de 2025 e 2026 e IPCA</span></li>
         <li><b>IBGE · AMS</b><span>leitos e tomógrafos em 2005 e 2009</span></li>
@@ -188,14 +189,16 @@
       <div class="body">
         <h2>Cinco produtos, uma instalação</h2>
         <p>Escolha uma área ao entrar no Mirante. Você pode partir do mapa, conferir os dados de um indicador e examinar as fontes usadas pelo Copilot com o mesmo login.</p>
+        <p><strong>Quanto reservar para 200 pacotes de papel?</strong> Em Campinas, quatro itens do Compras.gov.br correspondem a três compras. <a href="precos/?qtd=200">Veja como isso muda a mediana</a> para pacotes de 500 folhas entre janeiro e setembro de 2026.</p>
+        <p>Baixe o recorte e abra no Núcleo para justificar exclusões e salvar a memória de cálculo. No <a href="https://github.com/untoldstoriesai60-cmd/mirante/blob/main/docs/precos.md">Laboratório de IA</a>, confira as respostas nos itens de origem e compare as versões do assistente.</p>
       </div>
       <div class="body wide">
         <table class="mods">
           <thead><tr><th scope="col">Produto</th><th scope="col">O que você pode fazer</th><th scope="col">Entrada</th></tr></thead>
           <tbody>
             <tr><td>Mirante Atlas</td><td>Explorar a população no globo, comparar a rede de saúde municipal, investigar casos, cadastrar ativos e consultar o grafo.</td><td>/atlas</td></tr>
-            <tr><td>Mirante Núcleo</td><td>Transformar alertas em ações com prazo e responsável, criar aplicativos, acompanhar compras públicas e simular a capacidade de unidades em sete setores.</td><td>/nucleo</td></tr>
-            <tr><td>Mirante IA</td><td>Consultar o Copilot, conferir trechos de PDFs e avaliar a busca de evidências.</td><td>/ia</td></tr>
+            <tr><td>Mirante Núcleo</td><td>Transformar alertas em ações com prazo e responsável, criar aplicativos, pesquisar preços de materiais e simular a capacidade de unidades em sete setores.</td><td>/nucleo</td></tr>
+            <tr><td>Mirante IA</td><td>Consultar o Copilot, conferir trechos de PDFs, avaliar a busca de evidências e testar o assistente de preços com perguntas da equipe.</td><td>/ia</td></tr>
             <tr><td>Mirante Infra</td><td>Monitorar a fila e os serviços, definir permissões por projeto e consultar o histórico de auditoria.</td><td>/infra</td></tr>
             <tr><td>Mirante Defesa</td><td><a href="defesa/">Simular a distribuição de kits de higiene</a> em um abrigo fictício e, na instalação local, registrar e revisar os exercícios.</td><td>/defesa</td></tr>
           </tbody>
@@ -211,6 +214,8 @@
         <p>Conheça o seletor de produtos e veja exemplos de análise de dados públicos. Algumas capturas mostram versões anteriores.</p>
       </div>
       <div class="strip" tabindex="0" aria-label="Galeria de telas (role para o lado)">
+        <figure><a href="assets/img/mirante-precos.png"><img class="current" src="assets/img/mirante-precos.png" width="1500" height="1100" loading="lazy" alt="Análise de quatro itens de papel em Campinas, agrupados em três compras, com simulação para 200 pacotes."></a><figcaption>Pesquisa de preços<span>embalagens, exclusões e cálculo por compra no Núcleo</span></figcaption></figure>
+        <figure><a href="assets/img/mirante-laboratorio.png"><img class="current" src="assets/img/mirante-laboratorio.png" width="1500" height="1080" loading="lazy" alt="Laboratório de IA com os acertos e erros de duas execuções sobre as mesmas oito perguntas."></a><figcaption>Laboratório de IA<span>testes em português e conferência das respostas</span></figcaption></figure>
         <figure><a href="assets/img/mirante-centro.png"><img class="current" src="assets/img/mirante-centro.png" width="1440" height="1000" loading="lazy" alt="Painel com um caso em aberto, uma unidade em déficit e um informe de plantão fictício em Belém."></a><figcaption>Centro de operações<span>informes, comentários e revisão humana no Núcleo</span></figcaption></figure>
         <figure><a href="assets/img/mirante-ontologia.png"><img class="current" src="assets/img/mirante-ontologia.png" width="1440" height="1060" loading="lazy" alt="Editor visual de um tipo de usina com campos, formatos e ações de análise."></a><figcaption>Ontologia<span>tipos, propriedades e ações no catálogo</span></figcaption></figure>
         <figure><a href="assets/img/mirante-gemeos.png"><img class="current" src="assets/img/mirante-gemeos.png" width="1440" height="1060" loading="lazy" alt="Simulação de 14 dias com capacidade e demanda por dia."></a><figcaption>Gêmeos digitais<span>capacidade, demanda e cenários de uma unidade</span></figcaption></figure>

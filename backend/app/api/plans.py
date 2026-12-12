@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from ..auth import User, require
 from ..config import get_settings
 from ..db import get_db
-from ..models import ProjectMember, Twin, Watch, WorkItem, utcnow
+from ..models import ProjectMember, ResearchRecord, Twin, Watch, WorkItem, utcnow
 from ..services import incidents, municipal
 from ..services.provenance import iso
 from ..services.territory import STATES
@@ -27,7 +27,7 @@ root = "/api/projects/{project_id}/plans"
 Text = Annotated[str, Field(min_length=1, max_length=800, pattern=r"^[^\x00]+$")]
 Priority = Literal["normal", "high", "urgent"]
 State = Literal["open", "doing", "review", "done"]
-Origin = Literal["manual", "municipality", "monitor", "twin"]
+Origin = Literal["manual", "municipality", "monitor", "twin", "study"]
 STEPS = {"open": {"doing"}, "doing": {"review"}, "review": {"doing", "done"}, "done": {"doing"}}
 
 
@@ -61,6 +61,11 @@ class Unit(Strict):
     version: int = Field(gt=0)
 
 
+class Study(Strict):
+    kind: Literal["study"]
+    id: int = Field(gt=0)
+
+
 class Manual(Strict):
     kind: Literal["manual"]
 
@@ -71,7 +76,7 @@ class Schedule(Strict):
     priority: Priority
 
 
-Source = Annotated[City | Change | Unit | Manual, Field(discriminator="kind")]
+Source = Annotated[City | Change | Unit | Manual | Study, Field(discriminator="kind")]
 
 
 class Draft(Schedule):
@@ -128,6 +133,11 @@ def evidence(db, project, source):
             raise HTTPException(422, "Município desconhecido.")
         region = municipal.territory(city["uf"])["regions"][city["region"]]
         context.update(city=city, region=region, edition=municipal.EDITION)
+    elif isinstance(source, Study):
+        item = _get(db, ResearchRecord, source.id, project)
+        if item.kind != "study":
+            raise HTTPException(404, "Pesquisa indisponível no projeto.")
+        context.update(**item.summary, note=item.payload["note"], at=iso(item.created_at))
     elif isinstance(source, Unit):
         twin = _get(db, Twin, source.id, project)
         if twin.context.get("exercise"):
@@ -353,13 +363,13 @@ def create(
         kind=body.source.kind,
         evidence=context,
     )
-    if isinstance(body.source, Change):
+    if isinstance(body.source, (Change, Study)):
         item.dedup = hashlib.sha256(json.dumps(body.source.model_dump(), sort_keys=True).encode()).hexdigest()
         duplicate = db.scalar(
             select(WorkItem.id).where(WorkItem.project_id == project_id, WorkItem.dedup == item.dedup)
         )
         if duplicate:
-            raise HTTPException(409, f"Essa alteração já gerou a ação #{duplicate}.")
+            raise HTTPException(409, f"Esta evidência já gerou a ação #{duplicate}.")
     set_schedule(db, item, body, user)
     record(item, user, "create", body.note)
     db.add(item)

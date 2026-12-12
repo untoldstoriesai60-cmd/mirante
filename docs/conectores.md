@@ -50,6 +50,8 @@ O [guia das soluções](solucoes.md) distingue as coletas públicas de séries, 
 
 ## Compras.gov.br
 
+A [pesquisa de preços por CATMAT](precos.md) fica em **Núcleo → Pesquisa de preços**. Cada coleta de materiais pertence a um projeto e preserva os itens utilizados na análise. O conector de UASGs descrito abaixo mede quantas unidades estão ativas.
+
 Selecione **Compras.gov.br — Unidades ativas** no Data Hub e informe a UF. No modo local com o serviço de coletas ativo, o mesmo pedido pode ser enfileirado pela API.
 
 ```sh

@@ -24,3 +24,11 @@ def test_globe_matches_municipal_data():
         assert len(state["values"]) == len(years)
         assert state["values"][-2:] == [total["previous"], total["population"]]
     assert sum(s["values"][-1] for s in series["states"].values()) == 214_211_951
+
+
+def test_public_prices_use_the_same_ledger():
+    build = runpy.run_path(str(ROOT / "tools/mostruario_precos.py"))["build"]
+    data = (ROOT / "site/precos/dados.json").read_text(encoding="utf-8")
+    assert build() == data
+    paper = json.loads(data)["sp-461889"]["lots"]["EMBALAGEM (EMB) · 500 FL"]
+    assert paper["3509502"]["median"] == "19.85" and paper[""]["median"] == "19.96"

@@ -323,6 +323,13 @@ def exercise_products(page: Page):
     page.get_by_label("Pergunta").fill("Qual a produção de exemplo no Pará?")
     button("Executar testes").click()
     expect(page.get_by_text("Encontrou a evidência", exact=True)).to_be_visible()
+    button("Executar e salvar no projeto").click()
+    expect(button("Exportar busca")).to_be_visible()
+    button("Executar e salvar no projeto").click()
+    expect(page.locator("main")).to_contain_text("Referência sem alteração.")
+    page.reload()
+    page.get_by_label("Execução salva").select_option(index=1)
+    expect(page.get_by_label("Pergunta", exact=True)).to_have_value("Qual a produção de exemplo no Pará?")
     button("Trocar produto").click()
     page.get_by_role("dialog").get_by_role("link", name="Infra Infraestrutura").click()
     title("Monitoramento")
@@ -603,6 +610,61 @@ def exercise_municipal(page):
     assert page.locator("main").evaluate("e => e.scrollWidth <= e.clientWidth")
 
 
+def exercise_research(page):
+    def button(label):
+        return page.get_by_role("button", name=label, exact=True)
+
+    page.set_viewport_size({"width": 1440, "height": 960})
+    page.goto("/nucleo/precos")
+    median = page.get_by_test_id("rs-median")
+    expect(median).to_have_text("R$ 19,96")
+    page.get_by_label("Município comprador").select_option("3509502")
+    button("Aplicar").click()
+    expect(median).to_have_text("R$ 19,85")
+    expect(page.get_by_label("Sensibilidade da mediana")).to_contain_text("18,725")
+    page.get_by_role("button", name="Incluídas").click()
+    button("Abrir item 11472521").click()
+    page.get_by_label("Justificativa da exclusão").fill("Condição de entrega distinta")
+    button("Excluir com justificativa").click()
+    expect(median).to_have_text("—")
+    page.get_by_label("Buscar nas linhas").fill("11472521")
+    button("Reincluir item").click()
+    expect(median).to_have_text("R$ 19,85")
+    page.get_by_label("Justificativa da amostra").fill("Preços por compra e apresentação em Campinas")
+    button("Salvar memória").click()
+    with page.expect_download() as saved:
+        button("Exportar JSON").click()
+    assert json.loads(saved.value.path().read_bytes())["payload"]["analysis"]["count"] == 3
+    page.get_by_role("link", name="Consultar assistente").click()
+    button("Perguntar").click()
+    expect(page.locator(".rs-answer")).to_contain_text("19,85")
+    page.locator(".rs-ref").first.click()
+    expect(page.locator(".rs-inspect")).to_contain_text("11472521")
+    page.get_by_role("link", name="Consultar assistente").click()
+    button("Testes e versões").click()
+    with page.expect_download() as questions:
+        button("Baixar perguntas").click()
+    pack = json.loads(questions.value.path().read_bytes())
+    assert set(pack) == {"format", "cases"} and len(pack["cases"]) == 5
+    picker = page.get_by_label("Arquivo de perguntas")
+    picker.set_input_files(str(Path(__file__).resolve().parents[2] / "docs/exemplos/perguntas-precos.json"))
+    expect(page.get_by_label("Pergunta 8", exact=True)).to_have_value("O que levou ao descarte desses registros?")
+    picker.set_input_files({"name": "errado.json", "mimeType": "application/json", "buffer": b"{}"})
+    expect(page.locator("main")).to_contain_text("Arquivo inválido")
+    expect(page.get_by_label("Pergunta 8", exact=True)).to_be_visible()
+    picker.set_input_files(str(questions.value.path()))
+    expect(page.get_by_label("Pergunta 8", exact=True)).to_have_count(0)
+    button("Executar e guardar").click()
+    expect(page.locator("main")).to_contain_text("5/5 acertos")
+    button("Executar e guardar").click()
+    expect(page.locator("main")).to_contain_text("Comparação com #")
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert page.locator("main").evaluate("e => e.scrollWidth <= e.clientWidth")
+    page.get_by_role("link", name="Ver os itens no Núcleo").click()
+    page.get_by_role("link", name="Criar ação de revisão").click()
+    expect(page.get_by_label("Título da ação")).to_have_value("Revisar pesquisa de preços · CATMAT 461889")
+
+
 def main():
     with TemporaryDirectory() as tmp, socket.socket() as sock:
         os.environ.update(
@@ -644,6 +706,7 @@ def main():
                 exercise_solutions(page)
                 exercise_center(page)
                 exercise_municipal(page)
+                exercise_research(page)
                 assert not errors, errors
                 browser.close()
             print("Fluxos do Mirante validados no Chromium.")

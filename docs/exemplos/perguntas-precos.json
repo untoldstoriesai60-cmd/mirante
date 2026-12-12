@@ -1,0 +1,37 @@
+{
+  "format": "mirante.perguntas-precos/v1",
+  "cases": [
+    {
+      "question": "Quanto deu a mediana das aquisições?",
+      "expected": "median"
+    },
+    {
+      "question": "Que datas essa comparação abrange?",
+      "expected": "scope"
+    },
+    {
+      "question": "A previsão do orçamento do ano seguinte já saiu?",
+      "expected": "unknown"
+    },
+    {
+      "question": "Algum ponto destoa dos demais?",
+      "expected": "alerts"
+    },
+    {
+      "question": "Quanto sairia o pedido inteiro?",
+      "expected": "total"
+    },
+    {
+      "question": "Qual foi a diferença entre os dois municípios?",
+      "expected": "unknown"
+    },
+    {
+      "question": "Mostra o piso e o teto do preço observado",
+      "expected": "range"
+    },
+    {
+      "question": "O que levou ao descarte desses registros?",
+      "expected": "excluded"
+    }
+  ]
+}

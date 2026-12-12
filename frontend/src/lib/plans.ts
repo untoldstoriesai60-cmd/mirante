@@ -9,6 +9,7 @@ export const origins = {
   monitor: "Monitor",
   twin: "Gêmeo digital",
   manual: "Manual",
+  study: "Pesquisa de preços",
 };
 export const moves = {
   open: { doing: "Iniciar" },
@@ -48,6 +49,7 @@ export interface Board {
 }
 export type Evidence =
   | { kind: "manual" }
+  | { kind: "study"; id: number; code: string; pack: string; count: number; median: string; digest: string; note: string }
   | { kind: "municipality"; code: string; city: City; region: Summary; edition: string }
   | {
       kind: "twin";
@@ -84,6 +86,7 @@ export interface Detail extends Row {
   })[];
 }
 export function fromParams(p: URLSearchParams) {
+  if (p.has("estudo")) return { kind: "study", id: Number(p.get("estudo")) };
   if (p.has("municipio")) return { kind: "municipality", code: p.get("municipio") };
   if (p.has("unidade")) return { kind: "twin", id: Number(p.get("unidade")), version: Number(p.get("versao")) };
   if (p.has("revisao"))

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mirante Núcleo · Pesquisa de preços em SP</title>
+    <meta
+      name="description"
+      content="Confira os preços do Compras.gov.br por material, embalagem e município comprador de São Paulo."
+    />
+    <link rel="icon" href="../assets/img/mirante.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="precos.css" />
+    <script src="precos.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a href="../"
+        ><img src="../assets/img/mirante.svg" alt="" width="27" height="27" /> Mirante <span>Núcleo</span></a
+      >
+      <a href="https://github.com/untoldstoriesai60-cmd/mirante/blob/main/docs/precos.md">Como reproduzir</a>
+    </header>
+    <main>
+      <div class="over">COMPRAS.GOV.BR &nbsp; / &nbsp; SÃO PAULO &nbsp; / &nbsp; JAN – SET 2026</div>
+      <h1>Quanto custa a mesma embalagem?</h1>
+      <p>
+        Compare as compras de um município com as do estado. Escolha o material e a apresentação antes de
+        simular uma quantidade.
+      </p>
+      <div id="status" role="status">Abrindo a referência local…</div>
+      <noscript>Ative o JavaScript para usar a demonstração.</noscript>
+      <div id="app" hidden>
+        <section aria-label="Selecionar amostra" class="filters">
+          <label>Material · CATMAT<select id="material"></select></label>
+          <label>Apresentação<select id="pack"></select></label>
+          <label>Unidade compradora<select id="city"></select></label>
+          <label
+            >Qtd. planejada<input
+              id="amount"
+              type="number"
+              value="100"
+              min="1"
+              max="100000000"
+              step="1"
+              required
+          /></label>
+        </section>
+        <section class="summary" aria-label="Referências de preço" aria-live="polite">
+          <div><span id="where">Município</span><strong id="price"></strong><small id="count"></small></div>
+          <div>
+            <span>Estado de São Paulo</span><strong id="state"></strong><small id="stateCount"></small>
+          </div>
+          <div><span>Simulação no recorte</span><strong id="total"></strong><small id="method"></small></div>
+        </section>
+        <section class="panel">
+          <div class="heading">
+            <h2>Uma referência por compra</h2>
+            <button id="save">Baixar recorte ↓</button>
+          </div>
+          <p id="note"></p>
+          <div class="strip" id="strip" aria-hidden="true"></div>
+          <div class="scale">
+            <span id="low"></span><span>Mediana do recorte</span><span id="high"></span>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Município e unidade</th>
+                  <th>Compra</th>
+                  <th>Itens</th>
+                  <th>Mediana</th>
+                </tr>
+              </thead>
+              <tbody id="body"></tbody>
+            </table>
+          </div>
+          <p>
+            Abra uma linha para conferir IDs, quantidades e preços unitários. A tabela considera a localização
+            da unidade compradora.
+          </p>
+        </section>
+        <details class="panel">
+          <summary>Fonte, método e limitações</summary>
+          <p id="description"></p>
+          <p>
+            O Núcleo seleciona a apresentação exata e exclui identificações ambíguas, apresentações
+            incompletas, resultados ausentes ou posteriores ao corte e quantidades ou valores não positivos. O
+            cálculo usa a mediana dentro de cada compra e, em seguida, a mediana das compras. Só há referência
+            a partir de três compras distintas.
+          </p>
+          <p>
+            O recorte estadual inclui o município. Os preços são nominais e podem variar com escala, frete e
+            condições do contrato. A ausência de um registro aqui não demonstra ausência de compras no
+            município. Uso exploratório, sujeito a revisão.
+          </p>
+          <div id="links"></div>
+          <p id="hash"></p>
+        </details>
+        <section class="next">
+          <h2>Repita a análise com sua equipe</h2>
+          <p>
+            Baixe o recorte e abra o arquivo em <b>Núcleo → Pesquisa de preços → Abrir recorte</b> na
+            instalação local. Confira as exclusões e guarde uma memória de cálculo. No Laboratório de IA,
+            teste perguntas e abra os itens citados.
+          </p>
+          <a href="../#instalar">Instalar o Mirante →</a>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

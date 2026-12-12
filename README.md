@@ -4,6 +4,8 @@
 
 [Site do projeto](https://mirante-gilt.vercel.app/) · [Documentação](docs/) · [Como contribuir](CONTRIBUTING.md)
 
+**Do preço à evidência.** [Compare o preço de 200 pacotes de papel em Campinas](https://mirante-gilt.vercel.app/precos/?qtd=200). Leve o recorte para o Núcleo, confira quais itens fazem parte da mesma compra e teste o assistente em português com as fontes abertas. [Guia de pesquisa de preços](docs/precos.md) · [Estudo de produtos e oportunidades no Brasil](docs/nucleo-brasil.md)
+
 ![Demonstração do Mirante: mapa de queimadas, globo 3D, grafo, cenários e Copilot com IA local](docs/media/demo.gif)
 
 <sub>Vídeo completo (84 s, com dados reais): [mirante-gilt.vercel.app/assets/video/demo.mp4](https://mirante-gilt.vercel.app/assets/video/demo.mp4)</sub>
@@ -21,8 +23,8 @@ Abra o Mirante em `/` e escolha uma área. Para trocar de produto, use o nome no
 | Produto | Entrada | Para que serve |
 | --- | --- | --- |
 | **Atlas** | `/atlas` | Cadastrar ativos e raios de cobertura, salvar recortes por UF, comparar mapa e linha do tempo, exportar GeoJSON e revisar casos. |
-| **Núcleo** | `/nucleo` | Analisar contratações públicas por município, monitorar mudanças e montar aplicativos, painéis e automações. |
-| **IA** | `/ia` | Localizar trechos em PDFs, consultar o Copilot, configurar agentes e testar evidências. |
+| **Núcleo** | `/nucleo` | Pesquisar preços por apresentação, revisar compras por município, monitorar mudanças e montar aplicativos, painéis e automações. |
+| **IA** | `/ia` | Localizar trechos em PDFs, consultar o Copilot, configurar agentes, testar evidências e comparar versões do assistente de preços. |
 | **Infra** | `/infra` | Verificar a saúde da instalação, conferir filas, gerenciar acessos e consultar auditoria. |
 | **Defesa** | `/defesa` | Praticar a distribuição de kits de higiene em abrigos fictícios e revisar as rodadas por projeto. |
 
@@ -203,7 +205,7 @@ backend/.venv/bin/python -m playwright install chromium
 make test-ui
 ```
 
-O teste usa SQLite temporário, dados simulados do INPE e do PNCP e o frontend compilado. Exercita a triagem, o histórico de coletas, o mapa sem acesso ao OpenStreetMap, a exportação GeoJSON, o grafo, os cenários e o SQL. Também importa um CSV, abre uma citação, salva e recarrega um painel, propõe e aprova a atribuição de um caso. Confere a largura das telas em um celular.
+O teste usa SQLite temporário, dados simulados do INPE e do PNCP e o frontend compilado. Exercita a triagem, o histórico de coletas, o mapa sem acesso ao OpenStreetMap, a exportação GeoJSON, o grafo, os cenários e o SQL. Também importa um CSV, abre uma citação, salva e recarrega um painel, propõe e aprova a atribuição de um caso. Confere a largura das telas em um celular e testa a memória de preços, as referências e a comparação das execuções de IA.
 
 ## Qual computador você precisa?
 
@@ -226,7 +228,7 @@ GPU não é obrigatória: na CPU o Copilot responde, só que mais devagar. Mais 
 | Tesouro Nacional (Siconfi) | Contagem de municípios cadastrados por UF e Brasil | Dados abertos |
 | BrasilAPI | Feriados nacionais por ano | [Termos da BrasilAPI](https://brasilapi.com.br/docs) |
 | Banco Central (SGS) | Selic, IPCA, IPCA 12m, dólar PTAX, IBC-Br | Dados abertos |
-| [Compras.gov.br](docs/conectores.md#comprasgovbr) | Total diário de UASGs ativas por UF | Dados abertos |
+| [Compras.gov.br](docs/conectores.md#comprasgovbr) | UASGs ativas por UF e [pesquisa de preços por CATMAT](docs/precos.md) | Dados abertos |
 | PNCP | Pregões eletrônicos por UF e publicações de despesa por UF e município | Dados abertos |
 | INPE (Programa Queimadas) | Focos de calor diários com FRP | Dados abertos |
 | ANEEL (SIGA) | Usinas em operação ≥ 300 MW | Dados abertos |

@@ -84,7 +84,7 @@ export default function Contracts() {
   const location = state?.nome ?? "Brasil";
   return <Page title="Contratações públicas"
     subtitle="Contratos e empenhos de despesa por local da unidade contratante. O valor global publicado não indica quanto foi pago."
-    actions={<a className="btn" href="https://www.gov.br/pncp/pt-br/pncp/manuais" rel="noreferrer" target="_blank">Manual do PNCP <ArrowUpRight size={14} /></a>}>
+    actions={<><Link className="btn" to="/nucleo/precos">Preços por item</Link><a className="btn" href="https://www.gov.br/pncp/pt-br/pncp/manuais" rel="noreferrer" target="_blank">Manual do PNCP <ArrowUpRight size={14} /></a></>}>
     <ErrorBox error={query.error} />
     <Card><div className="contract-filters">
       <div className="row wrap gap controls">
