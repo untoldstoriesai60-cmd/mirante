@@ -1,5 +1,5 @@
 import {
-  Boxes, AppWindow, BellRing, Building2, FileSearch, Activity, BarChart3, Bot, BrainCircuit, ChartNoAxesGantt, CircleCheckBig, Compass, Cpu, Database,
+  ListChecks, MapPinned, Boxes, AppWindow, BellRing, Building2, FileSearch, Activity, BarChart3, Bot, BrainCircuit, ChartNoAxesGantt, CircleCheckBig, Compass, Cpu, Database,
   FlaskConical, Globe, Globe2, Landmark, LayoutDashboard, LibraryBig, Network, PanelsTopLeft, Search,
   Shapes, ShieldCheck, Sparkles, Split, Workflow, type LucideIcon,
 } from "lucide-react";
@@ -18,6 +18,7 @@ export const products: Product[] = [
     description: "Explore mapas, acompanhe eventos e investigue casos pelo território brasileiro.",
     items: [
       { path: "/atlas", name: "Command Center", icon: LayoutDashboard, aliases: ["/cases"] },
+      { path: "/atlas/municipios", name: "Atlas municipal", icon: MapPinned },
       { path: "/geo", name: "Geo Intelligence", icon: Globe2 },
       { path: "/geo/3d", name: "Globo 3D", icon: Globe },
       { path: "/atlas/linha-do-tempo", name: "Linha do tempo", icon: ChartNoAxesGantt },
@@ -31,6 +32,7 @@ export const products: Product[] = [
     items: [
       { path: "/nucleo", name: "Data Hub", icon: Database, aliases: ["/data"] },
       { path: "/nucleo/operacoes", name: "Centro de operações", icon: Activity },
+      { path: "/nucleo/acoes", name: "Plano de ação", icon: ListChecks },
       { path: "/solucoes", name: "Soluções setoriais", icon: Boxes },
       { path: "/nucleo/contratos", name: "Contratações públicas", icon: Landmark },
       { path: "/nucleo/monitores", name: "Monitores", icon: BellRing },

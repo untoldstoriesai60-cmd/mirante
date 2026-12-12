@@ -235,6 +235,7 @@ function Explore({ data, project, m }: { data: Data; project: Project; m: Soluti
           )}
         </div>
         <div className="row wrap gap">
+          {modern && <Link className="btn btn-sm" to={"/atlas/municipios?project="+project.id+"&uf="+(uf||project.uf||"PA")}>Atlas municipal <ArrowUpRight size={13}/></Link>}
           {data.connector && analyst && (
             <Button small disabled={busy || (m.source === "governo" && !uf)} onClick={() => collect()}>
               {m.source === "governo" ? "Coletar pregões da UF" : "Coletar no Data Hub"}

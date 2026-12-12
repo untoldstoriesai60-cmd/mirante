@@ -11,3 +11,8 @@
 Leia cada arquivo com `json.loads(Path(caminho).read_text(encoding="utf-8"))`. Confira os exemplos do [SDK Python](../sdk/python/). Use o importador de extensões para soluções setoriais. Aplicativos, painéis e pipelines têm importadores próprios em **Modelos da biblioteca**.
 
 Para contribuir, envie um modelo em JSON pelo GitHub com descrição do problema, unidades, fonte, passos de teste e limitações. Revise os textos livres. Remova credenciais, identificadores pessoais e dados internos antes de compartilhar. A biblioteca aceita definições declarativas. Um [novo conector Python](../docs/conectores.md#como-escrever-um-conector) precisa de revisão e testes no código do servidor.
+
+
+## Recorte do Atlas municipal
+
+Use [para-sem-hospitais.json](para-sem-hospitais.json) em **Atlas → Atlas municipal → Abrir recorte**. O arquivo guarda a regra, a edição de referência e os códigos dos 26 municípios do Pará sem hospital geral ou especializado no filtro do CNES de abril de 2026. Confira o [método](../docs/municipios.md) antes de interpretar o recorte.

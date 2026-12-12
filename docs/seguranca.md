@@ -53,6 +53,10 @@ Importar exige papel global de analista ou administrador. **Todo analista pode p
 - Para compartilhar, revise as definições exportadas. Textos, parâmetros, códigos de entidades e nomes de indicadores podem conter informações internas. Instalar uma extensão não executa scripts. Pipelines importados ficam compartilhados no projeto e aguardam execução manual.
 - Mantenha apenas agregados municipais sem identificação pessoal, inclusive nas justificativas e nomes das fontes. Os controles de formato não substituem revisão de privacidade, regras de retenção e análise de risco de reidentificação.
 
+## Plano de ação
+
+Cada ação pertence a um projeto. Autores escolhem um responsável entre os analistas do projeto ou a própria conta com escrita. A referência é consultada no servidor e os membros do projeto podem ler o resultado. Não inclua dados pessoais ou segredos nas justificativas. A exportação de histórico pode conter nomes de usuário e informações internas. A exportação de resultados inclui apenas agregados e datas. Veja as [regras de revisão e os formatos](municipios.md#formatos-e-permissões).
+
 ## Centro de operações
 
 Consulte o [guia de acesso, privacidade, retenção e recuperação](governo.md). Configure `MIRANTE_BULLETIN_KEY` antes de criar o primeiro informe. Sem a chave, a cadeia usa SHA-256 sem autenticação. O controle por atributo abrange a nota reservada e a lista de leitores do informe. Informes vencidos saem de circulação na API e aguardam eliminação manual pela administração.

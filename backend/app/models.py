@@ -377,3 +377,29 @@ class Bulletin(Base):
     history: Mapped[list] = mapped_column(JSON)
     version: Mapped[int] = mapped_column(default=1)
     __mapper_args__ = {"version_id_col": version}
+
+
+class WorkItem(Base):
+    """Ação de equipe com evidência congelada e histórico de decisões do projeto."""
+
+    __tablename__ = "project_work_items"
+    __table_args__ = (
+        Index("ix_work_project_state_date", "project_id", "state", "due"),
+        Index("ix_work_project_closed", "project_id", "completed_at"),
+        UniqueConstraint("project_id", "dedup", name="uq_work_revision_change"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"))
+    title: Mapped[str] = mapped_column(String(140))
+    priority: Mapped[str] = mapped_column(String(12))
+    state: Mapped[str] = mapped_column(String(12), default="open")
+    assignee: Mapped[str] = mapped_column(String(120))
+    due: Mapped[date] = mapped_column(Date)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    kind: Mapped[str] = mapped_column(String(18))
+    dedup: Mapped[str | None] = mapped_column(String(64))
+    evidence: Mapped[dict] = mapped_column(JSON, deferred=True)
+    history: Mapped[list] = mapped_column(JSON, deferred=True)
+    version: Mapped[int] = mapped_column(default=1)
+    __mapper_args__ = {"version_id_col": version}

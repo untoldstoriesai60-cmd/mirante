@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { BellPlus, RefreshCw } from "lucide-react";
+import { changesPath } from "../lib/plans";
 import { api } from "../lib/api";
 import type { Project } from "../lib/cases";
 import { useAsync } from "../lib/hooks";
@@ -304,12 +305,12 @@ function Detail({
           {rev.area.name} · Raio de {rev.area.radius} km · {rev.area.lat}, {rev.area.lon}
         </span>
       )}
-      <Diff key={previous} url={root(project.id) + "/revisions/" + rev.id} filters={{ previous }} />
+      <Diff project={project} key={previous} url={root(project.id) + "/revisions/" + rev.id} filters={{ previous }} />
     </div>
   );
 }
 
-function Diff({ url, filters }: { url: string; filters: Record<string, string> }) {
+function Diff({ url, filters, project }: { url: string; filters: Record<string, string>; project: Project }) {
   const [offset, setOffset] = useState(0);
   const rows = useAsync(
     () => api.get<Comparison>(url, { ...filters, offset }),
@@ -333,6 +334,7 @@ function Diff({ url, filters }: { url: string; filters: Record<string, string> }
               <div className="row gap wrap small">
                 <Badge>{differences[row.kind]}</Badge>
                 {row.key}
+                {project.can_edit && data.previous && <Link to={changesPath(project.id, data.revision.id, data.previous.id, row.key)}>Criar ação</Link>}
               </div>
               <div className={row.before && row.after ? "grid g2" : ""}>
                 {row.before && (
@@ -366,7 +368,7 @@ function Diff({ url, filters }: { url: string; filters: Record<string, string> }
   );
 }
 
-function TimeRange({ url }: { url: string }) {
+function TimeRange({ url, project }: { url: string; project: Project }) {
   const [filters, setFilters] = useState<{ start: string; end: string }>();
   return (
     <details className="review-detail">
@@ -398,7 +400,7 @@ function TimeRange({ url }: { url: string }) {
             Comparar período
           </Button>
         </form>
-        {filters && <Diff key={JSON.stringify(filters)} url={url} filters={filters} />}
+        {filters && <Diff project={project} key={JSON.stringify(filters)} url={url} filters={filters} />}
       </div>
     </details>
   );
@@ -407,9 +409,9 @@ function TimeRange({ url }: { url: string }) {
 export function Monitors({ project, compact = false }: { project: Project; compact?: boolean }) {
   const [params, setParams] = useSearchParams();
   const url = root(project.id);
-  const [selected, setSelected] = useState("");
+  const [selected, setSelected] = useState(compact ? "" : params.get("monitor") || "");
   const [pending, setPending] = useState(compact);
-  const [opened, setOpened] = useState(0);
+  const [opened, setOpened] = useState(compact ? 0 : Number(params.get("revisao")) || 0);
   const [cursor, setCursor] = useState<number[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -555,7 +557,7 @@ export function Monitors({ project, compact = false }: { project: Project; compa
               uma janela móvel avança.
             </span>
           )}
-          {!compact && selected && <TimeRange key={selected} url={url + "/watches/" + selected + "/compare"} />}
+          {!compact && selected && <TimeRange project={project} key={selected} url={url + "/watches/" + selected + "/compare"} />}
           {!page.length && (revisions.loading ? <Loading /> : <Empty>Nenhuma revisão nesta seleção.</Empty>)}
           {page.map((v) => (
             <Card

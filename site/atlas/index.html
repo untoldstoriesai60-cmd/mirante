@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atlas municipal de saúde · Mirante</title>
+  <meta name="description" content="Compare população, hospitais e unidades básicas dos 5.571 municípios do Brasil. Dados públicos do IBGE e do CNES, com recortes para baixar.">
+  <meta name="theme-color" content="#f4f2ec">
+  <link rel="canonical" href="https://mirante-gilt.vercel.app/atlas/">
+  <link rel="icon" href="../assets/img/mirante.svg">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="atlas.css">
+  <script src="atlas.js" defer></script>
+</head>
+<body>
+ <a class="skip" href="#filtros">Ir aos filtros</a>
+ <header class="mast">
+  <a href="../"><img src="../assets/img/mirante.svg" width="34" height="34" alt="">Mirante</a>
+  <nav><a href="#metodo">Metodologia</a><a href="../#instalar">Instalar o Mirante</a></nav>
+ </header>
+ <main class="public-atlas">
+  <div class="intro">
+   <div><span class="cap">Atlas aberto &nbsp; / &nbsp; Saúde</span>
+     <h1>Rede de saúde <em>municipal</em></h1>
+     <p>Explore a rede cadastrada e compare as taxas de cada município com as da sua região.</p>
+   </div>
+   <div class="data-label">5.571 municípios<br>27 UFs · 510 regiões imediatas</div>
+  </div>
+  <noscript>Ative o JavaScript para consultar as bases do mapa.</noscript>
+  <div id="aviso" role="status">Carregando dados públicos…</div>
+  <fieldset id="filtros" disabled>
+   <label>Unidade da Federação<select id="uf"></select></label>
+   <label>Indicador<select id="medida">
+    <option value="basic10k">UBS por 10 mil habitantes</option><option value="hospitals100k">Hospitais por 100 mil habitantes</option>
+    <option value="population">População estimada em 2026</option><option value="growth">Variação da população (%)</option>
+    <option value="hospitals">Hospitais</option><option value="basic">Centros de saúde e UBS</option><option value="units">Estabelecimentos</option>
+   </select></label>
+   <label>Recorte<select id="regra"><option value="all">Todos os municípios</option><option value="none">Sem hospital no recorte</option><option value="below">Taxa de UBS abaixo da UF</option><option value="growing">População em crescimento</option></select></label>
+   <label>Município<select id="cidade"></select></label>
+  </fieldset>
+  <div id="explorar" hidden>
+   <div class="layout">
+    <section class="sheet">
+     <div class="line"><strong id="area"></strong><span id="quantidade"></span></div>
+     <svg viewBox="0 0 1 1" id="malha" role="img" aria-label="Municípios da UF. Use a lista acima para navegar pelo teclado."></svg>
+     <div id="legenda"></div>
+     <div class="line"><span id="dica">Selecione uma área no mapa.</span><span class="flag">IBGE · 2025</span></div>
+    </section>
+    <section id="perfil" aria-live="polite">
+      <span class="cap" id="ibge"></span>
+      <h2 id="nome"></h2>
+      <p id="regional"></p>
+      <div id="figures"></div>
+      <h3 id="metric"></h3>
+      <div id="referencias"></div>
+      <div class="links">
+       <button type="button" id="copiar">Copiar link</button>
+       <button type="button" id="baixar">Baixar recorte ↓</button>
+      </div>
+      <div id="feedback" role="status"></div>
+    </section>
+   </div>
+   <div id="vazio" hidden>Nenhum município atende ao critério. Escolha outro recorte.</div>
+  </div>
+  <section class="method" id="metodo">
+    <h2>Como ler os dados</h2>
+    <div>
+     <p>A população é a estimativa de 2026 do <a href="https://sidra.ibge.gov.br/tabela/6579">IBGE</a>. A variação compara as estimativas de 2025 e 2026. As taxas de cada território dividem o total de unidades pela população total e aplicam a escala indicada.</p>
+     <p>O recorte de abril de 2026 do <a href="https://github.com/ipea/geobr_prep_data/releases/tag/v2.0.0">CNES via Ipea/geobr</a> conta hospitais gerais e especializados (05 e 07) e centros de saúde e UBS (02). Os cadastros incluem serviços públicos e privados. Eles não indicam vagas, qualidade, tempo de viagem ou atendimento disponível pelo SUS.</p>
+     <p>O mapa usa a malha simplificada de 2025 do IBGE via Ipea/geobr e as regiões geográficas imediatas do IBGE. Os cinco tons agrupam os valores positivos em quintis no recorte. Empates usam o mesmo tom. Compare cores apenas dentro do mesmo mapa.</p>
+     <p>O arquivo JSON guarda o critério e os códigos municipais da seleção. No Mirante local, use <b>Atlas → Atlas municipal → Abrir recorte</b> para repetir a consulta. O arquivo não contém dados de projetos.</p>
+     <a href="https://github.com/untoldstoriesai60-cmd/mirante/blob/main/docs/municipios.md">Reproduzir a análise e conferir as fontes</a>
+    </div>
+  </section>
+ </main>
+</body>
+</html>

@@ -5,7 +5,8 @@ import { Badge, Button, Card, Empty, ErrorBox, Loading, Page, Stat } from "../co
 import { api } from "../lib/api";
 import { AUTH_ENABLED } from "../lib/auth";
 import type { Project, Projects } from "../lib/cases";
-import { fmtDateTime } from "../lib/format";
+import {planPath, type Agenda} from "../lib/plans";
+import { fmtDate, fmtDateTime } from "../lib/format";
 import { useAsync } from "../lib/hooks";
 import { download } from "../lib/solutions";
 import "./studio.css";
@@ -38,6 +39,7 @@ interface Item {
   comments: { author: string; at: string; action: keyof typeof actions; note: string }[];
 }
 interface Board {
+  plans: Agenda;
   items: Item[];
   at: string;
   metrics: Metrics;
@@ -317,6 +319,15 @@ function Room({ project, admin }: { project: Project; admin: boolean }) {
                   : "Nenhum informe disponível para você neste projeto."}
               </Empty>
             )}
+          </Card>
+          <Card title="Próximos prazos" extra={<Link to={planPath(project.id)}>Plano de ação · {data.plans.counts.late} em atraso</Link>}>
+            <div className="stack">
+              {data.plans.upcoming.map(row=><div key={row.id} className="row gap spread wrap">
+                <Link to={planPath(project.id,row.id)}>#{row.id} · {row.title}</Link>
+                <span className="muted small" style={row.late?{color:"#ffab80"}:{}}>{row.assignee} · {fmtDate(row.due)}</span>
+              </div>)}
+              {!data.plans.upcoming.length&&<span className="small muted">Nenhuma ação em aberto.</span>}
+            </div>
           </Card>
           {admin && (
             <Card

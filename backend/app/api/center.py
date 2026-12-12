@@ -17,6 +17,7 @@ from ..services import bulletins as b
 from ..services import incidents, llm
 from ..services.provenance import iso
 from ..services.twins import Strict
+from .plans import upcoming
 from .studio import _commit
 
 
@@ -57,6 +58,7 @@ def center(project_id: int, user: User = Depends(require("viewer")), db: Session
         "metrics": b.summary(db, project_id),
         "at": iso(utcnow()),
         "items": items,
+        "plans": upcoming(db, project_id),
         "signed": bool(b.key()),
     }
     if user.has("admin"):

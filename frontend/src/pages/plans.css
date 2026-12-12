@@ -1,0 +1,101 @@
+.plans details.delta {
+  display: block;
+  min-width: 0;
+}
+.plans details.delta[open] summary {
+  margin-bottom: 12px;
+}
+.plans details.delta summary {
+  cursor: pointer;
+}
+.plan-workspace {
+  display: grid;
+  grid-template-columns: minmax(325px, 0.85fr) minmax(0, 1.32fr);
+  gap: 16px;
+  align-items: start;
+}
+.plan-schedule,
+.plan-filters,
+.plan-stages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.plan-filters {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.plan-stages {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.plans .card,
+.plans .card-body,
+.plans .row > *,
+.plan-schedule select,
+.plan-schedule input,
+.plan-filters select {
+  min-width: 0;
+}
+.plan-stages button,
+.plan-list button {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+.plan-list button {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #141414;
+  overflow-wrap: anywhere;
+}
+.plan-stages button[aria-pressed="true"],
+.plan-list button[aria-pressed="true"] {
+  background: #112522;
+  box-shadow: inset 0 0 0 1px #3b9080;
+}
+.plan-list button:hover,
+.plan-stages button:hover {
+  background-color: #232526;
+}
+.plan-late {
+  color: #ffab80;
+}
+.plan-history {
+  padding-left: 18px;
+  margin: 0 0 0 6px;
+  border-left: 1px solid #396661;
+  font-size: 13px;
+}
+.plan-history li {
+  margin-bottom: 16px;
+  list-style: circle;
+}
+.plan-history li::marker {
+  color: #6ed8c2;
+}
+.plan-history p {
+  margin: 3px 0 4px;
+}
+@media (max-width: 1110px) {
+  .plan-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plan-detail {
+    grid-row: 1;
+  }
+}
+@media (max-width: 690px) {
+  .plan-schedule,
+  .plan-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plan-stages {
+    grid-template-columns: 1fr 1fr;
+  }
+  .plan-stages button:last-child {
+    grid-column: 1/-1;
+  }
+}

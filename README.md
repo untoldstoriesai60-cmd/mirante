@@ -29,6 +29,8 @@ Abra o Mirante em `/` e escolha uma área. Para trocar de produto, use o nome no
 
 Veja o [guia dos quatro produtos e a pesquisa de funcionalidades](docs/produtos.md) e o [exemplo integrado com dados fictícios do Pará](docs/operacoes.md).
 
+**Experimente sem instalar.** Abra o [Atlas municipal de saúde](https://mirante-gilt.vercel.app/atlas/). Compare os municípios brasileiros com suas regiões em um mapa interativo. Baixe um recorte para repetir a análise no Mirante local e atribuir a revisão a um responsável. O [guia de metodologia](docs/municipios.md) cobre as fontes, limitações e o fluxo de trabalho.
+
 **Coordene um plantão em Belém.** Em **Núcleo → Centro de operações** (`/nucleo/operacoes`), reúna os casos, alertas, aprovações e déficits de um projeto. O [guia de uso no setor público](docs/governo.md) explica como testar informes restritos, revisão de minutas, demonstração offline e restauração de cópias.
 
 **Experimente o Mirante Saúde.** Abra **Núcleo → Soluções setoriais** em `/solucoes`, selecione o Pará e compare a distribuição dos hospitais. O [passo a passo](docs/solucoes.md) mostra como simular uma ampliação de leitos com dados fictícios. A referência local do CNES de abril de 2026 funciona sem internet. Consulte também a [biblioteca de modelos](biblioteca/) e o [SDK Python](sdk/python/).
@@ -39,6 +41,8 @@ Veja o [guia dos quatro produtos e a pesquisa de funcionalidades](docs/produtos.
 
 | Módulo | O que faz | Tecnologia principal |
 | --- | --- | --- |
+| **Atlas municipal** | 5.571 municípios e 510 regiões imediatas, taxas de saúde, mapas por UF e recortes portáteis | IBGE, Ipea/geobr, CNES, SVG |
+| **Plano de ação** | Evidências de monitores, municípios e gêmeos, prazos, revisão e acompanhamento dos últimos 30 dias | React, FastAPI, SQLAlchemy |
 | **Centro de operações** | Informes e comentários por projeto, leitores autorizados, revisão independente de minutas de IA e recibos de integridade | React, FastAPI, HMAC opcional |
 | **Soluções setoriais** | Saúde, Ambiental, Governo, Energia, Logística, Agro e Indústria com comparação por território | FastAPI, React, SVG |
 | **Gêmeos e cenários** | Capacidade, demanda, redistribuição com prévia e histórico, simulação diária por projeto | SQLAlchemy, Decimal |
@@ -236,7 +240,8 @@ Princípios: respeitar os termos e limites de requisição de cada fonte, identi
 
 O que está verificado:
 
-- A suíte de 94 testes passou em SQLite e PostgreSQL 16 com pgvector. Os conectores usam respostas HTTP simuladas nos testes.
+- A suíte de 104 testes passou em SQLite e PostgreSQL 16 com pgvector. Os conectores usam respostas HTTP simuladas nos testes.
+- Os mapas das 27 UFs foram verificados no Chromium. O recorte de 26 municípios do Pará sem hospitais gerais ou especializados na base foi exportado do site e reproduzido na aplicação local. Os dados do site e os dados distribuídos na instalação são comparados nos testes.
 - Na consulta de 12/12/2026, o Compras.gov.br retornou 853 UASGs ativas no Pará em duas páginas. O Mirante gravou uma observação estadual.
 - O CNES de abril de 2026 cobre 5.571 municípios com 6.574 hospitais gerais e especializados no filtro descrito no guia. O cadastro não indica vagas. O planejamento usa medições informadas pelo usuário ou pela API.
 - O Chromium validou a criação de tipos, relações e extensões, o mapa do Pará, o histórico de uma ação e a simulação guardada em um aplicativo de teste.
@@ -268,7 +273,7 @@ infra/keycloak/     Realm com papéis e usuários de demonstração
 site/               Landing page (publicada na Vercel a cada push)
 sdk/python/         Cliente de projetos, ações e simulações
 biblioteca/         Modelos de extensões, tipos, relações e pipelines
-tools/              Reprodução das referências municipais do CNES
+tools/              Preparação do Atlas municipal, da distribuição pública e do CNES
 docs/               Arquitetura, conectores, cenários, hardware e segurança
 compose.yaml        Stack completa (perfis: ai, auth)
 compose.offline.yaml Demonstração local com SQLite e imagem pré-carregada

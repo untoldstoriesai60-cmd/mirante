@@ -4,14 +4,18 @@ O Mirante atende equipes que precisam conferir dados públicos brasileiros e reg
 
 | Produto | Entrada | Ferramentas |
 | --- | --- | --- |
-| Atlas | `/atlas` | Command Center, triagem, mapas 2D e 3D, empresas e ativos, recortes salvos, linha do tempo, grafo, cenários e busca |
-| Núcleo | `/nucleo` | Data Hub, soluções setoriais, contratações públicas, linhagem, ontologia, pipelines, aprovações, Analytics, painéis, monitores e aplicativos |
+| Atlas | `/atlas` | Command Center, Atlas municipal, triagem, mapas 2D e 3D, empresas e ativos, recortes salvos, linha do tempo, grafo, cenários e busca |
+| Núcleo | `/nucleo` | Data Hub, Centro de operações, plano de ação, soluções setoriais, contratações públicas, linhagem, ontologia, pipelines, aprovações, Analytics, painéis, monitores e aplicativos |
 | IA | `/ia` | Copilot, leitor de PDF, agentes e avaliação da busca de evidências |
 | Infra | `/infra` | Monitoramento, projetos, permissões e auditoria |
 
 Um único backend e um único banco atendem as quatro áreas. A sessão é compartilhada. A separação de acesso continua nos [papéis e permissões de projeto](seguranca.md). Uma pessoa com acesso a um indicador global pode consultar sua origem, mas só vê os painéis e pipelines que já tem permissão para abrir.
 
 O [guia de monitoramento](monitoramento.md) acompanha uma consulta ao PNCP da primeira leitura à revisão de um alerta. Inclui comparação por data e hora, pesquisa em editais e um aplicativo de equipe.
+
+## De uma evidência ao plano de ação
+
+O [Atlas municipal](municipios.md) compara a rede de saúde com a população e permite transformar uma ficha em ação de projeto. Em **Núcleo → Monitores**, compare versões e use **Criar ação** ao lado de uma mudança. Na página de um gêmeo, abra a ação para registrar os valores da unidade e sua versão. A equipe acompanha os próximos prazos no **Centro de operações** e os indicadores de conclusão no **Plano de ação**.
 
 ## Planejar capacidade por setor
 
@@ -46,7 +50,7 @@ Referências públicas consultadas em dezembro de 2026. A comparação considera
 | --- | --- | --- |
 | [Gotham](https://www.palantir.com/platforms/gotham/) e [Map](https://www.palantir.com/docs/foundry/map/overview/) | Salvar recortes temporais por UF, abrir os casos relacionados e exportar os mesmos IDs da linha do tempo. | Permitir filtrar por polígonos e conferir a cobertura de cada dia antes de comparar períodos. |
 | [Foundry](https://www.palantir.com/platforms/foundry/) e [Object Explorer](https://www.palantir.com/docs/foundry/object-explorer/overview/) | Explorar entidades, relações, indicadores e ações. | Salvar conjuntos dinâmicos por projeto, como as usinas de uma bacia por faixa de potência. Aplicar o mesmo conjunto a painéis e mapas e registrar entradas e saídas após uma coleta. |
-| [Workshop](https://www.palantir.com/docs/foundry/workshop/overview/) e [Automate](https://www.palantir.com/docs/foundry/automate/overview/) | Montar aplicativos com sete tipos de bloco, monitorar recortes e comparar versões. | Permitir que um analista transforme uma alteração selecionada em caso, mantendo o vínculo com a revisão de origem. |
+| [Workshop](https://www.palantir.com/docs/foundry/workshop/overview/) e [Automate](https://www.palantir.com/docs/foundry/automate/overview/) | Montar aplicativos, comparar versões e criar uma ação ligada a uma alteração, preservando os dois registros. | Verificar, após a próxima coleta, se a mudança que motivou a ação persiste. |
 | [Data Lineage](https://www.palantir.com/docs/foundry/data-lineage/overview/) | Localizar a origem de uma observação e as referências diretas em gráficos e condições. | Rastrear transformações por coluna e mostrar o impacto de uma mudança de unidade antes de publicar a nova versão. |
 | [AIP](https://www.palantir.com/platforms/aip/) e [AIP Evals](https://www.palantir.com/docs/foundry/aip-evals/overview/) | Conferir citações e testar a recuperação de um indicador na base local. | Salvar baterias de perguntas em português com resultados esperados e versões dos dados. Comparar duas versões do assistente e registrar omissões, citações inválidas e respostas sem apoio. |
 | [Monitoring views do Foundry](https://www.palantir.com/docs/foundry/monitoring-views/overview/) | Acompanhar fila, falhas, serviços e atualização de INPE e ANEEL. | Permitir prazos de atualização por fonte e notificações locais. Uma fonte atrasada deve gerar um único incidente até a recuperação. |

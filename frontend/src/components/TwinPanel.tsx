@@ -626,6 +626,7 @@ export default function TwinPanel({ project, m }: { project: Project; m: Solutio
             <div className="stack" key={twin.id + "-" + twin.version}>
               <div className="row gap spread wrap">
                 <h2>{twin.name}</h2>
+                {project.can_edit && <Link className="btn btn-sm" to={"/nucleo/acoes?project="+project.id+"&unidade="+twin.id+"&versao="+twin.version}>Criar ação</Link>}
                 <Button
                   small
                   onClick={() => {

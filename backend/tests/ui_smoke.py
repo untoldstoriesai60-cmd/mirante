@@ -468,6 +468,54 @@ def exercise_center(page):
     assert page.locator("main").evaluate("e => e.scrollWidth <= e.clientWidth")
 
 
+def exercise_municipal(page):
+    def button(name):
+        return page.get_by_role("button", name=name, exact=True)
+
+    page.set_viewport_size({"width": 1440, "height": 1024})
+    page.goto("/atlas/municipios?uf=PA&cidade=1501402")
+    expect(page.locator(".municipal-map .in-scope")).to_have_count(144)
+    expect(page.get_by_text("IBGE 1501402")).to_be_visible()
+    button("Comparar município").click()
+    page.get_by_label("Buscar na lista").fill("santarem")
+    button("Santarém").click()
+    button("Comparar município").click()
+    expect(page.get_by_text("Comparar municípios da UF · 2/5")).to_be_visible()
+    page.get_by_role("combobox", name="Critério de seleção").select_option("none")
+    expect(page.locator(".municipal-map .in-scope")).to_have_count(26)
+    with page.expect_download() as geo:
+        button("GeoJSON").click()
+    assert len(json.loads(geo.value.path().read_bytes())["features"]) == 26
+    with page.expect_download() as saved:
+        button("Salvar recorte").click()
+    button("Limpar filtros").click()
+    page.get_by_label("Abrir recorte municipal").set_input_files(saved.value.path())
+    expect(page.get_by_text("0 entradas · 0 saídas", exact=False)).to_be_visible()
+    page.goto("/atlas/municipios?uf=PA&cidade=1501402")
+    page.get_by_role("link", name="Criar ação", exact=True).click()
+    page.get_by_label("Resultado esperado").fill("Verificar os cadastros da capital")
+    button("Registrar ação").click()
+    expect(page.get_by_text("Histórico · v1", exact=True)).to_be_visible()
+    for index, name in enumerate(["Iniciar", "Enviar à revisão", "Concluir"], start=2):
+        page.locator(".plan-detail textarea").fill("Conferência da equipe")
+        button(name).click()
+        expect(page.get_by_text(f"Histórico · v{index}")).to_be_visible()
+    with page.expect_download() as history:
+        button("Exportar histórico").click()
+    action = json.loads(history.value.path().read_bytes())["item"]
+    assert action["source"]["city"]["id"] == "1501402" and action["state"] == "done"
+    page.get_by_text("Resultados do projeto", exact=False).click()
+    with page.expect_download() as report:
+        button("Baixar indicadores").click()
+    results = json.loads(report.value.path().read_bytes())
+    assert results["periods"][0]["linked"] >= 1 and "assignee" not in str(results)
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert page.locator("main").evaluate("e => e.scrollWidth <= e.clientWidth")
+    page.goto("/atlas/municipios?uf=MT&cidade=5101837")
+    expect(page.get_by_text("IBGE 5101837")).to_be_visible()
+    assert page.locator("main").evaluate("e => e.scrollWidth <= e.clientWidth")
+
+
 def main():
     with TemporaryDirectory() as tmp, socket.socket() as sock:
         os.environ.update(
@@ -508,6 +556,7 @@ def main():
                 exercise_studio(page)
                 exercise_solutions(page)
                 exercise_center(page)
+                exercise_municipal(page)
                 assert not errors, errors
                 browser.close()
             print("Fluxos do Mirante validados no Chromium.")
