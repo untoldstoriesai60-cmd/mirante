@@ -20,14 +20,16 @@ Abra o Mirante em `/` e escolha uma área. Para trocar de produto, use o nome no
 
 | Produto | Entrada | Para que serve |
 | --- | --- | --- |
-| **Atlas** | `/atlas` | Salvar recortes por UF, comparar mapa e linha do tempo, exportar GeoJSON e revisar casos. |
-| **Núcleo** | `/nucleo` | Analisar contratações públicas por município, rastrear indicadores, montar painéis e automatizar fluxos. |
-| **IA** | `/ia` | Consultar o Copilot, configurar agentes e testar a busca de evidências. |
+| **Atlas** | `/atlas` | Cadastrar ativos e raios de cobertura, salvar recortes por UF, comparar mapa e linha do tempo, exportar GeoJSON e revisar casos. |
+| **Núcleo** | `/nucleo` | Analisar contratações públicas por município, monitorar mudanças e montar aplicativos, painéis e automações. |
+| **IA** | `/ia` | Localizar trechos em PDFs, consultar o Copilot, configurar agentes e testar evidências. |
 | **Infra** | `/infra` | Verificar a saúde da instalação, conferir filas, gerenciar acessos e consultar auditoria. |
 
 ![Seletor de produtos do Mirante](site/assets/img/produtos.png)
 
 Veja o [guia dos quatro produtos e a pesquisa de funcionalidades](docs/produtos.md) e o [exemplo integrado com dados fictícios do Pará](docs/operacoes.md).
+
+**Experimente com pregões do Pará.** O [guia de monitoramento](docs/monitoramento.md) mostra como criar um alerta, acompanhar retificações no PNCP e conferir a página de um edital. A pesquisa no PDF funciona sem modelo de IA.
 
 ## Módulos
 
@@ -35,6 +37,9 @@ Veja o [guia dos quatro produtos e a pesquisa de funcionalidades](docs/produtos.
 | --- | --- | --- |
 | **Triagem de queimadas** | Casos por projeto e UF, mapa de evidências, decisões justificadas, histórico, exportação e resumo local | INPE, ANEEL, MapLibre |
 | **Command Center** | KPIs econômicos (Selic, IPCA, dólar), ranking de risco, focos de calor, sismos, notícias e status das coletas | ECharts, MapLibre |
+| **Monitores** | Revisões de recortes e séries por projeto, alertas agrupados e comparação entre dois instantes | SQLAlchemy, fila de coletas |
+| **Aplicativos** | Construtor com modelos para casos, ativos e compras públicas | React, FastAPI |
+| **Leitor de PDF** | Busca no navegador e análise opcional com citação verificável | PDF.js, Ollama |
 | **Painéis** | Painéis pessoais ou compartilhados por projeto com gráficos, casos, exposição, coletas e aprovações | React, ECharts |
 | **Geo Intelligence** | Mapa das 27 UFs com ativos, corredores e eventos. Exportação das camadas em GeoJSON | MapLibre GL JS, Natural Earth e OpenStreetMap |
 | **Globo 3D** | As mesmas camadas num globo 3D, sem token Cesium ion | CesiumJS + OSM |
@@ -143,7 +148,7 @@ O mapa 2D e o globo 3D incluem as divisas aproximadas das 27 UFs, mesmo quando o
 
 ## Desenvolvimento sem contêineres
 
-Use Python 3.12 com as versões de `backend/constraints.txt` e Node 22.12+ com `npm ci`. PostgreSQL 16 é opcional para o desenvolvimento com SQLite.
+Use Python 3.12 com as versões de `backend/constraints.txt` e Node 22.13+ com `npm ci`. PostgreSQL 16 é opcional para o desenvolvimento com SQLite.
 
 ```bash
 make install
@@ -203,7 +208,7 @@ GPU não é obrigatória: na CPU o Copilot responde, só que mais devagar. Mais 
 | Tesouro Nacional (Siconfi) | Contagem de municípios cadastrados por UF e Brasil | Dados abertos |
 | BrasilAPI | Feriados nacionais por ano | [Termos da BrasilAPI](https://brasilapi.com.br/docs) |
 | Banco Central (SGS) | Selic, IPCA, IPCA 12m, dólar PTAX, IBC-Br | Dados abertos |
-| PNCP | Publicações de despesa por UF e município da unidade contratante | Dados abertos |
+| PNCP | Pregões eletrônicos por UF e publicações de despesa por UF e município | Dados abertos |
 | INPE (Programa Queimadas) | Focos de calor diários com FRP | Dados abertos |
 | ANEEL (SIGA) | Usinas em operação ≥ 300 MW | Dados abertos |
 | USGS | Terremotos recentes (GeoJSON) | Domínio público |
@@ -221,10 +226,10 @@ Princípios: respeitar os termos e limites de requisição de cada fonte, identi
 
 O que está verificado:
 
-- A suíte de 71 testes passou em SQLite e PostgreSQL 16 com pgvector. Os conectores usam respostas HTTP simuladas nos testes.
+- A suíte de 77 testes passou em SQLite e PostgreSQL 16 com pgvector. Os conectores usam respostas HTTP simuladas nos testes.
 - Em uma coleta real de 10/09/2026, o PNCP devolveu 8.375 publicações em 17 páginas. A classificação resultou em 8.296 despesas e 79 receitas. Para 15/06/2026, o arquivo mensal do INPE forneceu 3.473 focos. Dados públicos podem receber retificações.
 - Em dezembro de 2026, a fila consultou as APIs reais do IBGE/SIDRA, Siconfi e BrasilAPI. Foram registradas 12 observações de IPCA, 5.570 códigos municipais distintos no Siconfi e 14 feriados nacionais para 2026.
-- O teste no Chromium passa pelo seletor, pelas quatro áreas, pela linhagem, pelo teste de busca do Copilot e pela navegação móvel.
+- O teste no Chromium passa pelo seletor, pelas quatro áreas, pela linhagem, pelo teste de busca do Copilot, pelos cadastros, monitores, aplicativos e leitor de PDF e pela navegação móvel.
 - A importação consultou uma tabela de teste real do PostgreSQL em modo de leitura. A suíte cobre CSV, Excel, SQLite, API JSON simulada, controle de acesso, versões e retomada de pipelines.
 - Em validações anteriores do projeto, foram consultadas as APIs reais de IBGE (municípios e população), Banco Central, INPE, ANEEL, USGS, NASA EONET e Banco Mundial.
 - A imagem da aplicação foi compilada com Docker e executada com SQLite. A triagem foi exercitada no Chromium, da abertura ao encerramento e à exportação. Os fluxos de simulações, SQL, grafo/Cypher, ações da ontologia e Copilot também têm verificações anteriores no navegador.

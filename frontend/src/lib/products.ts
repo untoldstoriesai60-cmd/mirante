@@ -1,5 +1,5 @@
 import {
-  Activity, BarChart3, Bot, BrainCircuit, ChartNoAxesGantt, CircleCheckBig, Compass, Cpu, Database,
+  AppWindow, BellRing, Building2, FileSearch, Activity, BarChart3, Bot, BrainCircuit, ChartNoAxesGantt, CircleCheckBig, Compass, Cpu, Database,
   FlaskConical, Globe, Globe2, Landmark, LayoutDashboard, LibraryBig, Network, PanelsTopLeft, Search,
   Shapes, ShieldCheck, Sparkles, Split, Workflow, type LucideIcon,
 } from "lucide-react";
@@ -21,6 +21,7 @@ export const products: Product[] = [
       { path: "/geo", name: "Geo Intelligence", icon: Globe2 },
       { path: "/geo/3d", name: "Globo 3D", icon: Globe },
       { path: "/atlas/linha-do-tempo", name: "Linha do tempo", icon: ChartNoAxesGantt },
+      { path: "/atlas/cadastros", name: "Empresas e ativos", icon: Building2 },
       { path: "/graph", name: "Knowledge Graph", icon: Network, aliases: ["/entity"] },
       { path: "/scenarios", name: "Scenario Lab", icon: FlaskConical },
       { path: "/search", name: "Busca universal", icon: Search },
@@ -30,6 +31,8 @@ export const products: Product[] = [
     items: [
       { path: "/nucleo", name: "Data Hub", icon: Database, aliases: ["/data"] },
       { path: "/nucleo/contratos", name: "Contratações públicas", icon: Landmark },
+      { path: "/nucleo/monitores", name: "Monitores", icon: BellRing },
+      { path: "/nucleo/aplicativos", name: "Aplicativos", icon: AppWindow },
       { path: "/nucleo/linhagem", name: "Linhagem de dados", icon: Split },
       { path: "/ontology", name: "Ontology Engine", icon: Shapes },
       { path: "/workflows", name: "Workflow Studio", icon: Workflow },
@@ -40,6 +43,7 @@ export const products: Product[] = [
     description: "Consulte evidências, configure agentes e avalie a busca do Copilot.",
     items: [
       { path: "/ia", name: "AI Copilot", icon: BrainCircuit, aliases: ["/copilot"] },
+      { path: "/ia/documentos", name: "Leitor de PDF", icon: FileSearch },
       { path: "/agents", name: "Agent Studio", icon: Bot },
       { path: "/ia/avaliacoes", name: "Avaliações", icon: CircleCheckBig },
     ] },

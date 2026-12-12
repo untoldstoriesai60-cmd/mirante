@@ -18,7 +18,7 @@ from ..services.provenance import iso
 from ..services.territory import EventScope
 
 router = APIRouter(prefix="/api/projects/{project_id}")
-ViewKind = Literal["dashboard", "pipeline", "territory"]
+ViewKind = Literal["dashboard", "pipeline", "territory", "application"]
 
 
 class Block(BaseModel):
@@ -61,6 +61,15 @@ class Widget(Block):
     entity: str = Field("pais:BR", min_length=1, max_length=160)
 
 
+class AppBlock(Block):
+    type: Literal["intro", "alerts", "facilities", "events", "cases", "documents", "contracts"]
+    title: str = Field("", max_length=100)
+    text: str = Field("", max_length=800)
+    wide: bool = False
+    uf: str = ""
+    kind: str = Field("", max_length=40)
+
+
 class ViewInput(Block):
     kind: ViewKind
     name: str = Field(min_length=1, max_length=100)
@@ -86,6 +95,14 @@ def _commit(db: Session):
 def _validate(body: ViewInput):
     if not body.name.strip():
         raise HTTPException(422, "Dê um nome para salvar.")
+    if body.kind == "application":
+        try:
+            blocks = [AppBlock.model_validate(item) for item in body.items]
+            for block in blocks:
+                EventScope(uf=block.uf)
+            return [block.model_dump() for block in blocks]
+        except ValidationError as exc:
+            raise HTTPException(422, "Confira os componentes do aplicativo.") from exc
     if body.kind == "territory":
         if len(body.items) != 1:
             raise HTTPException(422, "Salve um recorte por vez.")

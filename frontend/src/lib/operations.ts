@@ -15,7 +15,7 @@ export const widgetNames = {
   runs: "Coletas recentes", decisions: "Aprovações pendentes", risk: "Exposição de ativos",
 };
 export type Widget = { type: keyof typeof widgetNames; wide?: boolean; indicator?: string; entity?: string };
-export type ViewKind = "dashboard" | "pipeline";
+export type ViewKind = "dashboard" | "pipeline" | "application";
 export interface View<T> {
   id: number; name: string; kind: ViewKind | "territory"; shared: boolean; owner: string; version: number; items: T[]; can_edit: boolean;
 }

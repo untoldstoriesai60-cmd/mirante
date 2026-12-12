@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .api import cases, core, imports, intel, operations, workspaces
+from .api import cases, core, imports, intel, operations, studio, workspaces
 from .auth import AuditMiddleware
 from .config import get_settings
 from .db import SessionLocal, init_db
@@ -48,6 +48,7 @@ def create_app() -> FastAPI:
     app.include_router(cases.router)
     app.include_router(imports.router)
     app.include_router(operations.router)
+    app.include_router(studio.router)
     app.include_router(workspaces.router)
 
     # Serve o frontend compilado (modo "tudo em um" sem Node.js em produção)

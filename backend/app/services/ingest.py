@@ -35,6 +35,11 @@ def checks(run: IngestionRun, counts: dict[str, int]) -> list[dict]:
         days = len(set(run.stats.get("dias") or []))
         results.append({"name": "Arquivos diários do INPE", "ok": days >= expected,
                         "detail": f"{days} de {expected}"})
+    if run.connector == "pncp_editais":
+        seen = counts.get("event", 0)
+        expected = run.stats["avisos"]
+        results.append({"name": "Pregões com origem registrada", "ok": seen == expected,
+                        "detail": f"{seen} de {expected} · {run.stats['em_prazo']} no prazo na coleta"})
     if run.connector == "pncp_contratos":
         stats = run.stats
         covered = stats["despesas"] + stats["receitas_excluidas"]
@@ -180,6 +185,9 @@ def worker(enabled: bool):
 
     def consume():
         from .operations import resume_ready
+        from .watch import sweep
+
+        next_check = 0.0
 
         while not stop.is_set():
             try:
@@ -187,7 +195,11 @@ def worker(enabled: bool):
             except Exception:
                 log.exception("Falha na retomada dos pipelines")
             try:
-                if execute_run():
+                finished = execute_run()
+                if finished or time.monotonic() >= next_check:
+                    sweep(force=finished)
+                    next_check = time.monotonic() + 30
+                if finished:
                     continue
             except Exception:
                 log.exception("Falha no worker de coletas")

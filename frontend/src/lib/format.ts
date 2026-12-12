@@ -20,6 +20,7 @@ export const RISK_COLORS: Record<string, string> = {
 };
 
 export const EVENT_LABELS: Record<string, string> = {
+  bid: "Pregões eletrônicos",
   procurement: "Boletim do PNCP",
   holiday: "Feriado nacional",
   fire: "Focos de calor",

@@ -38,6 +38,14 @@ Os conectores de IPCA do IBGE, cadastro do Siconfi, feriados e PNCP são opciona
 
 O [guia de operações](operacoes.md) explica como importar suas séries, conferir as fontes e usar um indicador em uma decisão.
 
+## Pregões eletrônicos
+
+O conector opcional `pncp_editais` usa o serviço de [consultas do PNCP](https://www.gov.br/pncp/pt-br/pncp/manuais) na rota `/v1/contratacoes/proposta`, modalidade 6. Envie `POST /api/connectors/pncp_editais/run` com `{"params":{"uf":"PA","dias":15}}`. A UF da unidade é obrigatória. O horizonte vai de 1 a 30 dias, com padrão de 15. A coleta verifica identificadores, modalidade e paginação antes de confirmar o lote, com até 100 páginas de 50 itens.
+
+O evento usa o número de controle do PNCP como identificador estável e a publicação como data. O título guarda até 420 caracteres do objeto, com remoção de padrões de e-mail e CPF. Essa filtragem não garante anonimização. Consulte `/atlas/linha-do-tempo?kind=bid&uf=PA` para ver a situação na última coleta e o prazo em Brasília. O número em prazo considera apenas avisos divulgados cujo recebimento de propostas já começou e ainda não terminou. Uma publicação ausente em consultas futuras continua no histórico local com a última situação conhecida.
+
+Para coleta diária às 08h15 de Brasília, defina `MIRANTE_PNCP_UF=PA` no arquivo `.env` e recrie o serviço Node-RED com `docker compose up -d nodered`. Sem a variável, o fluxo retorna antes de chamar a API. Instalações com fluxos personalizados precisam incorporar os nós `inj_pncp_editais` e `fn_pncp_editais` de `infra/node-red/flows.json`. O [guia de monitoramento](monitoramento.md) explica os alertas.
+
 ## Contratos e empenhos do PNCP
 
 O serviço [Contratos por data de publicação](https://www.gov.br/pncp/pt-br/pncp/manuais/ManualPNCPAPIConsultasVerso1.0.pdf/@@display-file/file) aceita consultas públicas sem chave. O Mirante percorre o Brasil por dia encerrado, com páginas de 500 registros e limite de 60 páginas. Datas em andamento, páginas inconsistentes, identificadores repetidos, dia vazio ou despesa sem UF ou valor válido interrompem a publicação. Um novo lote completo para o mesmo dia substitui os totais e mantém o histórico das revisões.

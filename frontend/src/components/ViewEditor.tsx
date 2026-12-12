@@ -35,8 +35,9 @@ function EditorForm<T>({ kind, project, initial, children, onRun, views, reload 
 }) {
   const root = `/projects/${project.id}`;
   const pipeline = kind === "pipeline";
-  const label = pipeline ? "pipeline" : "painel";
-  const defaultName = pipeline ? "Triagem assistida" : "Visão geral";
+  const app = kind === "application";
+  const label = app ? "aplicativo" : pipeline ? "pipeline" : "painel";
+  const defaultName = app ? "Central de trabalho" : pipeline ? "Triagem assistida" : "Visão geral";
   const [params, setParams] = useSearchParams();
   const requested = params.get("view");
   const [view, setView] = useState<View<T> | undefined>(
@@ -107,7 +108,7 @@ function EditorForm<T>({ kind, project, initial, children, onRun, views, reload 
         <Button variant="primary" disabled={busy || !items.length || !name.trim()} onClick={() => act("save")}><Save size={14} /> Salvar {label}</Button>
         {(view || views.length > 0) && <Button disabled={busy} onClick={() => open(view ?? views[0])}>Cancelar</Button>}
       </> : <>
-        <select className="grow" aria-label={pipeline ? "Pipeline salvo" : "Painel salvo"} value={view?.id}
+        <select className="grow" aria-label={app ? "Aplicativo salvo" : pipeline ? "Pipeline salvo" : "Painel salvo"} value={view?.id}
           onChange={(e) => open(views.find((v) => v.id === +e.target.value))}>
           {views.map((v) => <option key={v.id} value={v.id}>{v.name} · {v.shared ? v.owner : "Privado"}</option>)}
         </select>

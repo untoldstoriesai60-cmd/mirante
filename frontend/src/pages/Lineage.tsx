@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, Database, Network, ChartNoAxesCombined } from "lucide-react";
 import { api } from "../lib/api";
-import { useAsync } from "../lib/hooks";
+import { useAsync, useCanAnalyze } from "../lib/hooks";
 import { fmt, fmtDate, fmtDateTime } from "../lib/format";
 import type { Origin } from "../lib/cases";
 import type { SeriesInfo } from "../lib/operations";
@@ -15,6 +15,7 @@ interface LineageData {
 }
 
 export default function Lineage() {
+  const analyst = useCanAnalyze();
   const [params, setParams] = useSearchParams();
   const indicators = useAsync(() => api.get<SeriesInfo[]>("/analytics/indicators"));
   const indicator = params.get("indicator") ?? indicators.data?.[0]?.key ?? "";
@@ -35,6 +36,7 @@ export default function Lineage() {
         {indicators.data?.map((s) => <option key={s.key} value={s.key}>{s.label} · {s.key}</option>)}
       </select></label>
       <SeriesEntity indicators={[indicator]} entity={entity} change={(entity) => setParams({ indicator, entity })} />
+      {analyst && indicator && <Link className="btn" to={`/nucleo/monitores?new=1&${qs}`}>Monitorar série</Link>}
       {day && <Link className="btn" to={`/nucleo/linhagem?${qs}`}>Mais recente</Link>}
       <Link className="btn" to="/data">Data Hub</Link>
     </div></Card>

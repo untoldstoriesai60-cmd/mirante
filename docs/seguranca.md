@@ -38,6 +38,13 @@ Com a autenticação ativa, quem inicia uma execução não pode aprová-la ou r
 
 Importar exige papel global de analista ou administrador. **Todo analista pode pré-visualizar as fontes cadastradas no servidor e todo usuário com acesso aos indicadores pode ler as séries publicadas.** Cadastre apenas dados públicos ou agregados sem informações pessoais. Prefira uma visão com poucas colunas e uma conta com acesso de leitura restrito. Guarde as credenciais fora do repositório. Veja [como cadastrar as fontes](operacoes.md).
 
+## Monitores, aplicativos e documentos
+
+- Cadastros, consultas monitoradas e revisões são acessíveis a membros do projeto e administradores. A criação de um monitor a partir de um recorte pessoal compartilha os filtros com esses membros. Alterações em cadastros e decisões sobre alertas exigem permissão de escrita. As versões anteriores podem conter coordenadas e nomes registrados quando a leitura foi feita.
+- Aplicativos pessoais guardam a configuração para o autor. Compartilhar exige acesso de escrita ao projeto. Os blocos disponíveis são definidos no código. Salvar um aplicativo não amplia permissões de leitura ou escrita sobre os registros.
+- O PDF é lido localmente pelo navegador. A consulta opcional ao modelo exige papel global de analista ou administrador. A API recebe a pergunta e até seis trechos selecionados, verifica uma citação e devolve a resposta sem gravar o conteúdo no banco. O registro de auditoria contém metadados da chamada. Confira o destino e a política de retenção do Ollama e de eventuais proxies antes de enviar informação sensível.
+- No modo local sem autenticação, todos os usuários da mesma instância operam como administrador local. Ative o login antes do uso compartilhado.
+
 ## Auditoria
 
 Todo `POST`, `PUT`, `PATCH` e `DELETE`, e toda resposta `401`/`403`, é registrado em `audit_log` (usuário, método, caminho, status, duração). Consulte em **Governance** ou `GET /api/governance/audit` (admin).

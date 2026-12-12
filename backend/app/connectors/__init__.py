@@ -13,6 +13,12 @@ def _reg(info: ConnectorInfo, fn=None) -> None:
 
 
 _reg(ConnectorInfo(
+    "pncp_editais", "PNCP — Pregões eletrônicos", "Portal Nacional de Contratações Públicas",
+    "Avisos por UF, prazo e situação. Consulte o edital vigente para confirmar as condições.",
+    "https://www.gov.br/pncp/pt-br/pncp/manuais", "Dados abertos (PNCP)", "governo",
+    params={"uf": "UF da unidade (obrigatória)", "dias": "Horizonte em dias (1–30, padrão 15)"},
+    schedule_hint="diário"), pncp.editais)
+_reg(ConnectorInfo(
     "pncp_contratos", "PNCP — Contratos e empenhos", "Portal Nacional de Contratações Públicas",
     "Publicações de despesa por UF e município da unidade contratante. O valor global não indica pagamento.",
     "https://www.gov.br/pncp/pt-br/pncp/manuais", "Dados abertos (PNCP)", "governo",

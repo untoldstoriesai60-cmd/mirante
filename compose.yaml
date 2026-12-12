@@ -51,6 +51,7 @@ services:
     image: docker.io/nodered/node-red:4.0
     environment:
       MIRANTE_API: http://app:8000
+      MIRANTE_PNCP_UF: ${MIRANTE_PNCP_UF:-}
       MIRANTE_TOKEN: ${MIRANTE_AUTOMATION_TOKEN:-troque-este-token}
       TZ: America/Sao_Paulo
     volumes:

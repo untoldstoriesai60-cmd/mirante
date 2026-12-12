@@ -12,6 +12,7 @@ import TerritoryMap from "../components/TerritoryMap";
 interface EventRow {
   id: string; kind: string; title: string; at: string; entity?: string;
   source: string; url?: string; run_id?: number; valor_global?: number;
+  situacao?: string; abertura?: string; encerramento?: string; municipio?: string; valor_estimado?: number;
   cases: { id: number; name: string; status: keyof typeof statuses }[];
 }
 interface Events {
@@ -141,6 +142,7 @@ export default function Timeline() {
           {list.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>}
         {project && <SavedTerritories key={project.id} project={project} scope={scope} open={apply} />}
+        {project?.can_edit && <Link className="btn btn-sm" to={`/nucleo/monitores?${new URLSearchParams({ ...scope, project: String(project.id), new: "1" })}`}>Monitorar recorte</Link>}
         {!project && !list.length && <Link to="/governance">Configure um projeto para salvar recortes</Link>}
         {data && scope.days && <Badge>{fmtDate(data.period.start)} a {fmtDate(data.period.end)}</Badge>}
       </div>
@@ -162,6 +164,15 @@ export default function Timeline() {
           <article className="timeline-row">
             <time dateTime={item.at}>{["holiday", "procurement"].includes(item.kind) ? "Dia todo" : item.at.slice(11, 16)}</time>
             <div className="stack"><strong>{item.title}</strong>
+              {item.kind === "bid" && item.encerramento && <div className="stack small">
+                <span>{item.municipio} · {item.situacao} na coleta · Prazo de {fmtDate(item.encerramento.slice(0,10))} às {item.encerramento.slice(11,16)} (Brasília)</span>
+                <div className="row gap wrap"><Badge>{item.situacao !== "Divulgada" ? "Revisar situação" :
+                  Date.parse(item.encerramento) <= Date.now() ? "Prazo encerrado" :
+                  Date.parse(item.abertura!) > Date.now() ? "Aguardando abertura" : "No prazo cadastrado"}</Badge>
+                  {item.valor_estimado ? `Estimativa · ${fmtBRL(item.valor_estimado)}` : "Sem estimativa"}
+                  <Link to="/ia/documentos">Ler edital em PDF</Link>
+                </div>
+              </div>}
               {item.kind === "procurement" && <Link to={`/nucleo/contratos?day=${day}&uf=${item.entity?.slice(3)}`}>
                 Valor global · {fmtBRL(item.valor_global!)} · Ver municípios no Núcleo</Link>}
               {item.cases.map((c) => <Link className="small" key={c.id} to={`/cases/${c.id}`}>Caso #{c.id} · {c.name} · {statuses[c.status]}</Link>)}

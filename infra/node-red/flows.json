@@ -334,6 +334,46 @@
     ]
   },
   {
+    "id": "inj_pncp_editais",
+    "type": "inject",
+    "z": "tab_coletas",
+    "name": "PNCP pregões (opcional)",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "15 8 * * *",
+    "once": false,
+    "onceDelay": "30",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 160,
+    "y": 540,
+    "wires": [
+      [
+        "fn_pncp_editais"
+      ]
+    ]
+  },
+  {
+    "id": "fn_pncp_editais",
+    "type": "function",
+    "z": "tab_coletas",
+    "name": "POST pncp_editais",
+    "func": "const uf = (env.get('MIRANTE_PNCP_UF') || '').trim().toUpperCase();\nif (!uf) return null;\nmsg.method = 'POST';\nmsg.url = env.get('MIRANTE_API') + '/api/connectors/pncp_editais/run';\nmsg.headers = { 'Content-Type': 'application/json', 'X-Mirante-Token': env.get('MIRANTE_TOKEN') };\nmsg.payload = { params: { uf, dias: 15 } };\nreturn msg;",
+    "outputs": 1,
+    "x": 400,
+    "y": 540,
+    "wires": [
+      [
+        "http_coletas"
+      ]
+    ]
+  },
+  {
     "id": "http_coletas",
     "type": "http request",
     "z": "tab_coletas",

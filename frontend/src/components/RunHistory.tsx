@@ -96,6 +96,8 @@ export function RunDetail({ id, retry, busy }: { id: number; retry: (run: Ingest
           <span className="muted small">Solicitada por {r.triggered_by} em {fmtDateTime(r.started_at)}
             {r.finished_at && <> · Fim em {fmtDateTime(r.finished_at)}</>}
           </span>
+          {r.status === "success" && r.connector === "pncp_editais" &&
+            <Link to={`/atlas/linha-do-tempo?kind=bid&uf=${r.stats.uf}&map=0`}>Ver pregões da UF no Atlas →</Link>}
           {r.status === "success" && r.connector === "pncp_contratos" &&
             <Link to={`/nucleo/contratos?day=${r.stats.data}`}>Abrir publicações do dia no Núcleo →</Link>}
           {r.status === "success" && r.connector === "inpe_queimadas" && Array.isArray(r.stats.dias) &&

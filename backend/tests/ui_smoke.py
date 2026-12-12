@@ -308,6 +308,57 @@ def exercise_products(page: Page):
         assert page.locator("main").evaluate("e => e.scrollWidth <= e.clientWidth"), path
 
 
+def exercise_studio(page):
+    page.set_viewport_size({"width": 1440, "height": 960})
+
+    def button(name):
+        return page.get_by_role("button", name=name, exact=True)
+
+    page.goto("/atlas/cadastros")
+    button("Novo cadastro").click()
+    page.get_by_label("Nome do cadastro").fill("Base de teste")
+    page.get_by_label("UF do cadastro").select_option("PA")
+    page.get_by_label("Latitude").fill("-1.45")
+    page.get_by_label("Longitude").fill("-48.5")
+    button("Salvar cadastro").click()
+    page.get_by_role("link", name="Monitorar área").first.click()
+    expect(page.get_by_label("Raio de um cadastro").locator("option:checked")).to_contain_text("Base de teste")
+    page.get_by_label("Nome do monitor").fill("Área de Belém")
+    button("Iniciar monitor").click()
+    expect(page.get_by_text("Referência inicial", exact=True)).to_be_visible()
+    button("Pausar").click()
+    button("Retomar").click()
+    button("Verificar").click()
+    button("Ver referência").click()
+    expect(page.locator("main")).to_contain_text("Base de teste · Raio")
+    page.goto("/nucleo/aplicativos")
+    page.get_by_label("Nome do aplicativo").fill("Operação Belém")
+    button("Analisar documento").click()
+    button("Pré-visualizar").click()
+    expect(page.locator(".app-blocks")).to_have_attribute("inert", "")
+    button("Voltar à edição").click()
+    button("Salvar aplicativo").click()
+    expect(page.get_by_label("Aplicativo salvo").locator("option:checked")).to_contain_text("Operação Belém")
+    page.reload()
+    page.get_by_role("link", name="Ler PDF e conferir trechos").click()
+    sample = page.context.browser.new_page()
+    sample.set_content("<p>O prazo para envio vence em dez dias.</p>")
+    pdf = sample.pdf()
+    sample.close()
+    page.locator("input[type=file]").set_input_files({"name": "teste.pdf", "mimeType": "application/pdf", "buffer": pdf})
+    page.get_by_label("Pergunta ao PDF").fill("prazo para envio")
+    button("Buscar trechos").click()
+    button("Página 1").click()
+    expect(page.locator(".excerpt").last).to_contain_text("dez dias")
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert page.locator("main").evaluate("e => e.scrollWidth <= e.clientWidth"), page.url
+    for path in ["/atlas/cadastros", "/nucleo/monitores", "/nucleo/aplicativos"]:
+        page.goto(path)
+        expect(page.locator("main h1")).to_be_visible()
+        page.wait_for_timeout(250)
+        assert page.locator("main").evaluate("e => e.scrollWidth <= e.clientWidth"), path
+
+
 def main():
     with TemporaryDirectory() as tmp, socket.socket() as sock:
         os.environ.update(
@@ -340,6 +391,7 @@ def main():
                 exercise(page, batch, params)
                 exercise_workspace(page)
                 exercise_products(page)
+                exercise_studio(page)
                 assert not errors, errors
                 browser.close()
             print("Fluxos do Mirante validados no Chromium.")

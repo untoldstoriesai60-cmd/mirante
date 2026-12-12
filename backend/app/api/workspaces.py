@@ -63,9 +63,16 @@ def _events(filters):
 def _summary(e: Event):
     result = {"kind": e.kind, "title": e.title, "at": provenance.iso(e.occurred_at),
               "entity": e.entity_id, "source": e.source, "url": e.url}
+    if e.kind == "bid":
+        result.update({k: e.properties.get(k) for k in ("situacao", "abertura", "encerramento", "municipio", "valor_estimado")})
     if e.kind == "procurement":
         result.update({k: e.properties[k] for k in ("registros", "valor_global")})
     return result
+
+
+@router.get("/atlas/states")
+def states():
+    return {"states": STATES}
 
 
 @router.get("/atlas/timeline")

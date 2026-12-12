@@ -36,10 +36,12 @@ def status() -> dict[str, Any]:
 
 
 def chat(messages: list[dict[str, Any]], *, model: str | None = None, tools: list[dict] | None = None,
-         temperature: float = 0.2) -> dict[str, Any]:
+         temperature: float = 0.2, json_mode: bool = False) -> dict[str, Any]:
     """Chamada não-streaming. Retorna a mensagem do assistente (pode conter tool_calls)."""
     payload: dict[str, Any] = {"model": model or get_settings().ollama_model, "messages": messages,
                                "stream": False, "options": {"temperature": temperature}}
+    if json_mode:
+        payload["format"] = "json"
     if tools:
         payload["tools"] = tools
     try:
@@ -47,7 +49,7 @@ def chat(messages: list[dict[str, Any]], *, model: str | None = None, tools: lis
             r = c.post("/api/chat", json=payload)
             r.raise_for_status()
             return r.json()["message"]
-    except httpx.HTTPError as exc:
+    except (httpx.HTTPError, KeyError, TypeError, ValueError) as exc:
         raise LLMUnavailable(f"Ollama indisponível em {get_settings().ollama_url}: {exc}") from exc
 
 

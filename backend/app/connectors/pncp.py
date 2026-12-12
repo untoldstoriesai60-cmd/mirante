@@ -1,8 +1,9 @@
-"""Publicações de despesa do PNCP. Persistimos somente agregados territoriais."""
+"""PNCP com agregados de despesa por território e avisos individuais de pregões eletrônicos."""
 
+import re
 import time
 from collections import defaultdict
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any
 
@@ -108,3 +109,67 @@ def contratos(ctx: IngestContext, params: dict[str, Any]) -> dict[str, Any]:
     return {"data": raw, "paginas": page, "lidos": len(seen), "receitas_excluidas": revenue,
             "despesas": sum(counts.values()), "valor_global": float(sum(totals.values())),
             "sem_municipio": missing, "observacoes": observations, "boletins": len(counts)}
+
+
+BIDS_URL = "https://pncp.gov.br/api/consulta/v1/contratacoes/proposta"
+BRT = timezone(timedelta(hours=-3))
+BID_SIZE = 50
+SITUATIONS = {1: "Divulgada", 2: "Revogada", 3: "Anulada", 4: "Suspensa"}
+
+
+def _brasilia(value: str) -> datetime:
+    parsed = datetime.fromisoformat(value)
+    return parsed.astimezone(BRT) if parsed.tzinfo else parsed.replace(tzinfo=BRT)
+
+
+def editais(ctx: IngestContext, params: dict[str, Any]) -> dict[str, Any]:
+    """Consulta pública de propostas. A ausência em uma página não prova cancelamento."""
+    uf = str(params.get("uf", "")).strip().upper()
+    horizon = str(params.get("dias", 15)).strip()
+    if uf not in STATES or not re.fullmatch(r"[0-9]{1,2}", horizon) or not 1 <= int(horizon) <= 30:
+        raise ValueError("Informe uma UF e um horizonte de 1 a 30 dias.")
+    days = int(horizon)
+    now = utcnow().astimezone(BRT)
+    end = now.date() + timedelta(days=days)
+    seen = set()
+    total = pages = opened = 0
+    for number in range(1, 101):
+        if number > 1:
+            time.sleep(2)
+        response = ctx.get_json(BIDS_URL, params={"dataFinal": end.strftime("%Y%m%d"),
+            "codigoModalidadeContratacao": 6, "uf": uf, "pagina": number, "tamanhoPagina": BID_SIZE},
+            allow_empty=True, backoff=10)
+        if number == 1 and (response is None or (not response.get("data") and response.get("totalRegistros") == 0)):
+            return {"uf": uf, "avisos": 0, "paginas": 0, "em_prazo": 0, "ate": str(end)}
+        if not response or not response.get("data"):
+            raise ValueError("Dia sem resposta completa do PNCP.")
+        if number == 1:
+            total, pages = response["totalRegistros"], response["totalPaginas"]
+        if (pages > 100 or pages != (total + BID_SIZE - 1) // BID_SIZE or response["numeroPagina"] != number
+                or response["totalRegistros"] != total or response["totalPaginas"] != pages
+                or len(response["data"]) != min(BID_SIZE, total - len(seen))):
+            raise ValueError("Paginação do PNCP instável ou acima de 100 páginas. Reduza o horizonte.")
+        for row in response["data"]:
+            unit = row["unidadeOrgao"]
+            match = re.fullmatch(r"(\d{14})-1-(\d+)/(\d{4})", row["numeroControlePNCP"])
+            if (not match or row["numeroControlePNCP"] in seen or unit["ufSigla"] != uf
+                    or row["modalidadeId"] != 6 or row["situacaoCompraId"] not in SITUATIONS):
+                raise ValueError("Registro de pregão inconsistente. Confira a UF e tente novamente.")
+            seen.add(row["numeroControlePNCP"])
+            cnpj, seq, year = match.groups()
+            status = SITUATIONS[row["situacaoCompraId"]]
+            start, finish = _brasilia(row["dataAberturaProposta"]), _brasilia(row["dataEncerramentoProposta"])
+            if finish < start:
+                raise ValueError("Período de propostas inconsistente no PNCP.")
+            opened += int(status == "Divulgada" and start <= now < finish)
+            # Apenas uma descrição curta do objeto. Não copiar contatos ou documentos pessoais.
+            title = re.sub(r"\S+@\S+|\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b", "…", " ".join(row["objetoCompra"].split()))[:420]
+            url = f"https://pncp.gov.br/app/editais/{cnpj}/{year}/{int(seq)}"
+            upsert_event(ctx.db, "pregao:" + row["numeroControlePNCP"], "bid", title,
+                         _brasilia(row["dataPublicacaoPncp"]).astimezone(UTC), entity_id=f"uf:{uf}",
+                         source="PNCP", url=url, properties={"situacao": status, "municipio": unit["municipioNome"],
+                         "abertura": start.isoformat(), "encerramento": finish.isoformat(),
+                         "valor_estimado": row.get("valorTotalEstimado"), "atualizacao": row.get("dataAtualizacaoGlobal")})
+        if number == pages:
+            break
+    return {"uf": uf, "avisos": len(seen), "paginas": pages, "em_prazo": opened, "ate": str(end)}

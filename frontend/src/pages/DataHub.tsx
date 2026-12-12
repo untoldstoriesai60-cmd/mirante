@@ -18,7 +18,8 @@ const AVAIL: Record<string, [string, string]> = {
 function ConnectorCard({ c, onRun, busy }: { c: Connector; busy: boolean; onRun: (key: string, params: Record<string, string>) => void }) {
   const canAnalyze = useCanAnalyze();
   const [params, setParams] = useState<Record<string, string>>({});
-  const [open, setOpen] = useState(false);
+  const bids = c.key === "pncp_editais";
+  const [open, setOpen] = useState(bids && canAnalyze);
   const [label, color] = AVAIL[c.status];
   return (
     <Card
@@ -42,7 +43,8 @@ function ConnectorCard({ c, onRun, busy }: { c: Connector; busy: boolean; onRun:
           <label key={k}>{k}<input placeholder={help} value={params[k] ?? ""} onChange={(e) => setParams({ ...params, [k]: e.target.value })} /></label>
         ))}
         <div className="row wrap gap-sm">
-          <Button small variant="primary" disabled={busy || !canAnalyze || c.status !== "ready" || c.last_run?.status === "queued" || c.last_run?.status === "running"} onClick={() => onRun(c.key, Object.fromEntries(Object.entries(params).filter(([, v]) => v !== "")))}><Play size={13} /> Coletar</Button>
+          {bids && <Link className="btn btn-sm" to={"/atlas/linha-do-tempo?kind=bid" + (params.uf ? "&uf=" + encodeURIComponent(params.uf.trim().toUpperCase()) : "")}>Ver pregões</Link>}
+          <Button small variant="primary" disabled={(bids && !params.uf?.trim()) || busy || !canAnalyze || c.status !== "ready" || c.last_run?.status === "queued" || c.last_run?.status === "running"} onClick={() => onRun(c.key, Object.fromEntries(Object.entries(params).filter(([, v]) => v !== "")))}><Play size={13} /> Coletar</Button>
           {Object.keys(c.params).length > 0 && c.status === "ready" && canAnalyze && <Button small onClick={() => setOpen(!open)}>Parâmetros</Button>}
           <a className="btn btn-sm btn-ghost" href={c.homepage} target="_blank" rel="noreferrer"><ExternalLink size={13} /> Documentação</a>
           {c.schedule_hint && <span className="muted small">sugestão: {c.schedule_hint}</span>}

@@ -166,3 +166,30 @@ def test_saved_territories_private_shared_and_validation(client, monkeypatch):
     assert client.delete(f"{path}/{shared['id']}?version=1").status_code == 403
     monkeypatch.setitem(app.dependency_overrides, current_user, lambda: User("intruso", ["viewer"]))
     assert client.get(path, params={"kind": "territory"}).status_code == 404
+
+
+@respx.mock
+def test_bid_updates_privacy_and_rollback(db, client, monkeypatch):
+    monkeypatch.setattr(pncp, "utcnow", lambda: datetime(2026, 6, 10, 19, tzinfo=UTC))
+    route = respx.get(pncp.BIDS_URL)
+    control = "11111111000122-1-000123/2026"
+    row = {**publication(control, "2026-06-01", 100), "modalidadeId": 6, "situacaoCompraId": 1,
+           "dataAberturaProposta": "2026-06-09T08:00:00", "dataEncerramentoProposta": "2026-06-10T17:00:00",
+           "objetoCompra": "Manutenção 000.111.222-33 nome@teste.invalid", "valorTotalEstimado": 1000}
+    suspended = {**row, "situacaoCompraId": 4}
+    route.side_effect = [page(1, [row]), page(1, [suspended]), page(1, [row, row])]
+    first = collect(db, "pncp_editais", uf="PA", dias=10)
+    assert first.status == "success", first.message
+    assert first.stats["em_prazo"] == 1
+    checks = client.get(f"/api/ingest/runs/{first.id}/records").json()["checks"]
+    assert len(checks) == 2 and all(result["ok"] for result in checks)
+    event = db.get(Event, "pregao:" + control)
+    assert event.title == "Manutenção … …"
+    assert event.url.endswith("11111111000122/2026/123")
+    assert event.properties["encerramento"].endswith("-03:00")
+    assert collect(db, "pncp_editais", uf="PA").stats["em_prazo"] == 0
+    assert collect(db, "pncp_editais", uf="PA").status == "error"
+    assert event.properties["situacao"] == "Suspensa"
+    assert collect(db, "pncp_editais", uf="PA", dias=0).status == "error"
+    result = client.get("/api/atlas/timeline", params={"kind": "bid", "uf": "PA"}).json()
+    assert result["items"][0]["situacao"] == "Suspensa"
