@@ -1,0 +1,136 @@
+.sector-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 16px;
+}
+.sector-card,
+.twin-select,
+.twin-link,
+.twin-note {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  padding: 16px;
+  min-width: 0;
+}
+.sector-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 20px 16px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.sector-card:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 210px;
+  height: 130px;
+  top: -24px;
+  right: -24px;
+  background: repeating-radial-gradient(ellipse at top right, transparent 0 9px, var(--sector) 10px 10.6px);
+  opacity: 0.19;
+  mask-image: linear-gradient(205deg, #000, transparent 77%);
+}
+.sector-card:focus-within,
+.sector-card:hover {
+  border-color: var(--sector);
+}
+.sector-card a {
+  padding-top: 22px;
+  flex: 1;
+  text-decoration: none;
+  color: var(--text);
+}
+.sector-card a > .row:first-child {
+  color: var(--sector);
+  margin-bottom: 22px;
+}
+.sector-card p {
+  color: #b8babd;
+  line-height: 1.5;
+  margin: 9px 0;
+}
+.sector-card > .row {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+.twin-select,
+.twin-link {
+  color: var(--text);
+  text-align: left;
+  display: block;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+.twin-select[aria-pressed="true"],
+.twin-link:hover {
+  border-color: var(--brand);
+  background: var(--panel-2);
+}
+.twin-workspace {
+  grid-template-columns: minmax(205px, 1fr) minmax(0, 3fr);
+}
+.twins-fields {
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.twin-note {
+  background: var(--bg-2);
+  line-height: 1.55;
+}
+.twin-note summary,
+.sectors summary {
+  cursor: pointer;
+}
+.twin-chart svg {
+  width: 100%;
+  height: auto;
+  max-height: 230px;
+}
+.twin-line {
+  gap: 8px;
+}
+.twin-line strong {
+  overflow-wrap: anywhere;
+}
+.sectors .tabs .tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.sectors .stat {
+  min-width: 0;
+}
+.sectors h2 {
+  font-size: 19px;
+}
+.sectors .table-wrap {
+  max-width: 100%;
+}
+.sectors summary {
+  font-weight: 500;
+}
+@media (max-width: 1020px) {
+  .twin-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sectors .tabs {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 600px) {
+  .sectors label,
+  .sectors .tabs {
+    width: 100%;
+  }
+  .sectors .tabs .tab {
+    white-space: normal;
+  }
+}

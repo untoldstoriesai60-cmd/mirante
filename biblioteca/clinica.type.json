@@ -1,0 +1,11 @@
+{
+  "key": "clinica",
+  "label": "Clínica",
+  "color": "#56ddc5",
+  "description": "Estabelecimento público de atendimento ambulatorial.",
+  "properties_schema": {
+    "codigo_cnes": {"type": "string", "label": "CNES", "required": true},
+    "salas": {"type": "integer", "label": "Salas de atendimento"}
+  },
+  "actions": ["ativos_proximos", "resumo_indicadores"]
+}

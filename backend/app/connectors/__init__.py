@@ -1,6 +1,6 @@
 """Catálogo de conectores do Data Hub."""
 
-from . import pncp, publicos
+from . import pncp, publicos, sectors
 from .base import Connector, ConnectorInfo
 from .brasil import aneel_usinas, bcb_sgs, ibge_municipios, ibge_populacao, inpe_queimadas
 from .globais import gdelt_noticias, nasa_eonet, open_meteo, osm_aeroportos, usgs_terremotos, worldbank
@@ -99,6 +99,46 @@ _reg(ConnectorInfo(
     "Calendário nacional por ano, disponível nos eventos e na ficha do Brasil.",
     "https://brasilapi.com.br/docs#tag/Feriados-Nacionais", "Termos da BrasilAPI", "calendario",
     params={"ano": "Ano com quatro dígitos (padrão atual)"}, schedule_hint="anual"), publicos.feriados)
+
+_reg(
+    ConnectorInfo(
+        "ibge_soja",
+        "IBGE — Produção de soja",
+        "IBGE / PAM",
+        "Toneladas de soja em grão produzidas por UF e ano.",
+        "https://sidra.ibge.gov.br/tabela/1612",
+        "Dados abertos (IBGE)",
+        "agro",
+        params={"periodo": "Ano AAAA, padrão 2024"},
+    ),
+    sectors.soy,
+)
+_reg(
+    ConnectorInfo(
+        "ibge_pim",
+        "IBGE — Indústria geral",
+        "IBGE / PIM-PF",
+        "Índice de produção industrial nas UFs pesquisadas.",
+        "https://sidra.ibge.gov.br/tabela/8888",
+        "Dados abertos (IBGE)",
+        "industria",
+        params={"periodo": "Mês AAAAMM, padrão 202601"},
+    ),
+    sectors.industry,
+)
+_reg(
+    ConnectorInfo(
+        "ibge_ams",
+        "IBGE — Assistência Médico-Sanitária",
+        "IBGE / AMS",
+        "Séries históricas de estabelecimentos, leitos e tomógrafos de 2005 e 2009.",
+        "https://cidades.ibge.gov.br/brasil/pesquisa/32/28163",
+        "Dados abertos (IBGE)",
+        "saude",
+        params={"municipio": "Código IBGE municipal, vazio para UFs"},
+    ),
+    sectors.ams,
+)
 
 # Fontes catalogadas para próximas versões (contribuições são bem-vindas — veja docs/conectores.md)
 for key, name, provider, desc, url, lic, cat, status in [

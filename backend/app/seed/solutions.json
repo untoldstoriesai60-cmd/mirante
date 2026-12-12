@@ -1,0 +1,190 @@
+[
+  {
+    "format": "mirante.solution/v1",
+    "key": "saude",
+    "name": "Saúde",
+    "unit": "leitos",
+    "object": "Rede hospitalar",
+    "capacity": "Leitos em operação",
+    "demand": "Leitos necessários",
+    "description": "Compare a cobertura municipal e teste o efeito de abrir mais leitos.",
+    "guide": "Informe a capacidade em operação e a demanda agregada da unidade. Confira equipes e equipamentos antes de avaliar uma ampliação.",
+    "source": "saude",
+    "items": [
+      {
+        "type": "documents"
+      },
+      {
+        "type": "alerts"
+      }
+    ],
+    "actions": [
+      "measure",
+      "pause",
+      "resume",
+      "transfer"
+    ]
+  },
+  {
+    "format": "mirante.solution/v1",
+    "key": "ambiental",
+    "name": "Ambiental",
+    "unit": "vistorias/dia",
+    "object": "Base de campo",
+    "capacity": "Vistorias por dia",
+    "demand": "Pedidos diários",
+    "description": "Acompanhe focos de calor e dimensione o trabalho das equipes de campo.",
+    "guide": "Confira o período e a origem dos focos. Dimensione as vistorias com sua equipe. Um foco detectado pode exigir validação.",
+    "source": "ambiental",
+    "items": [
+      {
+        "type": "events",
+        "kind": "fire"
+      },
+      {
+        "type": "cases"
+      }
+    ],
+    "actions": [
+      "measure",
+      "pause",
+      "resume",
+      "transfer"
+    ]
+  },
+  {
+    "format": "mirante.solution/v1",
+    "key": "governo",
+    "name": "Governo",
+    "unit": "processos/dia",
+    "object": "Unidade de compras",
+    "capacity": "Análises por dia",
+    "demand": "Processos recebidos por dia",
+    "description": "Acompanhe pregões por UF e dimensione a equipe de análise.",
+    "guide": "Compare os avisos do PNCP, confira o edital e ajuste a capacidade de análise da unidade.",
+    "source": "governo",
+    "items": [
+      {
+        "type": "events",
+        "kind": "bid"
+      },
+      {
+        "type": "contracts"
+      },
+      {
+        "type": "documents"
+      }
+    ],
+    "actions": [
+      "measure",
+      "pause",
+      "resume",
+      "transfer"
+    ]
+  },
+  {
+    "format": "mirante.solution/v1",
+    "key": "energia",
+    "name": "Energia",
+    "unit": "MW",
+    "object": "Unidade geradora",
+    "capacity": "Potência disponível",
+    "demand": "Potência requerida",
+    "description": "Explore o parque gerador e simule indisponibilidade de capacidade.",
+    "guide": "Confira a potência cadastrada e as condições locais. Use a capacidade disponível declarada pela equipe no cenário.",
+    "source": "energia",
+    "items": [
+      {
+        "type": "facilities"
+      },
+      {
+        "type": "alerts"
+      }
+    ],
+    "actions": [
+      "measure",
+      "pause",
+      "resume",
+      "transfer"
+    ]
+  },
+  {
+    "format": "mirante.solution/v1",
+    "key": "logistica",
+    "name": "Logística",
+    "unit": "t/dia",
+    "object": "Terminal",
+    "capacity": "Capacidade diária",
+    "demand": "Volume diário",
+    "description": "Consulte portos e simule mudanças no volume de cargas.",
+    "guide": "Registre a capacidade do terminal e a carga prevista em toneladas por dia. Use o Scenario Lab para testar rotas.",
+    "source": "logistica",
+    "items": [
+      {
+        "type": "facilities"
+      },
+      {
+        "type": "alerts"
+      }
+    ],
+    "actions": [
+      "measure",
+      "pause",
+      "resume",
+      "transfer"
+    ]
+  },
+  {
+    "format": "mirante.solution/v1",
+    "key": "agro",
+    "name": "Agro",
+    "unit": "t",
+    "object": "Armazém",
+    "capacity": "Armazenagem disponível",
+    "demand": "Safra prevista",
+    "description": "Compare a produção de soja e teste a capacidade de armazenagem.",
+    "guide": "Consulte os valores da PAM. Informe apenas a parcela da safra esperada para o armazém.",
+    "source": "agro",
+    "items": [
+      {
+        "type": "facilities"
+      },
+      {
+        "type": "events",
+        "kind": "fire"
+      }
+    ],
+    "actions": [
+      "measure",
+      "pause",
+      "resume",
+      "transfer"
+    ]
+  },
+  {
+    "format": "mirante.solution/v1",
+    "key": "industria",
+    "name": "Indústria",
+    "unit": "peças/dia",
+    "object": "Linha de produção",
+    "capacity": "Produção máxima diária",
+    "demand": "Encomendas por dia",
+    "description": "Analise a produção industrial e avalie gargalos em linhas de produção.",
+    "guide": "Use o índice do IBGE como contexto. Registre as peças demandadas e a capacidade de cada linha por dia.",
+    "source": "industria",
+    "items": [
+      {
+        "type": "facilities"
+      },
+      {
+        "type": "alerts"
+      }
+    ],
+    "actions": [
+      "measure",
+      "pause",
+      "resume",
+      "transfer"
+    ]
+  }
+]

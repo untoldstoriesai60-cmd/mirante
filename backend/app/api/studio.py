@@ -14,7 +14,7 @@ from sqlalchemy.orm.exc import StaleDataError
 from ..auth import User, require
 from ..config import get_settings
 from ..db import get_db
-from ..models import Facility, Indicator, Watch, WatchRevision, utcnow
+from ..models import Facility, Indicator, Twin, Watch, WatchRevision, utcnow
 from ..services import incidents, llm, watch
 from ..services.provenance import iso
 from ..services.territory import STATES
@@ -134,8 +134,11 @@ def remove_facility(
     watched = db.scalar(
         select(Watch.id).where(Watch.project_id == project_id, Watch.config["facility"].as_integer() == key)
     )
-    if linked or watched:
-        raise HTTPException(409, "O cadastro está vinculado a um ativo ou monitor.")
+    modeled = db.scalar(
+        select(Twin.id).where(Twin.project_id == project_id, Twin.context["facility"].as_integer() == key)
+    )
+    if linked or watched or modeled:
+        raise HTTPException(409, "O cadastro está vinculado a um ativo, monitor ou gêmeo.")
     if item.version != version:
         raise HTTPException(409, "Confira a versão do cadastro.")
     db.delete(item)

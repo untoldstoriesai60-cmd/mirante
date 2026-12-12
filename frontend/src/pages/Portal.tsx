@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Clock3, FileInput, MessagesSquare, ShieldCheck } from "lucide-react";
+import { Boxes, ArrowUpRight, Clock3, FileInput, MessagesSquare, ShieldCheck } from "lucide-react";
 import { api } from "../lib/api";
 import { useAsync, useCanAnalyze } from "../lib/hooks";
 import { fmtInt } from "../lib/format";
@@ -67,6 +67,7 @@ export default function Portal() {
     </nav>
     <nav className="quick row wrap" aria-label="Acesso rápido">
       <strong>Acesso rápido</strong>
+      <Link to="/solucoes"><Boxes size={15} /> Soluções setoriais</Link>
       <Link to="/atlas/linha-do-tempo"><Clock3 size={15} /> Eventos</Link>
       {analyst && <Link to="/data?view=import"><FileInput size={15} /> Importar série</Link>}
       <Link to="/workflows?tab=pending"><MessagesSquare size={15} /> Aprovações</Link>

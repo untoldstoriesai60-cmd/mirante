@@ -18,7 +18,9 @@ SEED = "seed:mirante"
 def load_ontology(db: Session) -> int:
     data = json.loads((Path(__file__).parent / "ontology.json").read_text(encoding="utf-8"))
     for t in data["types"]:
-        et = db.get(EntityType, t["key"]) or EntityType(key=t["key"])
+        if db.get(EntityType, t["key"]) is not None:
+            continue
+        et = EntityType(key=t["key"])
         et.label, et.description = t["label"], t.get("description", "")
         et.icon, et.color = t.get("icon", "circle"), t.get("color", "#64748b")
         et.properties_schema, et.actions = t.get("properties_schema", {}), t.get("actions", [])

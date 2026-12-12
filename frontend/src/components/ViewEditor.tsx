@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ArrowDown, ArrowUp, Play, Plus, Save, Trash2 } from "lucide-react";
+import ViewTemplate from "./ViewTemplate";
 import { api } from "../lib/api";
 import type { Project } from "../lib/cases";
 import { useAsync } from "../lib/hooks";
@@ -120,6 +121,8 @@ function EditorForm<T>({ kind, project, initial, children, onRun, views, reload 
     </div>
     <ErrorBox error={error} />
     {notice && <span className="small" role="status">{notice}</span>}
+    {(!pipeline || project.can_edit) && <ViewTemplate key={root + "/" + kind + "/" + (view?.id ?? "new")} root={root} view={view} kind={kind}
+      saved={async (copy) => { await reload(); open(copy); setNotice("Cópia criada"); }} />}
     {children({ items, change: setItems, editing })}
   </div>;
 }

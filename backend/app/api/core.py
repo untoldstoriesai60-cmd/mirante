@@ -1,17 +1,18 @@
 """Rotas: sistema, ontologia, entidades/relações, grafo, geo e busca."""
 
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import func, or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..auth import User, current_user, require
 from ..config import get_settings
 from ..db import capabilities, get_db
-from ..models import Entity, EntityType, Event, Relation
+from ..models import Entity, EntityType, Event, LinkType, Relation, Twin
 from ..seed.loader import relation_kinds
 from ..services import graph as graph_svc
 from ..services import incidents, llm, ontology
@@ -40,38 +41,126 @@ def status(db: Session = Depends(get_db), _: User = Depends(current_user)) -> di
 
 
 # --------------------------------------------------------------------------- ontologia
-class TypeIn(BaseModel):
+class PropertySpec(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    type: Literal["number", "integer", "string", "boolean"]
+    label: str = Field("", max_length=120)
+    unit: str = Field("", max_length=40)
+    required: bool = False
+
+
+class KeyLabel(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     key: str = Field(pattern=r"^[a-z][a-z0-9_]{1,63}$")
-    label: str
-    description: str = ""
-    icon: str = "circle"
-    color: str = "#64748b"
-    properties_schema: dict[str, Any] = {}
-    actions: list[str] = []
+    label: str = Field(min_length=1, max_length=120)
+
+
+class TypeIn(KeyLabel):
+    description: str = Field("", max_length=1500)
+    icon: str = Field("circle", max_length=40)
+    color: str = Field("#64748b", pattern=r"^#[0-9a-fA-F]{6}$")
+    properties_schema: dict[str, PropertySpec] = Field(default_factory=dict, max_length=48)
+    actions: list[
+        Literal["calcular_risco", "ativos_proximos", "impacto_interrupcao", "resumo_indicadores"]
+    ] = Field(default_factory=list, max_length=4)
+
+    @field_validator("properties_schema")
+    @classmethod
+    def validate_keys(cls, value):
+        import re
+
+        if any(
+            not re.fullmatch("[a-z][a-z0-9_]{0,63}", k) or k in {"constructor", "prototype"} for k in value
+        ):
+            raise ValueError("Use chaves em minúsculas, sem espaços ou acentos.")
+        return value
+
+
+class LinkInput(KeyLabel):
+    start: str
+    end: str
+
+
+@router.get("/ontology/links")
+def link_types(db: Session = Depends(get_db), _: User = Depends(require("viewer"))):
+    return [
+        LinkInput.model_validate(link, from_attributes=True)
+        for link in db.scalars(select(LinkType).order_by(LinkType.key))
+    ]
+
+
+@router.post("/ontology/links", status_code=201)
+def new_link(body: LinkInput, db: Session = Depends(get_db), _: User = Depends(require("admin"))):
+    if body.key in relation_kinds() or db.scalar(select(Relation.id).where(Relation.kind == body.key)):
+        raise HTTPException(409, "Relação já usada pelo catálogo.")
+    if not db.get(EntityType, body.start) or not db.get(EntityType, body.end):
+        raise HTTPException(422, "Confira os tipos de origem e destino.")
+    db.add(LinkType(**body.model_dump()))
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(409, "Relação já cadastrada.") from exc
+    return body
 
 
 @router.get("/ontology/types")
 def list_types(db: Session = Depends(get_db), _: User = Depends(current_user)) -> list[dict[str, Any]]:
     counts = ontology.type_stats(db)
-    return [{"key": t.key, "label": t.label, "description": t.description, "icon": t.icon, "color": t.color,
-             "properties_schema": t.properties_schema, "actions": t.actions, "count": counts.get(t.key, 0)}
-            for t in db.scalars(select(EntityType).order_by(EntityType.label))]
+    return [
+        {
+            "key": t.key,
+            "label": t.label,
+            "description": t.description,
+            "icon": t.icon,
+            "color": t.color,
+            "properties_schema": t.properties_schema,
+            "actions": t.actions,
+            "count": counts.get(t.key, 0),
+        }
+        for t in db.scalars(select(EntityType).order_by(EntityType.label))
+    ]
 
 
 @router.put("/ontology/types/{key}")
-def save_type(key: str, body: TypeIn, db: Session = Depends(get_db), _: User = Depends(require("admin"))):
+def save_type(
+    key: str,
+    body: TypeIn,
+    create: bool = False,
+    db: Session = Depends(get_db),
+    _: User = Depends(require("admin")),
+):
     if key != body.key:
         raise HTTPException(400, "Chave divergente")
-    et = db.get(EntityType, key) or EntityType(key=key)
-    for f, v in body.model_dump().items():
+    et = db.get(EntityType, key)
+    if create and et:
+        raise HTTPException(409, "Tipo já cadastrado.")
+    schema = {k: {**v.model_dump(), "label": v.label or k} for k, v in body.properties_schema.items()}
+    if et and schema != et.properties_schema:
+        for props in db.scalars(
+            select(Entity.properties).where(Entity.type_key == key).execution_options(yield_per=500)
+        ):
+            try:
+                ontology.validate_properties(schema, props)
+            except ontology.ValidationError as exc:
+                raise HTTPException(409, f"Há registros incompatíveis com o novo esquema. {exc}") from exc
+    et = et or EntityType(key=key)
+    et.properties_schema = schema
+    for f, v in body.model_dump(exclude={"properties_schema"}).items():
         setattr(et, f, v)
     db.add(et)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(409, "Tipo já cadastrado.") from exc
     return {"ok": True}
 
 
 @router.delete("/ontology/types/{key}")
 def delete_type(key: str, db: Session = Depends(get_db), _: User = Depends(require("admin"))):
+    if db.scalar(select(LinkType.key).where(or_(LinkType.start == key, LinkType.end == key))):
+        raise HTTPException(409, "Existem relações com este tipo")
     if db.scalar(select(func.count()).select_from(Entity).where(Entity.type_key == key)):
         raise HTTPException(409, "Existem entidades deste tipo")
     et = db.get(EntityType, key)
@@ -84,6 +173,7 @@ def delete_type(key: str, db: Session = Depends(get_db), _: User = Depends(requi
 @router.get("/ontology/relation-kinds")
 def get_relation_kinds(db: Session = Depends(get_db), _: User = Depends(current_user)) -> dict[str, str]:
     kinds = relation_kinds()
+    kinds.update(dict(db.execute(select(LinkType.key, LinkType.label)).all()))
     for (k,) in db.execute(select(Relation.kind).distinct()).all():
         kinds.setdefault(k, k)
     return kinds
@@ -113,7 +203,7 @@ class EntityPatch(BaseModel):
 class RelationIn(BaseModel):
     source_id: str
     target_id: str
-    kind: str
+    kind: str = Field(min_length=1, max_length=64)
     properties: dict[str, Any] = {}
 
 
@@ -127,7 +217,7 @@ def list_entities(
         stmt = stmt.where(Entity.type_key == type)
     if q:
         for t in normalize(q).split():
-            stmt = stmt.where(Entity.search_text.like(f"%{t}%"))
+            stmt = stmt.where(or_(Entity.search_text.like(f"%{t}%"), Entity.id.ilike(f"%{t}%")))
     total = db.scalar(select(func.count()).select_from(stmt.subquery()))
     items = db.scalars(stmt.order_by(Entity.name).limit(limit).offset(offset))
     return {"total": total, "items": [
@@ -172,7 +262,7 @@ def patch_entity(entity_id: str, body: EntityPatch, db: Session = Depends(get_db
     if body.properties is not None:
         try:
             props = ontology.validate_properties(db.get(EntityType, e.type_key).properties_schema,
-                                                 {**e.properties, **body.properties}, partial=True)
+                                                 {**e.properties, **body.properties})
         except ontology.ValidationError as exc:
             raise HTTPException(422, str(exc)) from exc
     upsert_entity(db, e.id, e.type_key, body.name or e.name, description=body.description, properties=props,
@@ -186,7 +276,11 @@ def delete_entity(entity_id: str, db: Session = Depends(get_db), _: User = Depen
     e = db.get(Entity, entity_id)
     if e is None:
         raise HTTPException(404, "Entidade não encontrada")
-    for r in db.scalars(select(Relation).where(or_(Relation.source_id == entity_id, Relation.target_id == entity_id))):
+    if db.scalar(select(Twin.id).where(Twin.context["entity"].as_string() == entity_id)):
+        raise HTTPException(409, "Entidade em uso por outro registro.")
+    for r in db.scalars(
+        select(Relation).where(or_(Relation.source_id == entity_id, Relation.target_id == entity_id))
+    ):
         db.delete(r)
     db.flush()
     db.delete(e)
@@ -206,12 +300,26 @@ def entity_action(entity_id: str, action: str, params: dict[str, Any] | None = N
 
 
 @router.post("/relations", status_code=201)
-def create_relation(body: RelationIn, db: Session = Depends(get_db), user: User = Depends(require("analyst"))):
+def create_relation(
+    body: RelationIn, db: Session = Depends(get_db), user: User = Depends(require("analyst"))
+):
     for eid in (body.source_id, body.target_id):
         if db.get(Entity, eid) is None:
             raise HTTPException(404, f"Entidade não encontrada: {eid}")
-    r = upsert_relation(db, body.source_id, body.target_id, body.kind, properties=body.properties,
-                        source=f"manual:{user.username}")
+    spec = db.get(LinkType, body.kind)
+    if spec and (
+        db.get(Entity, body.source_id).type_key != spec.start
+        or db.get(Entity, body.target_id).type_key != spec.end
+    ):
+        raise HTTPException(422, "Origem ou destino incompatível com a relação.")
+    r = upsert_relation(
+        db,
+        body.source_id,
+        body.target_id,
+        body.kind,
+        properties=body.properties,
+        source=f"manual:{user.username}",
+    )
     db.commit()
     return {"id": r.id}
 

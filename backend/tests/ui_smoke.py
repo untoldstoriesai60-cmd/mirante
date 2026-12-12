@@ -359,6 +359,89 @@ def exercise_studio(page):
         assert page.locator("main").evaluate("e => e.scrollWidth <= e.clientWidth"), path
 
 
+def exercise_solutions(page):
+    page.set_viewport_size({"width": 1440, "height": 960})
+
+    def button(name):
+        return page.get_by_role("button", name=name, exact=True)
+
+    page.goto("/ontology")
+    button("Criar tipo").click()
+    page.get_by_label("Nome do tipo").fill("Equipe local")
+    page.get_by_label("Chave do tipo").fill("equipe_local")
+    button("Adicionar campo").click()
+    page.get_by_label("Chave do campo").fill("quantidade")
+    page.get_by_label("Formato").select_option("integer")
+    page.get_by_label("Obrigatório").check()
+    button("Salvar tipo").click()
+    page.get_by_text("Nova entidade", exact=True).click()
+    page.get_by_label("Nome *", exact=True).fill("Equipe A")
+    page.get_by_label("quantidade").fill("8")
+    button("Criar Equipe local").click()
+    expect(page.get_by_role("link", name="Equipe A", exact=True)).to_be_visible()
+    button("Relações").click()
+    page.get_by_text("Definir relação entre tipos").click()
+    page.get_by_label("Chave da relação").fill("equipe_atende")
+    page.get_by_label("Nome da relação").fill("Atende")
+    button("Salvar relação").click()
+    page.get_by_label("Entidade de origem").select_option(index=1)
+    page.get_by_label("Entidade de destino").select_option("uf:PA")
+    button("Vincular entidades").click()
+    expect(page.get_by_text("Ver vínculo na entidade")).to_be_visible()
+
+    page.goto("/solucoes")
+    with page.expect_download() as dl:
+        page.get_by_title("Exportar Saúde", exact=True).click()
+    manifest = json.loads(dl.value.path().read_text(encoding="utf-8"))
+    assert "owner" not in manifest and "project_id" not in manifest
+    page.get_by_text("Importar extensão do projeto").click()
+    page.get_by_label("Manifesto JSON").fill(json.dumps(dict(manifest, key="teste", name="Saúde local")))
+    button("Validar extensão").click()
+    button("Instalar no projeto").click()
+    page.get_by_role("heading", name="Saúde local", exact=True).click()
+    expect(page.locator("main")).to_contain_text("Ipea/geobr · abril de 2026")
+    page.locator(".territory-map path[aria-label^='Pará ·']").click()
+    expect(page.locator(".territory-map circle").first).to_be_visible()
+    page.get_by_label("Pesquisar no recorte").fill("150140")
+    page.get_by_label("Comparar Belém", exact=True).check()
+    page.get_by_role("link", name="Criar gêmeo").click()
+    expect(page.get_by_label("Nome do gêmeo")).to_have_value("Belém")
+    page.locator('input[name="capacity"]').fill("100")
+    page.locator('input[name="demand"]').fill("112")
+    page.get_by_label("Fonte e data da medição").fill("Teste fictício")
+    button("Salvar gêmeo").click()
+    page.get_by_label("Justificativa").fill("Revisão da demanda")
+    page.locator('input[name="demand"]').fill("109")
+    button("Pré-visualizar ação").click()
+    button("Confirmar ação").click()
+    expect(page.locator("main")).to_contain_text("Ação registrada no histórico.")
+    page.get_by_label("Capacidade extra").fill("20")
+    button("Simular").click()
+    page.get_by_label("Nome da simulação").fill("Expansão de teste")
+    button("Guardar cenário").click()
+    expect(button("Cenário salvo")).to_be_visible()
+    page.reload()
+    expect(page.locator("main")).to_contain_text("Expansão de teste")
+    button("Criar aplicativo pessoal").click()
+    expect(page.get_by_role("link", name="Abrir gêmeos digitais")).to_be_visible()
+    page.get_by_text("Modelos da biblioteca", exact=True).click()
+    with page.expect_download() as download:
+        button("Exportar modelo salvo").click()
+    template = json.loads(download.value.path().read_text(encoding="utf-8"))
+    assert set(template) == {"kind", "name", "items"}
+    assert template["kind"] == "application" and "Belém" not in str(template)
+    page.get_by_label("Importar modelo salvo").set_input_files(download.value.path())
+    page.get_by_label("Nome da cópia").fill("Aplicativo do ambulatório")
+    button("Validar e criar cópia").click()
+    expect(page.get_by_label("Aplicativo salvo").locator("option:checked")).to_contain_text("Aplicativo do ambulatório")
+    page.set_viewport_size({"width": 390, "height": 844})
+    for path in ["/solucoes", "/solucoes?setor=saude", "/solucoes?setor=teste&aba=unidades", "/ontology"]:
+        page.goto(path)
+        expect(page.locator("main h1")).to_be_visible()
+        page.wait_for_timeout(300)
+        assert page.locator("main").evaluate("e => e.scrollWidth <= e.clientWidth"), path
+
+
 def main():
     with TemporaryDirectory() as tmp, socket.socket() as sock:
         os.environ.update(
@@ -392,6 +475,7 @@ def main():
                 exercise_workspace(page)
                 exercise_products(page)
                 exercise_studio(page)
+                exercise_solutions(page)
                 assert not errors, errors
                 browser.close()
             print("Fluxos do Mirante validados no Chromium.")

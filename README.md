@@ -29,12 +29,17 @@ Abra o Mirante em `/` e escolha uma área. Para trocar de produto, use o nome no
 
 Veja o [guia dos quatro produtos e a pesquisa de funcionalidades](docs/produtos.md) e o [exemplo integrado com dados fictícios do Pará](docs/operacoes.md).
 
+**Experimente o Mirante Saúde.** Abra **Núcleo → Soluções setoriais** em `/solucoes`, selecione o Pará e compare a distribuição dos hospitais. O [passo a passo](docs/solucoes.md) mostra como simular uma ampliação de leitos com dados fictícios. A referência local do CNES de abril de 2026 funciona sem internet. Consulte também a [biblioteca de modelos](biblioteca/) e o [SDK Python](sdk/python/).
+
 **Experimente com pregões do Pará.** O [guia de monitoramento](docs/monitoramento.md) mostra como criar um alerta, acompanhar retificações no PNCP e conferir a página de um edital. A pesquisa no PDF funciona sem modelo de IA.
 
 ## Módulos
 
 | Módulo | O que faz | Tecnologia principal |
 | --- | --- | --- |
+| **Soluções setoriais** | Saúde, Ambiental, Governo, Energia, Logística, Agro e Indústria com comparação por território | FastAPI, React, SVG |
+| **Gêmeos e cenários** | Capacidade, demanda, redistribuição com prévia e histórico, simulação diária por projeto | SQLAlchemy, Decimal |
+| **Biblioteca aberta** | Extensões em JSON, modelos portáteis e cliente para Python | Pydantic, HTTPX |
 | **Triagem de queimadas** | Casos por projeto e UF, mapa de evidências, decisões justificadas, histórico, exportação e resumo local | INPE, ANEEL, MapLibre |
 | **Command Center** | KPIs econômicos (Selic, IPCA, dólar), ranking de risco, focos de calor, sismos, notícias e status das coletas | ECharts, MapLibre |
 | **Monitores** | Revisões de recortes e séries por projeto, alertas agrupados e comparação entre dois instantes | SQLAlchemy, fila de coletas |
@@ -48,7 +53,7 @@ Veja o [guia dos quatro produtos e a pesquisa de funcionalidades](docs/produtos.
 | **Agent Studio** | Agentes configuráveis que usam 11 ferramentas (busca, grafo, séries, risco, cenários, SQL) | LangGraph + tool calling do Ollama |
 | **Data Hub** | Catálogo, fila e histórico de coletas. Importação de CSV, Excel, APIs JSON, SQLite e PostgreSQL | FastAPI, httpx, openpyxl, SQLAlchemy |
 | **Workflow Studio** | Editor visual de pipelines sequenciais com condições e aprovação humana. Agendamento opcional pelo Node-RED | FastAPI, React, Node-RED |
-| **Ontology Engine** | Tipos de entidade, esquemas de propriedades, relações e **ações** executáveis | PostgreSQL (JSONB) |
+| **Ontology Engine** | Editor visual de tipos, campos, ações e vínculos direcionados entre entidades | React, SQLAlchemy |
 | **Analytics** | Séries temporais, comparação de indicadores e console SQL analítico somente-leitura | DuckDB, ECharts |
 | **Scenario Lab** | Choques macroeconômicos (Monte Carlo), interrupção logística e estresse de queimadas | NetworkX, Python |
 | **Universal Search** | Busca textual sem acento + busca semântica por embeddings | pgvector, nomic-embed-text |
@@ -204,7 +209,8 @@ GPU não é obrigatória: na CPU o Copilot responde, só que mais devagar. Mais 
 
 | Fonte | O que o Mirante coleta | Licença / termos |
 | --- | --- | --- |
-| IBGE (Localidades, SIDRA) | 5.571 municípios, população estimada por UF e IPCA mensal nacional | Dados abertos |
+| IBGE (Localidades, SIDRA, AMS) | 5.571 municípios, população, IPCA, soja, índice industrial e séries históricas de saúde | Dados abertos |
+| Ministério da Saúde e Ipea/geobr | [CNES de abril de 2026 e 2015](docs/solucoes.md#fontes-e-reprodução), totais por município e pontos aproximados de hospitais no recorte mais recente | [Fontes e metodologia](https://github.com/ipea/geobr) |
 | Tesouro Nacional (Siconfi) | Contagem de municípios cadastrados por UF e Brasil | Dados abertos |
 | BrasilAPI | Feriados nacionais por ano | [Termos da BrasilAPI](https://brasilapi.com.br/docs) |
 | Banco Central (SGS) | Selic, IPCA, IPCA 12m, dólar PTAX, IBC-Br | Dados abertos |
@@ -226,7 +232,9 @@ Princípios: respeitar os termos e limites de requisição de cada fonte, identi
 
 O que está verificado:
 
-- A suíte de 77 testes passou em SQLite e PostgreSQL 16 com pgvector. Os conectores usam respostas HTTP simuladas nos testes.
+- A suíte de 85 testes passou em SQLite e PostgreSQL 16 com pgvector. Os conectores usam respostas HTTP simuladas nos testes.
+- O CNES de abril de 2026 cobre 5.571 municípios com 6.574 hospitais gerais e especializados no filtro descrito no guia. O cadastro não indica vagas. O planejamento usa medições informadas pelo usuário ou pela API.
+- O Chromium validou a criação de tipos, relações e extensões, o mapa do Pará, o histórico de uma ação e a simulação guardada em um aplicativo de teste.
 - Em uma coleta real de 10/09/2026, o PNCP devolveu 8.375 publicações em 17 páginas. A classificação resultou em 8.296 despesas e 79 receitas. Para 15/06/2026, o arquivo mensal do INPE forneceu 3.473 focos. Dados públicos podem receber retificações.
 - Em dezembro de 2026, a fila consultou as APIs reais do IBGE/SIDRA, Siconfi e BrasilAPI. Foram registradas 12 observações de IPCA, 5.570 códigos municipais distintos no Siconfi e 14 feriados nacionais para 2026.
 - O teste no Chromium passa pelo seletor, pelas quatro áreas, pela linhagem, pelo teste de busca do Copilot, pelos cadastros, monitores, aplicativos e leitor de PDF e pela navegação móvel.
@@ -253,6 +261,9 @@ infra/postgres/     Imagem do PostgreSQL 16 com pgvector + Apache AGE
 infra/node-red/     Fluxos de automação prontos
 infra/keycloak/     Realm com papéis e usuários de demonstração
 site/               Landing page (publicada na Vercel a cada push)
+sdk/python/         Cliente de projetos, ações e simulações
+biblioteca/         Modelos de extensões, tipos, relações e pipelines
+tools/              Reprodução das referências municipais do CNES
 docs/               Arquitetura, conectores, cenários, hardware e segurança
 compose.yaml        Stack completa (perfis: ai, auth)
 ```

@@ -1,5 +1,6 @@
 """Motor de ontologia: validação de propriedades contra o esquema do tipo e execução de ações."""
 
+import math
 from typing import Any
 
 from sqlalchemy import func, select
@@ -15,18 +16,37 @@ class ValidationError(ValueError):
     pass
 
 
-def validate_properties(schema: dict[str, Any], props: dict[str, Any], partial: bool = False) -> dict[str, Any]:
+def validate_properties(
+    schema: dict[str, Any], props: dict[str, Any], partial: bool = False
+) -> dict[str, Any]:
     errors, out = [], dict(props)
     for name, spec in schema.items():
-        if name not in props or props[name] in (None, ""):
+        if (
+            name not in props
+            or props[name] is None
+            or isinstance(props[name], str)
+            and not props[name].strip()
+        ):
             if spec.get("required") and not partial:
                 errors.append(f"'{name}' é obrigatório")
             continue
         cast = TYPE_CASTS.get(spec.get("type", "string"))
         if cast:
             try:
-                out[name] = cast(props[name]) if cast is not bool else str(props[name]).lower() in {"1", "true", "sim"}
-            except (TypeError, ValueError):
+                raw = props[name]
+                if cast is bool:
+                    if str(raw).lower() not in {"1", "0", "true", "false", "sim", "não", "nao"}:
+                        raise ValueError
+                    out[name] = str(raw).lower() in {"1", "true", "sim"}
+                else:
+                    if isinstance(raw, (list, dict, bool)) or (
+                        cast is int and isinstance(raw, float) and not raw.is_integer()
+                    ):
+                        raise ValueError
+                    out[name] = cast(raw)
+                    if cast is float and not math.isfinite(out[name]):
+                        raise ValueError
+            except (TypeError, ValueError, OverflowError):
                 errors.append(f"'{name}' deve ser do tipo {spec.get('type')}")
     if errors:
         raise ValidationError("; ".join(errors))

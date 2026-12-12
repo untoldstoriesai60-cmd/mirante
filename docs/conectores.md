@@ -6,6 +6,9 @@ Cada conector busca uma fonte pública e grava no modelo canônico do Mirante (e
 
 | Chave | Fonte | Grava | Frequência sugerida | Observações |
 | --- | --- | --- | --- | --- |
+| `ibge_soja` | [IBGE/PAM 1612](https://sidra.ibge.gov.br/tabela/1612) | `ibge.soja` em toneladas por UF | anual | `periodo` AAAA, padrão 2024, variável 214, categoria 2713 |
+| `ibge_pim` | [IBGE/PIM-PF 8888](https://sidra.ibge.gov.br/tabela/8888) | `ibge.pim` por UF pesquisada | mensal | `periodo` AAAAMM, padrão 202601, variável 12606, indústria geral, base 2022 = 100 |
+| `ibge_ams` | [IBGE/AMS 32](https://cidades.ibge.gov.br/brasil/pesquisa/32/28163) | `ams.unidades`, `ams.leitos`, `ams.leitos_sus`, `ams.tomografos` | histórica | 2005 e 2009, por UF se `municipio` estiver vazio ou por código municipal de seis ou sete dígitos |
 | `pncp_contratos` | [Portal Nacional de Contratações Públicas](https://www.gov.br/pncp/pt-br/pncp/manuais) | `pncp.contratos`, `pncp.valor_global` e boletins estaduais | diário | parâmetro `data` de publicação em AAAA-MM-DD, padrão ontem em Brasília |
 | `ibge_ipca` | [IBGE SIDRA, tabela 1737](https://sidra.ibge.gov.br/tabela/1737) | série nacional `ibge.ipca_mensal` em % | mensal | últimos 12 períodos, variável 63, data no primeiro dia do mês |
 | `tesouro_entes` | [Tesouro Nacional, Siconfi](https://apidatalake.tesouro.gov.br/docs/siconfi/) | `tesouro.municipios_siconfi` por UF e Brasil | mensal | cadastro paginado, contagem de códigos de município únicos na data da coleta |
@@ -37,6 +40,12 @@ O pipeline padrão (`POST /api/pipelines/run`) roda, nesta ordem: `ibge_populaca
 Os conectores de IPCA do IBGE, cadastro do Siconfi, feriados e PNCP são opcionais. Selecione-os no catálogo ou adicione um bloco **Coletar dados** no Workflow Studio. A suíte usa respostas simuladas. Uma validação adicional na fila real consultou as quatro APIs com sucesso em dezembro de 2026. O cliente considera as variáveis de proxy HTTP do ambiente. Confira a primeira execução em **Data Hub → Execuções** antes de usar os resultados. A contagem do Siconfi representa o cadastro de entes municipais, sem valores de receitas ou despesas.
 
 O [guia de operações](operacoes.md) explica como importar suas séries, conferir as fontes e usar um indicador em uma decisão.
+
+## Dados setoriais
+
+A coleta externa do IBGE é opcional. A verificação em dezembro de 2026 obteve dados de soja de 2024 para 27 UFs, índices industriais de janeiro de 2026 para 17 UFs e dados da AMS para as UFs e Belém. Os indicadores AMS usam os códigos 28163, 28311, 28318 e 28309. Os símbolos de indisponibilidade ou sigilo ficam sem observação e o hífen representa zero.
+
+O [guia das soluções](solucoes.md) distingue as coletas públicas de séries, a referência local do CNES e os lotes municipais de acesso restrito ao projeto.
 
 ## Pregões eletrônicos
 

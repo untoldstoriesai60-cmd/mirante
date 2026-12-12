@@ -6,6 +6,8 @@ import { useAsync, useCanAnalyze, useIsAdmin } from "../lib/hooks";
 import type { EntitySummary, EntityType } from "../lib/types";
 import { Badge, Button, Card, ErrorBox, Loading, Page } from "../components/ui";
 
+import { TypeDesigner, Relations } from "../components/OntologyDesigner";
+
 function EntityForm({ type, onCreated }: { type: EntityType; onCreated: () => void }) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -73,6 +75,8 @@ function TypeEditor({ type, onSaved }: { type: EntityType; onSaved: () => void }
 
 export default function Ontology() {
   const canAnalyze = useCanAnalyze();
+  const admin = useIsAdmin();
+  const [editor, setEditor] = useState<"create" | "edit" | "links">();
   const types = useAsync(() => api.get<EntityType[]>("/ontology/types"), []);
   const kinds = useAsync(() => api.get<Record<string, string>>("/ontology/relation-kinds"), []);
   const [sel, setSel] = useState<string>("usina");
@@ -83,14 +87,21 @@ export default function Ontology() {
   const type = types.data?.find((t) => t.key === sel);
 
   return (
-    <Page title="Ontology Engine" subtitle="Modelagem de entidades, propriedades, relações e ações — o “gêmeo digital” do território.">
+    <Page title="Ontology Engine" subtitle="Tipos, propriedades, relações e ações do catálogo compartilhado." actions={<div className="row wrap gap">
+      {admin && <Button variant="primary" onClick={()=>setEditor("create")}><Plus size={15}/>Criar tipo</Button>}
+      {admin && type && <Button onClick={()=>setEditor("edit")}>Editar tipo</Button>}
+      <Button onClick={()=>setEditor("links")}>Relações</Button>
+    </div>}>
+      {editor === "links" && types.data && <Relations types={types.data} kinds={kinds.data || {}} selected={sel} refresh={kinds.reload} close={()=>setEditor(undefined)} />}
+      {admin && (editor==="create" || (editor==="edit" && type)) && <TypeDesigner key={editor+sel} current={editor==="edit"?type:undefined} close={()=>setEditor(undefined)}
+         saved={key=>{setEditor(undefined);setSel(key);setPage(0);setQ("");setTab("entities");types.reload();list.reload();}}/>}
       <div className="grid editor-grid">
         <div className="stack">
           <Card title="Tipos de entidade">
             {types.loading ? <Loading /> : (
               <div className="list">
                 {types.data?.map((t) => (
-                  <div key={t.key} className="list-item" style={{ cursor: "pointer" }} onClick={() => { setSel(t.key); setPage(0); }}>
+                  <div key={t.key} className="list-item" style={{ cursor: "pointer" }} onClick={() => { setSel(t.key); setPage(0); setQ(""); setEditor(undefined); }}>
                     <span className="row gap-sm" style={{ color: sel === t.key ? "var(--accent)" : undefined }}>
                       <span className="legend-dot" style={{ background: t.color }} /> {t.label}
                     </span>
@@ -143,7 +154,7 @@ export default function Ontology() {
                 </div>
               </div>
             )}
-            {tab === "new" && <EntityForm type={type} onCreated={() => { list.reload(); types.reload(); setTab("entities"); }} />}
+            {tab === "new" && <EntityForm key={sel} type={type} onCreated={() => { list.reload(); types.reload(); setTab("entities"); }} />}
             {tab === "schema" && <TypeEditor type={type} onSaved={types.reload} />}
           </Card>
         )}

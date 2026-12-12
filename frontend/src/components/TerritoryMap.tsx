@@ -30,9 +30,9 @@ async function borders() {
   });
 }
 
-export default function TerritoryMap({ uf, select, values, format, legend, points = [], zoom = false }: {
+export default function TerritoryMap({ uf, select, values, format, legend, points = [], zoom = false, missingLabel }: {
   uf: string; select: (uf: string) => void; values: Record<string, number>; format: (n: number) => string;
-  legend: string; points?: number[][]; zoom?: boolean;
+  legend: string; missingLabel?: string; points?: number[][]; zoom?: boolean;
 }) {
   const states = useAsync(borders);
   const [hover, setHover] = useState("");
@@ -47,11 +47,11 @@ export default function TerritoryMap({ uf, select, values, format, legend, point
     <svg viewBox={box.join(" ")} role="group" aria-label="Unidades da Federação">
       {states.data.map(({ uf: code, name, d }) => {
         const value = values[code] ?? 0;
-        const label = `${name} · ${format(value)}`;
+        const label = `${name} · ${missingLabel && values[code] == null ? missingLabel : format(value)}`;
         const pick = () => select(uf === code ? "" : code);
         return <path key={code} d={d} role="button" tabIndex={zoom && uf && uf !== code ? -1 : 0}
           aria-label={label} aria-pressed={uf === code} fillRule="evenodd" vectorEffect="non-scaling-stroke"
-          fillOpacity={value > 0 ? .18 + .67 * Math.sqrt(value / max) : .045}
+          fillOpacity={missingLabel && values[code] == null ? 0.015 : value > 0 ? .18 + .67 * Math.sqrt(value / max) : .075}
           onClick={pick} onMouseEnter={() => setHover(label)} onMouseLeave={() => setHover("")}
           onFocus={() => setHover(label)} onBlur={() => setHover("")}
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } }} />;
@@ -60,7 +60,7 @@ export default function TerritoryMap({ uf, select, values, format, legend, point
       {(!zoom || !uf) && Object.entries(centers).map(([code, [x, y]]) =>
         <text key={code} x={x} y={y} textAnchor="middle" dominantBaseline="central">{code}</text>)}
     </svg>
-    <div className="map-legend small"><span>{legend}</span><i />{format(max)}</div>
+    <div className="map-legend small"><span>{legend}</span><i />{missingLabel && !Object.keys(values).length ? missingLabel : format(max)}</div>
     {points.length > 0 && <div className="small muted">{visible.length.toLocaleString("pt-BR")} de {points.length.toLocaleString("pt-BR")} pontos no enquadramento</div>}
   </div>;
 }

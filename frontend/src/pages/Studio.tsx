@@ -8,12 +8,15 @@ import { statuses, type CaseRow, type Project, type Projects } from "../lib/case
 import type { Editor } from "../lib/operations";
 import { root } from "../lib/studio";
 import ViewEditor, { ItemButtons } from "../components/ViewEditor";
+import { TwinBlock } from "../components/TwinPanel";
+import type { Package } from "../lib/solutions";
 import { Registry, useStates } from "../components/Facilities";
 import { Monitors } from "../components/Monitors";
 import { Button, Card, Empty, ErrorBox, Loading, Page } from "../components/ui";
 import "./studio.css";
 
 const parts = {
+  twins: "Gêmeos digitais",
   intro: "Instruções",
   alerts: "Fila de alertas",
   facilities: "Cadastro de ativos",
@@ -30,6 +33,7 @@ interface Block {
   wide?: boolean;
   kind?: string;
   uf?: string;
+  sector?: string;
 }
 const templates: Record<string, Block[]> = {
   "Operação territorial": [
@@ -92,6 +96,8 @@ function Events({ block, id }: { block: Block; id: number }) {
 
 function PartView({ block, project }: { block: Block; project: Project }) {
   switch (block.type) {
+    case "twins":
+      return <TwinBlock sector={block.sector || "saude"} project={project} />;
     case "intro":
       return <p style={{ whiteSpace: "pre-wrap" }}>{block.text}</p>;
     case "alerts":
@@ -121,6 +127,7 @@ function Builder({ project, editor }: { project: Project; editor: Editor<Block> 
   const { items, change, editing } = editor;
   const [preview, setPreview] = useState(false);
   const states = useStates();
+  const library = useAsync(() => api.get<Package[]>(root(project.id)+"/solutions"),[project.id]);
   const patch = (i: number, fields: Partial<Block>) =>
     change(items.map((b, n) => (n === i ? { ...b, ...fields } : b)));
   const design = editing && !preview;
@@ -158,7 +165,7 @@ function Builder({ project, editor }: { project: Project; editor: Editor<Block> 
                     key={key}
                     small
                     disabled={items.length >= 12}
-                    onClick={() => change([...items, { type: key as Part }])}
+                    onClick={() => change([...items, { type: key as Part, ...(key==="twins"?{sector:"saude"}:{}) }])}
                   >
                     <Plus size={12} />
                     {label}
@@ -204,6 +211,9 @@ function Builder({ project, editor }: { project: Project; editor: Editor<Block> 
                     />
                   </label>
                 )}
+                {b.type === "twins" && <label>Solução<select value={b.sector||""} onChange={e=>patch(i,{sector:e.target.value})}>
+                  {library.data?.map(({manifest})=><option key={manifest.key} value={manifest.key}>{manifest.name}</option>)}
+                </select></label>}
                 {b.type === "events" && (
                   <div className="grid g2">
                     <label>

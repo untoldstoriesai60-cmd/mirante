@@ -37,6 +37,6 @@ Para reutilizar outro filtro, abra um recorte em **Atlas → Linha do tempo** e 
 
 ## Montar um aplicativo
 
-Em **Núcleo → Aplicativos**, use o modelo **Pregões e contratos**, escolha a UF no bloco de eventos e acrescente instruções. É possível reordenar e remover blocos, mudar títulos e ajustar a largura. Há sete tipos de bloco e até 12 blocos por aplicativo. O modelo **Carteira de ativos** permite cadastrar ativos e tratar alertas na mesma tela.
+Em **Núcleo → Aplicativos**, use o modelo **Pregões e contratos**, escolha a UF no bloco de eventos e acrescente instruções. É possível reordenar e remover blocos, mudar títulos e ajustar a largura. Há oito tipos de bloco e até 12 blocos por aplicativo. **Gêmeos digitais** mostra as unidades da [solução setorial](solucoes.md) escolhida. Para reutilizar o aplicativo, abra **Modelos da biblioteca** e exporte a configuração salva. O modelo **Carteira de ativos** permite cadastrar ativos e tratar alertas na mesma tela.
 
 Use **Pré-visualizar** para conferir a disposição com ações desativadas. Depois de salvar, cada ação segue as permissões do projeto. Um aplicativo pessoal mantém a configuração visível apenas ao autor. Os cadastros e decisões realizados nele pertencem ao projeto. Para publicar a configuração para os membros, marque **Compartilhar com o projeto**.

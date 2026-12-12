@@ -45,6 +45,14 @@ Importar exige papel global de analista ou administrador. **Todo analista pode p
 - O PDF é lido localmente pelo navegador. A consulta opcional ao modelo exige papel global de analista ou administrador. A API recebe a pergunta e até seis trechos selecionados, verifica uma citação e devolve a resposta sem gravar o conteúdo no banco. O registro de auditoria contém metadados da chamada. Confira o destino e a política de retenção do Ollama e de eventuais proxies antes de enviar informação sensível.
 - No modo local sem autenticação, todos os usuários da mesma instância operam como administrador local. Ative o login antes do uso compartilhado.
 
+## Soluções e gêmeos digitais
+
+- A ontologia é global. Apenas administradores podem mudar tipos, campos, ações habilitadas e definições de relação. Analistas podem cadastrar entidades e vínculos.
+- A leitura de unidades, registros, modelos instalados e lotes de saúde exige acesso ao projeto ou administração. O leitor pode calcular cenários sem gravá-los. Instalar modelos setoriais, confirmar medições, transferir demanda, importar lotes ou guardar cenários exige escrita no projeto.
+- A prévia de ação é oferecida pela interface. Clientes autorizados da API podem confirmar com `commit=true` e as versões atuais. Não há integração de escrita com sistemas hospitalares.
+- Para compartilhar, revise as definições exportadas. Textos, parâmetros, códigos de entidades e nomes de indicadores podem conter informações internas. Instalar uma extensão não executa scripts. Pipelines importados ficam compartilhados no projeto e aguardam execução manual.
+- Mantenha apenas agregados municipais sem identificação pessoal, inclusive nas justificativas e nomes das fontes. Os controles de formato não substituem revisão de privacidade, regras de retenção e análise de risco de reidentificação.
+
 ## Auditoria
 
 Todo `POST`, `PUT`, `PATCH` e `DELETE`, e toda resposta `401`/`403`, é registrado em `audit_log` (usuário, método, caminho, status, duração). Consulte em **Governance** ou `GET /api/governance/audit` (admin).

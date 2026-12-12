@@ -62,7 +62,8 @@ class Widget(Block):
 
 
 class AppBlock(Block):
-    type: Literal["intro", "alerts", "facilities", "events", "cases", "documents", "contracts"]
+    type: Literal["intro", "alerts", "facilities", "events", "cases", "documents", "contracts", "twins"]
+    sector: str = Field("", max_length=50)
     title: str = Field("", max_length=100)
     text: str = Field("", max_length=800)
     wide: bool = False
@@ -172,6 +173,12 @@ def _write(db: Session, project_id: int, user: User, body: ViewInput, view: Save
     incidents.access(db, project_id, user, write=shared)
     view.name = body.name.strip()
     view.items = _validate(body)
+    if body.kind == "application":
+        from ..services.twins import manifest
+
+        for block in view.items:
+            if block["type"] == "twins":
+                manifest(db, project_id, block["sector"])
     view.shared = shared
     db.add(view)
     _commit(db)

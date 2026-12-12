@@ -301,3 +301,65 @@ class WatchRevision(Base):
     history: Mapped[list] = mapped_column(JSON, default=list)
     version: Mapped[int] = mapped_column(default=1)
     __mapper_args__ = {"version_id_col": version}
+
+
+class LinkType(Base):
+    """Um tipo de relação direcionada criado no catálogo."""
+
+    __tablename__ = "link_types"
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    label: Mapped[str] = mapped_column(String(120))
+    start: Mapped[str] = mapped_column(ForeignKey("entity_types.key"))
+    end: Mapped[str] = mapped_column(ForeignKey("entity_types.key"))
+
+
+class Extension(Base):
+    __tablename__ = "sector_extensions"
+    __table_args__ = (UniqueConstraint("project_id", "key"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), index=True)
+    key: Mapped[str] = mapped_column(String(50))
+    manifest: Mapped[dict] = mapped_column(JSON)
+    owner: Mapped[str] = mapped_column(String(160))
+
+
+class Twin(Base):
+    __tablename__ = "twins"
+    __table_args__ = (UniqueConstraint("project_id", "sector", "name"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), index=True)
+    sector: Mapped[str] = mapped_column(String(50))
+    name: Mapped[str] = mapped_column(String(120))
+    context: Mapped[dict] = mapped_column(JSON)
+    capacity: Mapped[int]
+    demand: Mapped[int]
+    active: Mapped[bool] = mapped_column(default=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+    version: Mapped[int] = mapped_column(default=1)
+    __mapper_args__ = {"version_id_col": version}
+
+
+class TwinRecord(Base):
+    """Histórico permanente de medições, operações e simulações guardadas pelo projeto."""
+
+    __tablename__ = "twin_records"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    twin_id: Mapped[int] = mapped_column(ForeignKey("twins.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(24))
+    actor: Mapped[str] = mapped_column(String(160))
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    note: Mapped[str] = mapped_column(String(500))
+    detail: Mapped[dict] = mapped_column(JSON)
+
+
+class HealthBatch(Base):
+    __tablename__ = "health_batches"
+    __table_args__ = (UniqueConstraint("project_id", "period", "checksum"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), index=True)
+    period: Mapped[str] = mapped_column(String(7))
+    source: Mapped[str] = mapped_column(String(150))
+    owner: Mapped[str] = mapped_column(String(160))
+    checksum: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    rows: Mapped[list] = mapped_column(JSON, deferred=True)

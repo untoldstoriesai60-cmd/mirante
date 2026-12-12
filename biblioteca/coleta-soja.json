@@ -1,0 +1,9 @@
+{
+  "kind": "pipeline",
+  "name": "Produção de soja por UF em 2024",
+  "items": [
+    {"type": "approval", "note": "Confirmar o período e a coleta pública na instância."},
+    {"type": "collect", "connector": "ibge_soja", "params": {"periodo": "2024"}},
+    {"type": "quality", "minimum": 1}
+  ]
+}

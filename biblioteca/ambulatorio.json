@@ -1,0 +1,14 @@
+{
+  "format": "mirante.solution/v1",
+  "key": "ambulatorio",
+  "name": "Ambulatório",
+  "unit": "consultas/dia",
+  "object": "Ambulatório",
+  "capacity": "Horários por dia",
+  "demand": "Consultas solicitadas por dia",
+  "description": "Estime o efeito de abrir mais horários de atendimento.",
+  "guide": "Use somente totais agregados por unidade e turno. Confira a disponibilidade da equipe no período.",
+  "source": "saude",
+  "actions": ["measure", "transfer"],
+  "items": [{"type":"documents"}, {"type":"facilities"}]
+}

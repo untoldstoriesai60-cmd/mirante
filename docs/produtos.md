@@ -5,13 +5,17 @@ O Mirante atende equipes que precisam conferir dados públicos brasileiros e reg
 | Produto | Entrada | Ferramentas |
 | --- | --- | --- |
 | Atlas | `/atlas` | Command Center, triagem, mapas 2D e 3D, empresas e ativos, recortes salvos, linha do tempo, grafo, cenários e busca |
-| Núcleo | `/nucleo` | Data Hub, contratações públicas, linhagem, ontologia, pipelines, aprovações, Analytics, painéis, monitores e aplicativos |
+| Núcleo | `/nucleo` | Data Hub, soluções setoriais, contratações públicas, linhagem, ontologia, pipelines, aprovações, Analytics, painéis, monitores e aplicativos |
 | IA | `/ia` | Copilot, leitor de PDF, agentes e avaliação da busca de evidências |
 | Infra | `/infra` | Monitoramento, projetos, permissões e auditoria |
 
 Um único backend e um único banco atendem as quatro áreas. A sessão é compartilhada. A separação de acesso continua nos [papéis e permissões de projeto](seguranca.md). Uma pessoa com acesso a um indicador global pode consultar sua origem, mas só vê os painéis e pipelines que já tem permissão para abrir.
 
 O [guia de monitoramento](monitoramento.md) acompanha uma consulta ao PNCP da primeira leitura à revisão de um alerta. Inclui comparação por data e hora, pesquisa em editais e um aplicativo de equipe.
+
+## Planejar capacidade por setor
+
+O [guia de soluções](solucoes.md) mostra como usar o CNES no Mirante Saúde, criar unidades ligadas ao Atlas, simular capacidade, revisar ações e guardar aplicativos no Núcleo. Os sete modelos podem ser adaptados em JSON e distribuídos pela [biblioteca aberta](../biblioteca/).
 
 ## Investigar um território
 

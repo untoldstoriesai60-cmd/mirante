@@ -1,5 +1,5 @@
 import {
-  AppWindow, BellRing, Building2, FileSearch, Activity, BarChart3, Bot, BrainCircuit, ChartNoAxesGantt, CircleCheckBig, Compass, Cpu, Database,
+  Boxes, AppWindow, BellRing, Building2, FileSearch, Activity, BarChart3, Bot, BrainCircuit, ChartNoAxesGantt, CircleCheckBig, Compass, Cpu, Database,
   FlaskConical, Globe, Globe2, Landmark, LayoutDashboard, LibraryBig, Network, PanelsTopLeft, Search,
   Shapes, ShieldCheck, Sparkles, Split, Workflow, type LucideIcon,
 } from "lucide-react";
@@ -30,6 +30,7 @@ export const products: Product[] = [
     description: "Conecte fontes, rastreie indicadores e crie painéis e fluxos de aprovação.",
     items: [
       { path: "/nucleo", name: "Data Hub", icon: Database, aliases: ["/data"] },
+      { path: "/solucoes", name: "Soluções setoriais", icon: Boxes },
       { path: "/nucleo/contratos", name: "Contratações públicas", icon: Landmark },
       { path: "/nucleo/monitores", name: "Monitores", icon: BellRing },
       { path: "/nucleo/aplicativos", name: "Aplicativos", icon: AppWindow },
