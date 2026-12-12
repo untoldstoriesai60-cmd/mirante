@@ -201,10 +201,16 @@
   el("baixar").onclick = () => {
     const c = { uf: uf.value, regiao: "", medida: metric.value, regra: rule.value, min: 0 };
     const snapshot = {
-      format: "mirante.municipios/v1",
+      format: "mirante.municipios/v2",
       edition: data.edition,
       criteria: c,
       ids: rows.map((r) => r.id).sort(),
+      values: Object.fromEntries(
+        rows.map(({ id, population, previous, units, general, specialized, basic }) => [
+          id,
+          { population, previous, units, general, specialized, basic },
+        ]),
+      ),
     };
     const link = element("a");
     link.href = URL.createObjectURL(new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" }));

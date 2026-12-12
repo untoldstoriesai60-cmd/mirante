@@ -14,6 +14,8 @@ import {
   measures,
   rules,
   asCSV,
+  compareValues,
+  differencesCSV,
   asGeo,
   readSnapshot,
   snapshot,
@@ -129,6 +131,89 @@ function Profile({
   );
 }
 
+function ValueChanges({
+  rows,
+  source,
+  focus,
+}: {
+  rows: City[];
+  source: Snapshot;
+  focus: (id: string) => void;
+}) {
+  const [limit, setLimit] = useState(10);
+  if (!source.values) return <span>Arquivo v1 · Apenas os códigos podem ser comparados.</span>;
+  const changes = compareValues(rows, source.values);
+  const count = new Set(changes.map((i) => i.id)).size;
+  if (!changes.length) {
+    return (
+      <span>
+        {rows.some((r) => source.values[r.id])
+          ? "Valores iguais nos municípios em comum."
+          : "Não há municípios em comum para comparar valores."}
+      </span>
+    );
+  }
+  return (
+    <>
+      <div className="row gap wrap spread">
+        <b>
+          {count === 1 ? "1 município com valores diferentes" : count + " municípios com valores diferentes"}
+        </b>
+        <Button
+          small
+          onClick={() =>
+            download(
+              "mirante-" + source.criteria.uf.toLowerCase() + "-diferencas.csv",
+              differencesCSV(changes),
+              "text/csv;charset=utf-8",
+            )
+          }
+        >
+          <Download size={14} /> Baixar diferenças
+        </Button>
+      </div>
+      <div className="table-wrap">
+        <table aria-label="Diferenças nos indicadores municipais">
+          <thead>
+            <tr>
+              <th>Município</th>
+              <th>Indicador</th>
+              <th>Arquivo</th>
+              <th>Local</th>
+              <th>Local − arquivo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {changes.slice(0, limit).map((d) => (
+              <tr key={d.id + d.field}>
+                <td>
+                  <Button small onClick={() => focus(d.id)}>
+                    {d.name}
+                  </Button>
+                </td>
+                <td>{d.field}</td>
+                <td>{fmtInt(d.saved)}</td>
+                <td>{fmtInt(d.current)}</td>
+                <td>
+                  {d.delta > 0 && "+"}
+                  {fmtInt(d.delta)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {limit < changes.length && (
+        <div>
+          <Button small onClick={() => setLimit(limit + 20)}>
+            Mostrar mais · {limit} de {changes.length} diferenças
+          </Button>
+        </div>
+      )}
+    </>
+  );
+}
+
 function Results({
   data,
   geo,
@@ -152,7 +237,9 @@ function Results({
     (a, b) => (asc ? 1 : -1) * (a[metric] - b[metric]) || a.name.localeCompare(b.name, "pt-BR"),
   );
   const focus = rows.find((row) => row.id === params.get("cidade")) ?? rows[0];
-  const matches = query ? rows.filter((r) => normalize(r.name + " " + r.id).includes(normalize(query))) : rows;
+  const matches = query
+    ? rows.filter((r) => normalize(r.name + " " + r.id).includes(normalize(query)))
+    : rows;
   const size = 10;
   const current = Math.min(page, Math.max(0, Math.ceil(matches.length / size) - 1));
   const regions = Array.from(new Map(data.rows.map((r) => [r.region, r.regionName]))).sort((a, b) =>
@@ -186,8 +273,9 @@ function Results({
     ids = new Set(rows.map((r) => r.id));
   const plus = rows.filter((r) => !previous.has(r.id)).map((r) => r.name);
   const minus =
-    baseline?.ids.filter((i) => !ids.has(i)).map((code) => data.rows.find((r) => r.id === code)?.name ?? code) ??
-    [];
+    baseline?.ids
+      .filter((i) => !ids.has(i))
+      .map((code) => data.rows.find((r) => r.id === code)?.name ?? code) ?? [];
   const filename = "mirante-" + c.uf.toLowerCase();
   const total = (field: "population" | "hospitals" | "basic") => rows.reduce((x, r) => x + r[field], 0);
   const hasRegion = !c.regiao || regions.some(([id]) => c.regiao === id);
@@ -236,7 +324,8 @@ function Results({
             onChange={(e) =>
               update(
                 "min",
-                e.target.value && String(Math.max(0, Math.min(250000000, Math.floor(Number(e.target.value))))),
+                e.target.value &&
+                  String(Math.max(0, Math.min(250000000, Math.floor(Number(e.target.value))))),
                 true,
               )
             }
@@ -248,16 +337,28 @@ function Results({
         <div className="municipal-compare stack">
           <div className="row spread gap wrap">
             <b>
-              Comparação com o arquivo · {plus.length} entradas · {minus.length} saídas
+              Comparação com o arquivo · {plus.length === 1 ? "1 entrada" : plus.length + " entradas"} ·{" "}
+              {minus.length === 1 ? "1 saída" : minus.length + " saídas"}
             </b>
             <Button small onClick={clear}>
               Encerrar comparação
             </Button>
           </div>
           <span className="small muted">
-            Referência informada no arquivo · {baseline.edition}. A comparação considera os códigos, sem validar a
-            origem do arquivo.
+            Arquivo · {baseline.edition}
+            <br />
+            Referência local · {data.edition}
+            <br />
+            Confira a origem e as datas antes de interpretar diferenças. O arquivo não é autenticado.
           </span>
+          <ValueChanges
+            rows={rows}
+            source={baseline}
+            focus={(id) => {
+              update("cidade", id);
+              document.getElementById("municipal-detail")?.scrollIntoView({ block: "start" });
+            }}
+          />
           {!!plus.length && (
             <details>
               <summary>Entraram</summary>
@@ -279,7 +380,12 @@ function Results({
           hint={"de " + data.rows.length + " em " + c.uf}
           accent="#79ded0"
         />
-        <Stat label="População estimada" value={fmtInt(total("population"))} hint="IBGE · 2026" accent="#719dd7" />
+        <Stat
+          label="População estimada"
+          value={fmtInt(total("population"))}
+          hint="IBGE · 2026"
+          accent="#719dd7"
+        />
         <Stat
           label="Hospitais"
           value={fmtInt(total("hospitals"))}
@@ -297,7 +403,7 @@ function Results({
         <Empty>Nenhum município corresponde aos critérios. Ajuste o recorte.</Empty>
       ) : (
         <>
-          <div className="municipal-duo">
+          <div id="municipal-detail" className="municipal-duo">
             <Card title={measures[metric] + " · " + c.uf} extra={<Badge>IBGE + CNES</Badge>}>
               {geo ? (
                 <MunicipalMap
@@ -418,8 +524,8 @@ function Results({
             </Button>
           </div>
           <span className="small muted">
-            A busca filtra a lista. O mapa e os arquivos usam os {rows.length} municípios do recorte. O JSON guarda
-            os critérios e códigos para repetir a consulta.
+            A busca filtra a lista. O mapa e os arquivos usam os {rows.length} municípios do recorte. O JSON
+            guarda os critérios, códigos e contagens para repetir a consulta e comparar valores.
           </span>
           <div className="table-wrap">
             <table>
@@ -541,7 +647,8 @@ export default function Municipal() {
       setBaseline(input);
       setFailure("");
     } catch {
-      setFailure("Não foi possível abrir o recorte. Use um JSON municipal válido do Mirante.");
+      setBaseline(undefined);
+      setFailure("Não foi possível abrir o recorte. Confira o formato, os valores e o limite de 512 KB.");
     }
   }
   return (
@@ -628,12 +735,12 @@ export default function Municipal() {
               <a href="https://sidra.ibge.gov.br/tabela/6579" target="_blank" rel="noreferrer">
                 tabela 6579 do IBGE
               </a>
-              . As taxas usam a população estimada de 2026 e os cadastros ativos em abril. As taxas regionais são
-              calculadas pelos totais. Variação é a diferença percentual entre as duas estimativas.
+              . As taxas usam a população estimada de 2026 e os cadastros ativos em abril. As taxas regionais
+              são calculadas pelos totais. Variação é a diferença percentual entre as duas estimativas.
             </p>
             <p>
-              Hospitais dos tipos 05 e 07 e centros de saúde e UBS do tipo 02. CNES e malha simplificada de 2025
-              via{" "}
+              Hospitais dos tipos 05 e 07 e centros de saúde e UBS do tipo 02. CNES e malha simplificada de
+              2025 via{" "}
               <a
                 href="https://github.com/ipea/geobr_prep_data/releases/tag/v2.0.0"
                 target="_blank"

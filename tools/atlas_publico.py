@@ -30,11 +30,12 @@ def publish():
             target / (uf + ".geojson"),
         )
     save(target / "estados.json", dict(sorted(STATES.items())))
-    cities = territory("PA")["rows"]
+    cities = [row for row in territory("PA")["rows"] if row["hospitals"] == 0]
+    fields = ("population", "previous", "units", "general", "specialized", "basic")
     save(
         ROOT / "biblioteca/para-sem-hospitais.json",
         {
-            "format": "mirante.municipios/v1",
+            "format": "mirante.municipios/v2",
             "edition": EDITION,
             "criteria": {
                 "uf": "PA",
@@ -43,7 +44,8 @@ def publish():
                 "regra": "none",
                 "min": 0,
             },
-            "ids": sorted(row["id"] for row in cities if row["hospitals"] == 0),
+            "ids": sorted(row["id"] for row in cities),
+            "values": {row["id"]: {key: row[key] for key in fields} for row in cities},
         },
     )
 

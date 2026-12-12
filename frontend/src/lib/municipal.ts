@@ -122,26 +122,95 @@ export function asGeo(geo: Boundaries, rows: City[], edition: string) {
       .map((f) => ({ ...f, properties: { ...ids.get(f.properties.id), edition } })),
   });
 }
-export interface Snapshot {
-  format: "mirante.municipios/v1";
+const counts = {
+  population: "População de referência",
+  previous: "População anterior",
+  units: "Estabelecimentos",
+  general: "Hospitais gerais",
+  specialized: "Hospitais especializados",
+  basic: "Centros de saúde e UBS",
+};
+type Counts = Pick<City, keyof typeof counts>;
+const fields = Object.keys(counts) as (keyof Counts)[];
+type Values = Record<string, Counts>;
+export type Snapshot = {
   edition: string;
   criteria: Criteria;
   ids: string[];
+} & (
+  | { format: "mirante.municipios/v1"; values?: undefined }
+  | { format: "mirante.municipios/v2"; values: Values }
+);
+
+function validValues(values: unknown, ids: string[]): values is Values {
+  if (
+    !values ||
+    typeof values !== "object" ||
+    Array.isArray(values) ||
+    Object.keys(values).length !== ids.length
+  )
+    return false;
+  return ids.every((id) => {
+    const item = (values as Record<string, unknown>)[id];
+    if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+    const v = item as Counts;
+    return (
+      fields.every((k) => Number.isSafeInteger(v[k]) && v[k] >= 0 && v[k] <= 250000000) &&
+      v.previous > 0 &&
+      v.population > 0 &&
+      v.general + v.specialized + v.basic <= v.units
+    );
+  });
+}
+
+export function compareValues(rows: City[], values: Values) {
+  return rows.flatMap(({ id, name, ...city }) => {
+    const saved = values[id];
+    if (!saved) return [];
+    return fields
+      .filter((k) => saved[k] !== city[k])
+      .map((k) => ({
+        id,
+        name,
+        field: counts[k],
+        saved: saved[k],
+        current: city[k],
+        delta: city[k] - saved[k],
+      }));
+  });
+}
+
+export function differencesCSV(changes: ReturnType<typeof compareValues>) {
+  return (
+    "\uFEFF" +
+    [
+      "codigo_ibge;municipio;indicador;arquivo;referencia_local;diferenca",
+      ...changes.map((r) =>
+        [r.id, '"' + r.name.replace(/"/g, '""') + '"', r.field, r.saved, r.current, r.delta].join(";"),
+      ),
+    ].join("\r\n")
+  );
 }
 export function snapshot(data: Territory, c: Criteria, rows: City[]): Snapshot {
   return {
-    format: "mirante.municipios/v1",
+    format: "mirante.municipios/v2",
     edition: data.edition,
     criteria: c,
     ids: rows.map((r) => r.id).sort(),
+    values: Object.fromEntries(
+      rows.map(({ id, population, previous, units, general, specialized, basic }) => [
+        id,
+        { population, previous, units, general, specialized, basic },
+      ]),
+    ),
   };
 }
 export async function readSnapshot(file: File, states: Record<string, string>): Promise<Snapshot> {
-  if (file.size > 50000) throw new Error("O arquivo excede o limite de 50 KB.");
+  if (file.size > 512000) throw new Error("O arquivo excede o limite de 512 KB.");
   const data = JSON.parse(await file.text());
   const c = data?.criteria;
   if (
-    data?.format !== "mirante.municipios/v1" ||
+    (data?.format !== "mirante.municipios/v1" && data?.format !== "mirante.municipios/v2") ||
     !c ||
     typeof c.uf !== "string" ||
     !Object.hasOwn(states, c.uf) ||
@@ -162,11 +231,13 @@ export async function readSnapshot(file: File, states: Record<string, string>): 
     data.ids.some((id: unknown) => typeof id !== "string" || !/^\d{7}$/.test(id))
   )
     throw new Error("Recorte municipal inválido.");
-  return {
-    format: data.format,
+  const common = {
     edition: data.edition,
     criteria: { uf: c.uf, regiao: c.regiao, medida: c.medida, regra: c.regra, min: c.min },
     ids: data.ids,
   };
+  if (data.format === "mirante.municipios/v1") return { ...common, format: data.format };
+  if (!validValues(data.values, data.ids)) throw new Error("Valores municipais inválidos.");
+  return { ...common, format: data.format, values: data.values };
 }
 export const route = "/atlas/municipios";

@@ -227,4 +227,11 @@ def test_public_snapshot_matches_app():
             root / f"frontend/public/municipios/{uf}.geojson"
         ).read_bytes()
     example = json.loads((root / "biblioteca/para-sem-hospitais.json").read_bytes())
-    assert example["ids"] == sorted(r["id"] for r in territory("PA")["rows"] if r["hospitals"] == 0)
+    rows = [r for r in territory("PA")["rows"] if r["hospitals"] == 0]
+    assert example["format"] == "mirante.municipios/v2"
+    assert example["ids"] == sorted(r["id"] for r in rows)
+    assert set(example["ids"]) == set(example["values"])
+    for row in rows:
+        assert example["values"][row["id"]] == {
+            key: row[key] for key in ("population", "previous", "units", "general", "specialized", "basic")
+        }

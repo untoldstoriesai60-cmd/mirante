@@ -15,4 +15,4 @@ Para contribuir, envie um modelo em JSON pelo GitHub com descrição do problema
 
 ## Recorte do Atlas municipal
 
-Use [para-sem-hospitais.json](para-sem-hospitais.json) em **Atlas → Atlas municipal → Abrir recorte**. O arquivo guarda a regra, a edição de referência e os códigos dos 26 municípios do Pará sem hospital geral ou especializado no filtro do CNES de abril de 2026. Confira o [método](../docs/municipios.md) antes de interpretar o recorte.
+Use [para-sem-hospitais.json](para-sem-hospitais.json) em **Atlas → Atlas municipal → Abrir recorte**. O arquivo guarda a regra, a edição de referência, os códigos e as contagens dos 26 municípios do Pará sem hospital geral ou especializado no filtro do CNES de abril de 2026. Confira o [método](../docs/municipios.md) antes de interpretar o recorte.

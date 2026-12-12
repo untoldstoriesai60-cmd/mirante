@@ -68,6 +68,13 @@
   width: 18px;
   margin: 0;
 }
+.municipal-compare {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#municipal-detail {
+  scroll-margin-top: 80px;
+}
 .municipal-kpi,
 .municipal-compare {
   padding: 14px;

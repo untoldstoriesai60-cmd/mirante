@@ -491,6 +491,45 @@ def exercise_municipal(page):
     button("Limpar filtros").click()
     page.get_by_label("Abrir recorte municipal").set_input_files(saved.value.path())
     expect(page.get_by_text("0 entradas · 0 saídas", exact=False)).to_be_visible()
+    expect(page.get_by_text("Valores iguais nos municípios em comum.")).to_be_visible()
+    sample = json.loads(saved.value.path().read_bytes())
+    assert sample["format"] == "mirante.municipios/v2" and len(sample["values"]) == 26
+
+    def reopen():
+        page.get_by_label("Abrir recorte municipal").set_input_files(
+            {"name": "exemplo.json", "mimeType": "application/json", "buffer": json.dumps(sample).encode()}
+        )
+
+    code = sample["ids"][0]
+    sample["values"][code]["population"] += 10
+    sample["values"][code]["units"] += 1
+    reopen()
+    expect(page.get_by_text("1 município com valores diferentes")).to_be_visible()
+    table = page.get_by_role("table", name="Diferenças nos indicadores municipais")
+    expect(table.locator("tbody tr")).to_have_count(2)
+    with page.expect_download() as differences:
+        button("Baixar diferenças").click()
+    csv = differences.value.path().read_text(encoding="utf-8-sig").splitlines()
+    assert len(csv) == 3 and csv[1].startswith(code + ";") and csv[1].endswith(";-10")
+    assert csv[2].endswith(";-1")
+    page.set_viewport_size({"width": 390, "height": 844})
+    assert page.locator("main").evaluate("e => e.scrollWidth <= e.clientWidth")
+    table.get_by_role("button").first.click()
+    expect(page.get_by_text("IBGE " + code)).to_be_visible()
+    page.set_viewport_size({"width": 1440, "height": 1000})
+    sample["values"][code]["basic"] = -1
+    reopen()
+    expect(page.get_by_text("Não foi possível abrir o recorte.", exact=False)).to_be_visible()
+    expect(table).to_have_count(0)
+    del sample["values"][code]
+    reopen()
+    expect(page.get_by_text("Não foi possível abrir o recorte.", exact=False)).to_be_visible()
+    del sample["values"]
+    sample["format"] = "mirante.municipios/v1"
+    sample["ids"][0] = "1501402"
+    reopen()
+    expect(page.get_by_text("Arquivo v1", exact=False)).to_be_visible()
+    expect(page.get_by_text("1 entrada · 1 saída", exact=False)).to_be_visible()
     page.goto("/atlas/municipios?uf=PA&cidade=1501402")
     page.get_by_role("link", name="Criar ação", exact=True).click()
     page.get_by_label("Resultado esperado").fill("Verificar os cadastros da capital")
