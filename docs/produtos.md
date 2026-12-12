@@ -1,6 +1,6 @@
 # Produtos do Mirante
 
-O Mirante atende equipes que precisam conferir dados públicos brasileiros e registrar uma decisão. A página inicial apresenta quatro áreas com navegação própria. Clique no nome do produto para trocar de área. No celular, abra o menu no topo. O logotipo leva de volta ao início.
+O Mirante atende equipes que precisam conferir dados públicos brasileiros e registrar uma decisão. A página inicial apresenta cinco áreas com navegação própria. Clique no nome do produto para trocar de área. No celular, abra o menu no topo. O logotipo leva de volta ao início.
 
 | Produto | Entrada | Ferramentas |
 | --- | --- | --- |
@@ -8,10 +8,31 @@ O Mirante atende equipes que precisam conferir dados públicos brasileiros e reg
 | Núcleo | `/nucleo` | Data Hub, Centro de operações, plano de ação, soluções setoriais, contratações públicas, linhagem, ontologia, pipelines, aprovações, Analytics, painéis, monitores e aplicativos |
 | IA | `/ia` | Copilot, leitor de PDF, agentes e avaliação da busca de evidências |
 | Infra | `/infra` | Monitoramento, projetos, permissões e auditoria |
+| Defesa | `/defesa` | [Oficina de apoio civil](defesa.md), importação de premissas, histórico e revisão de exercícios por projeto |
 
-Um único backend e um único banco atendem as quatro áreas. A sessão é compartilhada. A separação de acesso continua nos [papéis e permissões de projeto](seguranca.md). Uma pessoa com acesso a um indicador global pode consultar sua origem, mas só vê os painéis e pipelines que já tem permissão para abrir.
+Um único backend e um único banco atendem as cinco áreas. A sessão é compartilhada. A separação de acesso continua nos [papéis e permissões de projeto](seguranca.md). Uma pessoa com acesso a um indicador global pode consultar sua origem, mas só vê os painéis e pipelines que já tem permissão para abrir.
 
 O [guia de monitoramento](monitoramento.md) acompanha uma consulta ao PNCP da primeira leitura à revisão de um alerta. Inclui comparação por data e hora, pesquisa em editais e um aplicativo de equipe.
+
+## População no globo 3D
+
+No **Atlas → Globo 3D**, abra `/geo/3d?uf=SP&ano=2026`. Clique em uma UF ou selecione seu nome no painel. No celular, toque no ano no canto superior esquerdo para abrir os detalhes. A cor dourada destaca a seleção. As demais cores indicam faixas de população absoluta. Os controles abaixo do globo reproduzem as estimativas na ordem de publicação. A URL guarda a UF e o ano. [Assista à demonstração](https://mirante-gilt.vercel.app/assets/video/atlas-populacao.mp4).
+
+A fonte é a [tabela 6579 do IBGE](https://sidra.ibge.gov.br/tabela/6579), variável 9324, em pessoas. A cópia inclui 22 edições para as 27 UFs de 2001 a 2026. Em 2007, 2010, 2022 e 2023 não há estimativa nessa tabela. Cada barra ocupa uma posição por edição, sem preencher os anos ausentes. O painel mostra a diferença para a **edição anterior disponível** e a variação percentual desde 2001. Uma revisão metodológica pode afetar essas diferenças. A soma das UFs compõe o total exibido para o país.
+
+**Baixar série CSV** inclui a UF, o ano, sua população e a soma das UFs. **Municípios** abre a edição municipal de 2026, mesmo ao selecionar um ano anterior no globo. A aba **Cadastros e eventos** (`/geo/3d?modo=atual`) mantém os intervalos próprios das coletas recentes.
+
+O modo População usa as texturas Natural Earth II do CesiumJS e as divisas aproximadas do [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) instaladas com a aplicação. As divisas são fixas e servem para visualização. Em navegadores sem WebGL, use o seletor de UF, as barras e o CSV.
+
+Para reproduzir a cópia a partir da raiz do repositório, com o ambiente de desenvolvimento instalado, execute os comandos abaixo.
+
+```sh
+curl --fail --location 'https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/all/variaveis/9324?localidades=N3%5Ball%5D' --output /tmp/ibge-6579.json
+backend/.venv/bin/python tools/populacao_uf.py /tmp/ibge-6579.json
+make test-backend
+```
+
+O conversor confere a edição e o total de 2026. Se o IBGE revisar os números ou publicar uma edição, confira as fontes e atualize em conjunto o conversor, os testes e as referências municipais.
 
 ## De uma evidência ao plano de ação
 

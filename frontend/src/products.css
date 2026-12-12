@@ -186,3 +186,22 @@
 @media (max-width: 760px) {
   .saved-territories select { width: 100%; max-width: 100%; }
 }
+
+[data-product="defesa"] { --brand: #7ce4d0; }
+.product-card[data-product="defesa"] { grid-column: 1 / -1; }
+@media (min-width: 761px) {
+  .product-card[data-product="defesa"] { min-height: 168px; padding: 21px 2.7%; }
+  .product-card[data-product="defesa"] h2 { margin: 10px 0 5px; font-size: 32px; }
+  .product-card[data-product="defesa"] .product-copy { width: 69%; }
+  .product-card[data-product="defesa"] p { max-width: 615px; }
+  .product-card[data-product="defesa"] .product-art { width: 29%; right: 3%; }
+}
+.defense-room { margin:0 auto; width:100%; max-width:1160px; min-width:0 }
+.defense-room .table-wrap { overflow:auto; }
+.defense-room .summary-row { padding:14px; background:var(--panel); border-radius:10px; border:1px solid var(--border); }
+.defense-room summary { cursor:pointer; padding:4px; }
+.defense-room .digest { font-family:monospace; color:var(--muted); overflow-wrap:anywhere; }
+.defense-room .row > * { min-width:0; max-width:100%; }
+.defense-room select {max-width:100%}
+.defense-room .card {min-width:0}
+.defense-room .notes {font-size:13px; color:var(--brand)}

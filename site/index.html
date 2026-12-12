@@ -32,6 +32,7 @@
       <a href="#inicio">Início</a>
       <a href="#solucoes">Soluções</a>
       <a href="#simular">Simulador</a>
+      <a href="#globo">Globo 3D</a>
       <a href="#dados">Dados</a>
       <a href="#modulos">Produtos</a>
       <a href="#telas">Telas</a>
@@ -52,7 +53,8 @@
         <p>Instale no seu computador, confira a origem dos dados e crie ferramentas para sua equipe. O código é aberto e a IA local é opcional.</p>
         <div class="actions">
           <a class="btn btn-solid" href="atlas/">Explorar o Atlas municipal</a>
-          <a class="btn btn-line" href="#simular">Experimentar o simulador ↓</a>
+          <a class="btn btn-line" href="#globo">Ver o globo em ação</a>
+          <a class="btn btn-line" href="defesa/">Abrir oficina offline</a>
           <a class="btn btn-line" href="#instalar">Como instalar</a>
         </div>
         <p class="meta">Apache-2.0 &nbsp;·&nbsp; versão alfa &nbsp;·&nbsp; instalação local &nbsp;·&nbsp; 7&nbsp;setores</p>
@@ -133,16 +135,25 @@
         </div>
       </div>
       <div class="body"><a href="https://github.com/untoldstoriesai60-cmd/mirante/blob/main/docs/solucoes.md#cálculo-do-cenário">Conferir o cálculo e suas limitações</a>
+        <p>Como pode faltar material no terceiro dia e sobrar no sétimo? Na <a href="defesa/">oficina humanitária do Mirante Defesa</a>, altere a data de uma entrega de kits em um abrigo fictício e compare os resultados. Baixe o exercício para usar sem internet.</p>
         <p>Em um exercício de acolhimento civil, <a href="acolhimento/">simule sete dias de demanda por vagas em um abrigo temporário</a> e leve as premissas para o Núcleo.</p>
       </div>
     </section>
 
-    <section class="sec shot" aria-label="Tela principal">
+    <section id="globo" class="sec shot" aria-labelledby="titulo-globo">
       <span class="num">04</span>
+      <div class="body">
+        <h2 id="titulo-globo">A população do Brasil em 22 edições do IBGE</h2>
+        <p>No Globo 3D do Atlas, escolha um estado, percorra as estimativas de 2001 a 2026 e baixe a série em CSV. A linha do tempo pula os anos ausentes na <a href="https://sidra.ibge.gov.br/tabela/6579">tabela 6579 do IBGE</a>.</p>
+      </div>
       <figure class="body wide">
-        <video src="assets/video/demo.mp4" poster="assets/video/poster.jpg" width="1440" height="900" controls muted playsinline preload="none" aria-label="Demonstração de 84 segundos do Mirante com dados reais: Command Center, mapa de queimadas, globo 3D, grafo de conhecimento, simulação de cenários e Copilot com IA local."></video>
-        <figcaption>Nesta demonstração de uma versão anterior, veja indicadores do Banco Central, 13 mil focos de calor do INPE, o caminho do Mato Grosso ao porto de Santos no grafo, uma simulação de Selic e dólar, e o Copilot respondendo com IA local.</figcaption>
+        <video src="assets/video/atlas-populacao.mp4" poster="assets/img/mirante-populacao.png" width="1440" height="950" controls muted playsinline preload="none" aria-label="Globo do Mirante Atlas com a população de São Paulo ao longo dos anos, seleção do Pará e abertura do mapa de municípios."></video>
+        <figcaption>Em 21 segundos, acompanhe a série de São Paulo, selecione o Pará no globo e veja os municípios da edição de 2026. Gravação da instalação local com cortes, sem áudio.</figcaption>
       </figure>
+      <div class="body">
+        <a href="atlas/?uf=SP&amp;cidade=3536505">Explorar Paulínia no Atlas municipal</a> &nbsp;·&nbsp;
+        <a href="assets/video/demo.mp4">Vídeo geral da versão anterior (84 s)</a>
+      </div>
     </section>
 
     <section id="dados" class="sec">
@@ -175,17 +186,18 @@
     <section id="modulos" class="sec">
       <span class="num">06</span>
       <div class="body">
-        <h2>Quatro produtos, uma instalação</h2>
+        <h2>Cinco produtos, uma instalação</h2>
         <p>Escolha uma área ao entrar no Mirante. Você pode partir do mapa, conferir os dados de um indicador e examinar as fontes usadas pelo Copilot com o mesmo login.</p>
       </div>
       <div class="body wide">
         <table class="mods">
           <thead><tr><th scope="col">Produto</th><th scope="col">O que você pode fazer</th><th scope="col">Entrada</th></tr></thead>
           <tbody>
-            <tr><td>Mirante Atlas</td><td>Comparar a rede de saúde municipal, investigar casos, cadastrar ativos, filtrar a linha do tempo e explorar relações no grafo.</td><td>/atlas</td></tr>
+            <tr><td>Mirante Atlas</td><td>Explorar a população no globo, comparar a rede de saúde municipal, investigar casos, cadastrar ativos e consultar o grafo.</td><td>/atlas</td></tr>
             <tr><td>Mirante Núcleo</td><td>Transformar alertas em ações com prazo e responsável, criar aplicativos, acompanhar compras públicas e simular a capacidade de unidades em sete setores.</td><td>/nucleo</td></tr>
             <tr><td>Mirante IA</td><td>Consultar o Copilot, conferir trechos de PDFs e avaliar a busca de evidências.</td><td>/ia</td></tr>
             <tr><td>Mirante Infra</td><td>Monitorar a fila e os serviços, definir permissões por projeto e consultar o histórico de auditoria.</td><td>/infra</td></tr>
+            <tr><td>Mirante Defesa</td><td><a href="defesa/">Simular a distribuição de kits de higiene</a> em um abrigo fictício e, na instalação local, registrar e revisar os exercícios.</td><td>/defesa</td></tr>
           </tbody>
         </table>
         <p><a href="https://github.com/untoldstoriesai60-cmd/mirante/blob/main/docs/produtos.md">Guia dos produtos e próximas funcionalidades</a></p>
@@ -202,7 +214,7 @@
         <figure><a href="assets/img/mirante-centro.png"><img class="current" src="assets/img/mirante-centro.png" width="1440" height="1000" loading="lazy" alt="Painel com um caso em aberto, uma unidade em déficit e um informe de plantão fictício em Belém."></a><figcaption>Centro de operações<span>informes, comentários e revisão humana no Núcleo</span></figcaption></figure>
         <figure><a href="assets/img/mirante-ontologia.png"><img class="current" src="assets/img/mirante-ontologia.png" width="1440" height="1060" loading="lazy" alt="Editor visual de um tipo de usina com campos, formatos e ações de análise."></a><figcaption>Ontologia<span>tipos, propriedades e ações no catálogo</span></figcaption></figure>
         <figure><a href="assets/img/mirante-gemeos.png"><img class="current" src="assets/img/mirante-gemeos.png" width="1440" height="1060" loading="lazy" alt="Simulação de 14 dias com capacidade e demanda por dia."></a><figcaption>Gêmeos digitais<span>capacidade, demanda e cenários de uma unidade</span></figcaption></figure>
-        <figure><img src="assets/img/produtos.png" width="1366" height="864" loading="lazy" alt="Seletor do Mirante com Atlas, Núcleo, IA e Infra."><figcaption>Áreas de trabalho<span>escolha de produto e atalhos</span></figcaption></figure>
+        <figure><img src="assets/img/produtos.png" width="1366" height="1050" loading="lazy" alt="Seletor do Mirante com Atlas, Núcleo, IA, Infra e Defesa."><figcaption>Áreas de trabalho<span>escolha de produto e atalhos</span></figcaption></figure>
         <figure><img src="assets/img/linhagem.png" width="1366" height="864" loading="lazy" alt="Diagrama da origem do IPCA do IBGE e dos usos da série em um painel e um pipeline de exemplo."><figcaption>Núcleo<span>linhagem de um indicador do IBGE</span></figcaption></figure>
         <figure><img src="assets/img/geo.webp" width="1440" height="900" loading="lazy" alt="Mapa com focos de calor, usinas, portos, sismos e corredores logísticos."><figcaption>Geo Intelligence<span>focos de calor, usinas, portos e corredores</span></figcaption></figure>
         <figure><img src="assets/img/graph.webp" width="1440" height="900" loading="lazy" alt="Grafo de conhecimento com regiões, estados, portos e órgãos, e console Cypher."><figcaption>Knowledge Graph<span>centralidade, rotas e Cypher</span></figcaption></figure>

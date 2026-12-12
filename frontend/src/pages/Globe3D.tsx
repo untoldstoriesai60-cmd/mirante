@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import PopulationGlobe from "./PopulationGlobe";
 import "cesium/Build/Cesium/Widgets/widgets.css";
 import { api } from "../lib/api";
 import { ErrorBox, Loading } from "../components/ui";
@@ -8,8 +9,15 @@ import { LOCAL_MAPS } from "../lib/auth";
 
 type FC = GeoJSON.FeatureCollection<GeoJSON.Point>;
 
-/** Globo 3D com CesiumJS usando imagens do OpenStreetMap (sem Cesium ion, sem token). */
 export default function Globe3D() {
+  const [params] = useSearchParams();
+  return params.get("modo") === "atual" ? <CurrentGlobe /> : <PopulationGlobe />;
+}
+
+function CurrentGlobe() {
+  const [params] = useSearchParams();
+  const population = new URLSearchParams(params);
+  population.delete("modo");
   const el = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string>();
   const [ready, setReady] = useState(false);
@@ -99,8 +107,9 @@ export default function Globe3D() {
       <div style={{ position: "relative", height: "calc(100vh - 56px)" }}>
         <div ref={el} style={{ position: "absolute", inset: 0 }} />
         <div className="map-panel">
-          <strong>Globo 3D (CesiumJS)</strong>
-          <span className="muted small">Colunas amarelas: usinas (altura ∝ potência). Roxo: sismos 30 dias. Laranja: focos de calor 48 h.</span>
+          <strong>Globo 3D · Cadastros e eventos</strong>
+          <Link to={{ pathname: "/geo/3d", search: population.toString() }}>Abrir histórico da população</Link>
+          <span className="muted small">Usinas em amarelo, sismos de 30 dias em roxo e focos de calor de 48 horas em laranja.</span>
           <span className="muted small">Divisas aproximadas · Natural Earth</span>
           <ErrorBox error={error} />
           {!ready && !error && <Loading label="Carregando globo…" />}

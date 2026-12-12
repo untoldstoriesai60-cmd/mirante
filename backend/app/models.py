@@ -403,3 +403,23 @@ class WorkItem(Base):
     history: Mapped[list] = mapped_column(JSON, deferred=True)
     version: Mapped[int] = mapped_column(default=1)
     __mapper_args__ = {"version_id_col": version}
+
+
+class ReliefExercise(Base):
+    """Rodada de treinamento isolada dos indicadores operacionais."""
+
+    __tablename__ = "project_relief_exercises"
+    __table_args__ = (
+        UniqueConstraint("project_id", "fingerprint", name="uq_relief_project_hash"),
+        Index("ix_relief_project_id", "project_id", "id"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"))
+    fingerprint: Mapped[str] = mapped_column(String(64))
+    assumptions: Mapped[dict] = mapped_column(JSON)
+    result: Mapped[dict] = mapped_column(JSON)
+    author: Mapped[str] = mapped_column(String(160))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    review: Mapped[dict | None] = mapped_column(JSON)
+    version: Mapped[int] = mapped_column(default=1)
+    __mapper_args__ = {"version_id_col": version}

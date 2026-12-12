@@ -1,0 +1,74 @@
+.population-globe {
+  position:relative;height:100%;min-height:540px;isolation:isolate;background:#030609;
+  --frost:rgba(14,23,33,.94);--edge:#324454;--faint:#9db4c9;--bright:#ebeef3;
+  color:var(--bright);font-size:13px;font-variant-numeric:tabular-nums;container: earth / inline-size;
+}
+.atlas-sphere {position:absolute;inset:0;overflow:hidden}
+.population-globe .cesium-viewer-bottom {left:auto;right:10px;bottom:1px;}
+.globe-surface, .population-globe .sphere-home {
+  position:absolute;z-index:2;background:var(--frost);backdrop-filter:blur(9px);border:1px solid var(--edge);
+  box-shadow:0 8px 35px #0005;border-radius:9px; color:var(--bright);
+}
+.population-globe button, .globe-tools a {
+  border:0;background:transparent;font:inherit;color:var(--faint);cursor:pointer;padding:7px 10px;border-radius:5px;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:0;
+}
+.population-globe button:disabled{opacity:.45; cursor:default}
+.population-globe a:hover {text-decoration:none;color:white}
+.population-globe button:enabled:hover,.globe-tools a:hover{color:white;background:#24354a}
+.population-globe button[aria-pressed=true],.globe-tools a[aria-current=page]{color:#a2e1ff;background:#17394b}
+.population-globe .sphere-home {right:16px; top:15px; border:1px solid var(--edge);background:var(--frost);padding:11px;}
+.sphere-message{position:absolute;top:45%;left:50%;transform:translateX(-20%);max-width:290px;color:#dfedf5;}
+.globe-tools {top:14px;left:16px;padding:4px;display:flex;align-items:center;gap:3px;}
+.globe-detail {left:16px;top:68px;width:242px;max-height:calc(100% - 253px);padding:14px 16px;overflow:auto}
+.globe-detail .globe-toggle {justify-content:space-between;width:100%;padding:0;color:#93c9e1;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.globe-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.globe-detail h2 {margin:14px 0 3px;font-size:18px;letter-spacing:-.025em}
+.globe-detail strong {display:block;font-size:27px;color:#ffc16d;font-weight:520;letter-spacing:-.04em}
+.globe-detail>span,.globe-time small,.globe-timebar span {color:var(--faint);font-size:12px}
+.globe-detail select{width:100%;min-width:0;margin-top:13px;border-color:var(--edge);background:#202f3c;font-size:13px}
+.globe-detail dl{margin:16px 0;border-top:1px solid var(--edge);padding:9px 0;border-bottom:1px solid var(--edge)}
+.globe-detail dl div{display:flex;align-items:center;justify-content:space-between;padding:4px 0}
+.globe-detail dt{color:var(--faint)}
+.globe-detail dd{margin:0}
+.globe-key {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:17px;font-size:12px}
+.globe-key i {display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}
+.globe-detail a, .globe-timebar a{color:#a0d7f6}
+.globe-detail .globe-csv{display:flex;width:100%;border:1px solid #43566a;color:#dae9f3;margin:12px 0}
+.globe-detail .globe-credit{font-size:10.5px;}
+.globe-time{bottom:26px;left:16px;right:16px;padding:11px 16px;}
+.globe-timebar,.globe-timebar>div{display:flex;justify-content:space-between;align-items:center;gap:7px}
+.globe-timebar a{display:inline-flex;gap:4px;align-items:center}
+.globe-timebar b{font-weight:600;font-size:15px; color:#ffc16d}
+.globe-timebar button{border:1px solid var(--edge);padding:6px 9px}
+.globe-timebar .globe-play{background:#24556f;color:#d4f4ff}
+.globe-years{display:grid;height:46px;margin:10px 0 23px;gap:3px}
+.globe-years button{width:100%;height:100%;border-radius:0;padding:0;position:relative;align-items:flex-end;}
+.globe-years button i{width:100%;background:linear-gradient(#418ba2,#28556f);border-top:2px solid #74b8c3}
+.globe-years button[aria-pressed=true] i{background:#b97c36;border-color:#ffcd83}
+.globe-years span{position:absolute;top:calc(100% + 3px);font-size:11px}
+.globe-years button[aria-pressed=true] span{color:#ffcd83}
+@container earth (max-width:880px){
+  .globe-years button:nth-child(even):not(:last-child) span {visibility:hidden}
+  .globe-detail {width:205px;padding:10px;}
+  .globe-key{font-size:11px;gap:4px}
+  .globe-timebar span{display:none}
+}
+@container earth (max-width:600px){
+  .population-globe .sphere-home {right:6px; top:8px; padding:9px}
+  .globe-tools {left:6px;top:7px;font-size:11.5px;}
+  .globe-tools button,.globe-tools a{padding:5px 7px}
+  .globe-detail {left:6px;top:52px;padding:9px 12px;width:202px;max-height:calc(100% - 230px)}
+  .globe-detail h2{font-size:14px;margin:6px 0 1px}
+  .globe-detail strong {font-size:20px}
+  .globe-time {left:6px;right:6px;font-size:11px;padding:8px 10px}
+  .globe-years button:not(:nth-child(5n+1)):not(:last-child) span,.globe-years button:nth-child(21) span {display:none}
+  .globe-years button:nth-child(5n+1) span {visibility:visible!important}
+  .globe-years span {font-size:10px}
+  .globe-timebar b {font-size:12px}
+  .globe-timebar button {padding:6px}
+  .globe-timebar,.globe-timebar>div {gap:4px}
+  .globe-time small {font-size:10.5px}
+  .globe-years {height:36px; margin:8px 4px 20px; gap:2px}
+  .sphere-message{top:49%;transform:translateX(-50%);width:80%}
+}

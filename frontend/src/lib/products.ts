@@ -1,11 +1,11 @@
 import {
-  ListChecks, MapPinned, Boxes, AppWindow, BellRing, Building2, FileSearch, Activity, BarChart3, Bot, BrainCircuit, ChartNoAxesGantt, CircleCheckBig, Compass, Cpu, Database,
+  HandHeart, ClipboardList, PackageOpen, ListChecks, MapPinned, Boxes, AppWindow, BellRing, Building2, FileSearch, Activity, BarChart3, Bot, BrainCircuit, ChartNoAxesGantt, CircleCheckBig, Compass, Cpu, Database,
   FlaskConical, Globe, Globe2, Landmark, LayoutDashboard, LibraryBig, Network, PanelsTopLeft, Search,
   Shapes, ShieldCheck, Sparkles, Split, Workflow, type LucideIcon,
 } from "lucide-react";
 
 export interface Product {
-  id: "atlas" | "nucleo" | "ia" | "infra";
+  id: "atlas" | "nucleo" | "ia" | "infra" | "defesa";
   name: string;
   category: string;
   description: string;
@@ -56,6 +56,12 @@ export const products: Product[] = [
     items: [
       { path: "/infra", name: "Monitoramento", icon: Activity },
       { path: "/governance", name: "Governance", icon: ShieldCheck },
+    ] },
+  { id: "defesa", name: "Defesa", category: "Apoio humanitário", icon: HandHeart,
+    description: "Treine a distribuição de kits de higiene em abrigos fictícios e revise os resultados com outra equipe.",
+    items: [
+      { path: "/defesa", name: "Oficina humanitária", icon: PackageOpen },
+      { path: "/defesa/rodadas", name: "Rodadas e revisões", icon: ClipboardList },
     ] },
 ];
 

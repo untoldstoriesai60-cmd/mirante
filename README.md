@@ -14,7 +14,7 @@ O Mirante reúne num só lugar dados públicos reais (IBGE, Banco Central, INPE,
 
 ---
 
-## Quatro produtos, uma instalação
+## Cinco produtos, uma instalação
 
 Abra o Mirante em `/` e escolha uma área. Para trocar de produto, use o nome no menu lateral ou o menu superior no celular. O login e os dados são compartilhados.
 
@@ -24,14 +24,17 @@ Abra o Mirante em `/` e escolha uma área. Para trocar de produto, use o nome no
 | **Núcleo** | `/nucleo` | Analisar contratações públicas por município, monitorar mudanças e montar aplicativos, painéis e automações. |
 | **IA** | `/ia` | Localizar trechos em PDFs, consultar o Copilot, configurar agentes e testar evidências. |
 | **Infra** | `/infra` | Verificar a saúde da instalação, conferir filas, gerenciar acessos e consultar auditoria. |
+| **Defesa** | `/defesa` | Praticar a distribuição de kits de higiene em abrigos fictícios e revisar as rodadas por projeto. |
 
 ![Seletor de produtos do Mirante](site/assets/img/produtos.png)
 
-Veja o [guia dos quatro produtos e a pesquisa de funcionalidades](docs/produtos.md) e o [exemplo integrado com dados fictícios do Pará](docs/operacoes.md).
+Veja o [guia dos cinco produtos e a pesquisa de funcionalidades](docs/produtos.md) e o [exemplo integrado com dados fictícios do Pará](docs/operacoes.md).
 
 **Experimente sem instalar.** Abra o [Atlas municipal de saúde](https://mirante-gilt.vercel.app/atlas/). Compare os municípios brasileiros com suas regiões em um mapa interativo. Baixe um recorte para repetir a análise no Mirante local, conferir entradas, saídas e mudanças nas contagens e atribuir a revisão a um responsável. O [guia de metodologia](docs/municipios.md) cobre as fontes, limitações e o fluxo de trabalho.
 
-**Treinamento em proteção e defesa civil.** Faça o [exercício de capacidade de abrigos](https://mirante-gilt.vercel.app/acolhimento/) com dados fictícios. Baixe as premissas e [reproduza a simulação no Núcleo](docs/acolhimento.md).
+**Brasil em 3D.** Em Atlas → Globo 3D, explore as 22 edições da série de estimativas do IBGE de 2001 a 2026. Escolha uma UF, reproduza a linha do tempo e baixe a série. [Ver demonstração](https://mirante-gilt.vercel.app/assets/video/atlas-populacao.mp4) · [Fontes e limites](docs/produtos.md#população-no-globo-3d).
+
+**Treinamento em proteção e defesa civil.** Abra a [oficina humanitária do Mirante Defesa](https://mirante-gilt.vercel.app/defesa/) e baixe a versão offline. O [roteiro de sete dias](docs/defesa.md) explica como conferir o saldo e revisar o exercício com outra pessoa. Faça também o [exercício de capacidade de abrigos](https://mirante-gilt.vercel.app/acolhimento/) com dados fictícios. Baixe as premissas e [reproduza a simulação no Núcleo](docs/acolhimento.md).
 
 **Coordene um plantão em Belém.** Em **Núcleo → Centro de operações** (`/nucleo/operacoes`), reúna os casos, alertas, aprovações e déficits de um projeto. O [guia de uso no setor público](docs/governo.md) explica como testar informes restritos, revisão de minutas, demonstração offline e restauração de cópias.
 
@@ -56,7 +59,7 @@ Veja o [guia dos quatro produtos e a pesquisa de funcionalidades](docs/produtos.
 | **Leitor de PDF** | Busca no navegador e análise opcional com citação verificável | PDF.js, Ollama |
 | **Painéis** | Painéis pessoais ou compartilhados por projeto com gráficos, casos, exposição, coletas e aprovações | React, ECharts |
 | **Geo Intelligence** | Mapa das 27 UFs com ativos, corredores e eventos. Exportação das camadas em GeoJSON | MapLibre GL JS, Natural Earth e OpenStreetMap |
-| **Globo 3D** | As mesmas camadas num globo 3D, sem token Cesium ion | CesiumJS + OSM |
+| **Globo 3D** | Histórico da população por UF, cadastros e eventos recentes | CesiumJS + Natural Earth, IBGE e OSM opcional |
 | **Knowledge Graph** | Rede de relacionamentos, métricas (centralidade, pontes), caminho mínimo e console **Cypher** | Cytoscape.js, NetworkX, Apache AGE |
 | **AI Copilot** | Perguntas sobre registros locais com citações clicáveis, histórico da série e acesso às coletas | Ollama + Qwen |
 | **Agent Studio** | Agentes configuráveis que usam 11 ferramentas (busca, grafo, séries, risco, cenários, SQL) | LangGraph + tool calling do Ollama |
@@ -249,7 +252,7 @@ O que está verificado:
 - O Chromium validou a criação de tipos, relações e extensões, o mapa do Pará, o histórico de uma ação e a simulação guardada em um aplicativo de teste.
 - Em uma coleta real de 10/09/2026, o PNCP devolveu 8.375 publicações em 17 páginas. A classificação resultou em 8.296 despesas e 79 receitas. Para 15/06/2026, o arquivo mensal do INPE forneceu 3.473 focos. Dados públicos podem receber retificações.
 - Em dezembro de 2026, a fila consultou as APIs reais do IBGE/SIDRA, Siconfi e BrasilAPI. Foram registradas 12 observações de IPCA, 5.570 códigos municipais distintos no Siconfi e 14 feriados nacionais para 2026.
-- O teste no Chromium passa pelo seletor, pelas quatro áreas, pela linhagem, pelo teste de busca do Copilot, pelos cadastros, monitores, aplicativos e leitor de PDF e pela navegação móvel.
+- O teste no Chromium passa pelo seletor, pelas cinco áreas, pela linhagem, pelo teste de busca do Copilot, pelos cadastros, monitores, aplicativos e leitor de PDF e pela navegação móvel.
 - A importação consultou uma tabela de teste real do PostgreSQL em modo de leitura. A suíte cobre CSV, Excel, SQLite, API JSON simulada, controle de acesso, versões e retomada de pipelines.
 - Em validações anteriores do projeto, foram consultadas as APIs reais de IBGE (municípios e população), Banco Central, INPE, ANEEL, USGS, NASA EONET e Banco Mundial.
 - A imagem da aplicação foi compilada com Docker e executada com SQLite. A triagem foi exercitada no Chromium, da abertura ao encerramento e à exportação. Os fluxos de simulações, SQL, grafo/Cypher, ações da ontologia e Copilot também têm verificações anteriores no navegador.

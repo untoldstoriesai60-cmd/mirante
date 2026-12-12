@@ -4,7 +4,7 @@ O Mirante é um monólito modular: uma API FastAPI que concentra o motor de onto
 
 ## Áreas de trabalho
 
-O seletor em `/` leva a Atlas, Núcleo, IA e Infra. As rotas e telas carregadas sob demanda ficam em `frontend/src/App.tsx`. O catálogo visual e os atalhos estão em `frontend/src/lib/products.ts`. O mesmo componente de navegação resolve o produto a partir da rota, inclusive ao abrir um link direto. Os endereços antigos de coletas e Copilot funcionam e `/?project=ID` encaminha para o Atlas.
+O seletor em `/` leva a Atlas, Núcleo, IA, Infra e Defesa. As rotas e telas carregadas sob demanda ficam em `frontend/src/App.tsx`. O catálogo visual e os atalhos estão em `frontend/src/lib/products.ts`. O mesmo componente de navegação resolve o produto a partir da rota, inclusive ao abrir um link direto. Os endereços antigos de coletas e Copilot funcionam e `/?project=ID` encaminha para o Atlas.
 
 As consultas complementares ficam em `backend/app/api/workspaces.py`. O monitoramento usa a thread do worker desta API. A linhagem aplica as permissões do projeto e a visibilidade dos painéis pessoais. A avaliação chama a mesma busca do Copilot sem enviar as respostas esperadas ao mecanismo de busca. Consulte [produtos e limites](produtos.md).
 

@@ -36,6 +36,15 @@ function Artwork({ id }: { id: Product["id"] }) {
       </g>)}
       {[19, 88, 157].map((x) => <path key={x} d={`M${x} ${x === 88 ? 84 : 50}v68`} opacity=".6" strokeDasharray="2 3" />)}
     </>}
+    {id === "defesa" && <>
+      <path d="M9 94l79-40 79 40-79 40z M9 100l79 40 79-40 M9 107l79 40 79-40" opacity=".38" />
+      {[[88,93],[53,110],[123,110],[88,128],[88,78]].map(([x,y]) =>
+        <g key={x + "-" + y} transform={`translate(${x} ${y})`} strokeWidth="1.05">
+          <path d="M0 0l-31-16v-32l31-16 31 16v32Z" fill="#1c3038" />
+          <path d="M-31-48 0-32l31-16M0-32V0M-19-54l31 16v10l7-4v-10l-31-16z" />
+          <path d="M-25-30l18 9M-25-25l10 5" opacity=".75"/>
+        </g>)}
+    </>}
     {id === "ia" && range(34).map((i) => <ellipse key={i} cx="88" cy="88" rx="33" ry="72"
       transform={`rotate(${i * 5.294} 88 88)`} strokeWidth=".8" opacity={.4 + .5 * Math.cos(i / 11) ** 2} />)}
     {id === "infra" && range(22).map((i) => {

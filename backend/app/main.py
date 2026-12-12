@@ -14,6 +14,7 @@ from .api import (
     cases,
     center,
     core,
+    defense,
     imports,
     intel,
     operations,
@@ -59,6 +60,7 @@ def create_app() -> FastAPI:
     app.include_router(intel.router)
     app.include_router(cases.router)
     app.include_router(center.router)
+    app.include_router(defense.router)
     app.include_router(imports.router)
     app.include_router(operations.router)
     app.include_router(plans.router)
