@@ -12,14 +12,19 @@ class Settings(BaseSettings):
     app_name: str = "Mirante"
     database_url: str = "postgresql+psycopg://mirante:mirante@localhost:5432/mirante"
 
-    # Edição da instalação (docs/comercial.md): completa, governo, defesa ou empresas.
+    # Edição da instalação (docs/comercial.md): completa, governo, defesa, empresas, saude_publica ou hospitais.
     edicao: str = "completa"
     # Nome do cliente desta instalação, exibido em Infra → Monitoramento.
     cliente: str = ""
     # Produtos ligados, separados por vírgula. Vazio usa os produtos da edição.
     produtos: str = ""
-    # Módulos desligados, separados por vírgula: cop, abrigos, exercicios, prontidao, precos.
+    # Módulos desligados, separados por vírgula: cop, abrigos, exercicios, prontidao, precos, hospital, rede_saude.
     modulos_desligados: str = ""
+    # Saúde (docs/hospitais.md): chave para pseudonimizar identificadores de pacientes e cifrar nomes em repouso.
+    # Vazia, o Mirante gera uma chave e a guarda no próprio banco, o que só serve para avaliação.
+    saude_chave: SecretStr = SecretStr("")
+    # Horas sem confirmação no prontuário até uma ação do hospital virar divergência.
+    saude_conciliacao_horas: int = 6
 
     # IA local (Ollama)
     ollama_url: str = "http://localhost:11434"

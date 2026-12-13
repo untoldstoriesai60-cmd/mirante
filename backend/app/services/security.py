@@ -44,6 +44,8 @@ DEFAULT_MARKINGS = [
     ("DADOS_PESSOAIS", "Dados pessoais", "LGPD, art. 5º, I. A leitura exige finalidade e base legal registradas.",
      "controle", 0, "#6d28d9", True),
     ("DADOS_SENSIVEIS", "Dados pessoais sensíveis", "LGPD, art. 5º, II, e art. 11.", "controle", 0, "#9d174d", True),
+    ("DADOS_SAUDE", "Dados de saúde de pacientes", "LGPD, art. 11, e sigilo profissional. Só para a equipe que "
+     "presta o cuidado ou faz a gestão do leito.", "controle", 0, "#be123c", True),
     ("SIGILO_FISCAL", "Sigilo fiscal", "Código Tributário Nacional, art. 198.", "controle", 0, "#0f766e", True),
     ("INVESTIGACAO", "Investigação", "Apuração em curso. Compartilhar só com a equipe designada.", "controle", 0,
      "#1d4ed8", True),
@@ -63,6 +65,7 @@ PURPOSES = {
     "prevencao_lavagem": "Prevenção à lavagem de dinheiro e ao financiamento do terrorismo",
     "protecao_credito": "Análise e proteção do crédito",
     "execucao_contrato": "Execução de contrato com o titular",
+    "tutela_saude": "Tutela da saúde: assistência, gestão de leitos e regulação",
 }
 
 LEGAL_BASES = {
@@ -71,28 +74,39 @@ LEGAL_BASES = {
     "lgpd_7_vi": "LGPD, art. 7º, VI: exercício regular de direitos em processo",
     "lgpd_7_vii": "LGPD, art. 7º, VII: proteção da vida ou da incolumidade física",
     "lgpd_11_ii_a": "LGPD, art. 11, II, a: dado sensível para obrigação legal",
+    "lgpd_11_ii_e": "LGPD, art. 11, II, e: dado sensível para proteção da vida ou da incolumidade física",
     "lgpd_23": "LGPD, art. 23: tratamento pelo poder público em suas atribuições legais",
     "lgpd_4_iii": "LGPD, art. 4º, III: segurança pública, defesa nacional ou investigação penal",
     "lgpd_7_par3": "LGPD, art. 7º, §§ 3º e 4º: dado tornado público, com finalidade compatível",
     "lgpd_7_v": "LGPD, art. 7º, V: execução de contrato do qual o titular seja parte",
     "lgpd_7_ix": "LGPD, art. 7º, IX: legítimo interesse do controlador ou de terceiro",
     "lgpd_7_x": "LGPD, art. 7º, X: proteção do crédito",
+    "lgpd_11_ii_f": "LGPD, art. 11, II, f: tutela da saúde por profissionais, serviços de saúde ou autoridade sanitária",
 }
 
 # Finalidades e bases por segmento da instalação (services/edition.py). Pessoa de direito privado não usa
 # as bases próprias do poder público (art. 7º, III, e art. 23) nem a exceção do art. 4º, III (art. 4º, § 2º).
 SEGMENT_PURPOSES = {
     "governo": ("politica_publica", "controle_externo", "investigacao", "seguranca_publica", "defesa_nacional",
-                "defesa_civil", "processo", "atendimento_titular"),
+                "defesa_civil", "tutela_saude", "processo", "atendimento_titular"),
     "empresas": ("integridade_terceiros", "prevencao_lavagem", "protecao_credito", "execucao_contrato",
-                 "processo", "atendimento_titular"),
+                 "tutela_saude", "processo", "atendimento_titular"),
 }
 SEGMENT_BASES = {
-    "governo": ("lgpd_7_ii", "lgpd_7_iii", "lgpd_7_vi", "lgpd_7_vii", "lgpd_11_ii_a", "lgpd_23", "lgpd_4_iii",
-                "lgpd_7_par3"),
+    "governo": ("lgpd_7_ii", "lgpd_7_iii", "lgpd_7_vi", "lgpd_7_vii", "lgpd_11_ii_a", "lgpd_11_ii_e", "lgpd_11_ii_f",
+                "lgpd_23", "lgpd_4_iii", "lgpd_7_par3"),
     "empresas": ("lgpd_7_ii", "lgpd_7_v", "lgpd_7_vi", "lgpd_7_vii", "lgpd_7_ix", "lgpd_7_x", "lgpd_11_ii_a",
-                 "lgpd_7_par3"),
+                 "lgpd_11_ii_e", "lgpd_11_ii_f", "lgpd_7_par3"),
 }
+# Bases aceitas para cada controle de dado sensível: dado sensível só se trata pelas hipóteses do art. 11 (ou pela
+# exceção do art. 4º, III). Dado de saúde de paciente segue o art. 11, II, f, quando quem acessa presta o cuidado ou
+# faz a gestão do serviço, e as alíneas a (obrigação legal) e e (proteção da vida).
+SENSITIVE_BASES = {
+    "DADOS_SENSIVEIS": {"lgpd_11_ii_a", "lgpd_11_ii_e", "lgpd_11_ii_f", "lgpd_4_iii"},
+    "DADOS_SAUDE": {"lgpd_11_ii_f", "lgpd_11_ii_a", "lgpd_11_ii_e"},
+}
+# Finalidades aceitas para cada controle (as demais seguem as regras gerais).
+CONTROL_PURPOSES = {"DADOS_SAUDE": {"tutela_saude", "atendimento_titular", "processo"}}
 
 
 def purposes() -> dict[str, str]:
@@ -228,10 +242,15 @@ def active_checkpoints(db: Session, username: str) -> dict[str, Checkpoint]:
 
 def checkpoint_required(markings: list[str], cat: dict[str, Marking]) -> HTTPException:
     m = markings[0]
+    allowed_purposes, allowed_bases = purposes(), legal_bases()
+    if m in CONTROL_PURPOSES:
+        allowed_purposes = {k: v for k, v in allowed_purposes.items() if k in CONTROL_PURPOSES[m]}
+    if m in SENSITIVE_BASES:
+        allowed_bases = {k: v for k, v in allowed_bases.items() if k in SENSITIVE_BASES[m]}
     return HTTPException(428, {
         "checkpoint": m, "label": cat[m].label,
         "message": f"Registre a finalidade e a base legal para acessar dados marcados como {cat[m].label}.",
-        "purposes": purposes(), "legal_bases": legal_bases(),
+        "purposes": allowed_purposes, "legal_bases": allowed_bases,
     })
 
 
@@ -318,8 +337,14 @@ def open_checkpoint(db: Session, user: User, marking: str, purpose: str, legal_b
         raise HTTPException(422, "Escolha uma finalidade e uma base legal da lista desta instalação.")
     if (legal_basis == "lgpd_4_iii") != (purpose in EXCEPTION_PURPOSES):
         raise HTTPException(422, "A exceção do art. 4º, III, cobre apenas segurança pública, defesa e investigação.")
-    if marking == "DADOS_SENSIVEIS" and legal_basis not in {"lgpd_11_ii_a", "lgpd_4_iii", "lgpd_7_vii"}:
+    if marking == "DADOS_SENSIVEIS" and legal_basis not in SENSITIVE_BASES[marking]:
         raise HTTPException(422, "Dados sensíveis exigem base do art. 11 ou a exceção do art. 4º, III.")
+    if marking == "DADOS_SAUDE" and legal_basis not in SENSITIVE_BASES[marking]:
+        raise HTTPException(422, "Dados de saúde de pacientes exigem a base do art. 11, II, f (tutela da saúde), "
+                                 "a (obrigação legal) ou e (proteção da vida).")
+    if marking in CONTROL_PURPOSES and purpose not in CONTROL_PURPOSES[marking]:
+        raise HTTPException(422, "Dados de saúde de pacientes só podem ser abertos para tutela da saúde, atendimento "
+                                 "ao titular ou processo.")
     if len(justification.strip()) < 20:
         raise HTTPException(422, "Descreva a justificativa com pelo menos 20 caracteres.")
     hours = max(1, min(hours, MAX_CHECKPOINT_HOURS))

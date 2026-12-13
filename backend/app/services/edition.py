@@ -25,6 +25,7 @@ PRODUCTS = {
     "ia": "IA",
     "infra": "Infra",
     "defesa": "Defesa",
+    "saude": "Saúde",
 }
 
 GOV = frozenset({"governo"})
@@ -62,6 +63,13 @@ MODULES: tuple[Module, ...] = (
     Module("precos", "Pesquisa de preços", "nucleo", ("/nucleo/precos", "/ia/laboratorio"),
            (r"^/api/projects/[^/]+/research(/|$)",), GOV,
            "Pesquisa de preços para contratações públicas (IN SEGES/ME nº 65/2021)."),
+    Module("hospital", "Operação hospitalar", "saude",
+           ("/saude", "/saude/leitos", "/saude/alocacao", "/saude/altas", "/saude/cirurgias", "/saude/escala",
+            "/saude/integracao"),
+           (r"^/api/hospital(/|$)",), ALL,
+           "Central de leitos, alocação, regulação, altas, centro cirúrgico, escala de enfermagem e integração HL7."),
+    Module("rede_saude", "Rede de saúde", "saude", ("/saude/rede",), (r"^/api/saude-rede(/|$)",), ALL,
+           "Visão agregada de vários hospitais, sem dados de pacientes, para secretarias e redes."),
 )
 MODULE_BY_KEY = {m.key: m for m in MODULES}
 
@@ -80,10 +88,14 @@ EDITIONS: dict[str, Edition] = {e.key: e for e in (
             "Todos os produtos ligados, para avaliação e desenvolvimento."),
     Edition("governo", "Governo", "governo", ("atlas", "nucleo", "ia", "infra"),
             "Prefeituras, estados, órgãos de controle e de política pública."),
-    Edition("defesa", "Defesa e defesa civil", "governo", tuple(PRODUCTS),
+    Edition("defesa", "Defesa e defesa civil", "governo", ("atlas", "nucleo", "ia", "infra", "defesa"),
             "Governo com o produto Defesa: quadro operacional, abrigos, exercícios e prontidão."),
     Edition("empresas", "Empresas", "empresas", ("atlas", "nucleo", "ia", "infra"),
             "Integração de dados, investigação de terceiros, risco territorial e IA para empresas."),
+    Edition("saude_publica", "Saúde pública", "governo", ("atlas", "nucleo", "ia", "infra", "saude"),
+            "Secretarias de saúde e hospitais da administração pública: operação hospitalar e visão da rede."),
+    Edition("hospitais", "Hospitais privados e filantrópicos", "empresas", ("nucleo", "ia", "infra", "saude"),
+            "Hospitais de direito privado, inclusive os filantrópicos que atendem o SUS."),
 )}
 
 

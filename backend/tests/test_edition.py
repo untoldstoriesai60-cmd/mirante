@@ -18,7 +18,7 @@ def setup(monkeypatch):
 def test_complete_edition_is_the_default(client):
     data = client.get("/api/instalacao").json()
     assert data["edicao"] == "completa" and data["segmento"] == "governo"
-    assert data["produtos"] == ["atlas", "nucleo", "ia", "infra", "defesa"]
+    assert data["produtos"] == ["atlas", "nucleo", "ia", "infra", "defesa", "saude"]
     assert all(m["ligado"] for m in data["modulos"]) and data["telas_desligadas"] == []
     assert client.get("/api/cop/camadas").status_code == 200
 
@@ -66,7 +66,8 @@ def test_defense_edition_with_a_module_switched_off(client, setup):
     setup("defesa", modulos_desligados="cop")
     data = client.get("/api/instalacao").json()
     on = {m["chave"]: m["ligado"] for m in data["modulos"]}
-    assert on == {"cop": False, "abrigos": True, "exercicios": True, "prontidao": True, "precos": True}
+    assert on == {"cop": False, "abrigos": True, "exercicios": True, "prontidao": True, "precos": True,
+                  "hospital": False, "rede_saude": False}
     assert client.get("/api/cop/camadas").status_code == 403
     assert client.get("/api/projects/1/relief-exercises").status_code != 403
 
