@@ -157,6 +157,7 @@ export interface SceneOverlay {
   geometry: Area["geometry"];
   bbox: Area["bbox"];
   scene: Scene;
+  dismiss: () => void;
 }
 
 export interface ObsRequest {

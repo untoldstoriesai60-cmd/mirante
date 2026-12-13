@@ -247,6 +247,7 @@ export default function Cop() {
           const picked = v.scene.pick(e.position) as { id?: CesiumNS.Entity } | undefined;
           const raw = picked?.id instanceof Cs.Entity ? picked.id.id : "";
           const [kind, rest] = raw.split("|");
+          if (kind === "cobertura") return;
           const id = (rest ?? "").split("#")[0];
           const map: Record<string, NonNullable<Selection>["kind"]> = {
             trk: "track", trl: "track", sat: "sat", area: "area", evt: "event", rota: "route",
@@ -861,7 +862,12 @@ export default function Cop() {
         )}
       </aside>
 
-      <aside className={`cop-right ${rightOpen ? "" : "closed"}`} aria-label="Seleção, alertas e rotas">
+      {coverage && !leftOpen && (
+        <button className="cop-tool cop-scenes-return" onClick={coverage.dismiss}>
+          <ChevronLeft size={15} /> Voltar às cenas
+        </button>
+      )}
+      <aside className={`cop-right ${rightOpen ? "" : "closed"}${coverage ? " preview" : ""}`} aria-label="Seleção, alertas e rotas">
         {rightOpen ? (
           <RightPanel ctx={ctx} tab={rightTab} setTab={setRightTab} onClose={() => setRightOpen(false)} />
         ) : (

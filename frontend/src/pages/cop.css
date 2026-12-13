@@ -165,4 +165,13 @@
 .cop-scene-legend div span:nth-child(4)::before { background: white; }
 .cop-scene-legend div span:nth-child(5)::before { background: #f0964a; }
 .cop-scene-legend small { color: var(--c-muted); }
+.cop-scenes-return { display: none; }
 @media (max-width: 1280px) { .cop-scene-legend { width: min(340px, 90%); font-size: 11px; } }
+@media (max-width: 760px) {
+  /* Manter a lista montada preserva o filtro e a rolagem ao voltar do mapa. */
+  .cop-right.preview { visibility: hidden; }
+  .cop-scenes-return {
+    display: inline-flex; position: absolute; right: 10px; bottom: 150px; z-index: 4;
+    background: var(--c-panel); border: 1px solid var(--c-border); padding: 10px 12px;
+  }
+}

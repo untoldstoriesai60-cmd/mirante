@@ -213,7 +213,7 @@ function SceneList({ scenes, area, ctx, busy, measure }: {
   const bbox = area?.bbox;
   const footprint = mapped?.recorte ?? (mapped?.cobertura === 100 ? area?.geometry : undefined);
   useEffect(() => {
-    if (mapped && bbox && footprint) showCoverage({ bbox, geometry: footprint, scene: mapped });
+    if (mapped && bbox && footprint) showCoverage({ bbox, geometry: footprint, scene: mapped, dismiss: () => setSelected("") });
     return () => showCoverage();
   }, [mapped, bbox, footprint, showCoverage]);
 

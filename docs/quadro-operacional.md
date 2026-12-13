@@ -129,7 +129,7 @@ Escolha a **cobertura mínima** da área (padrão de 90%) e o máximo de **nuven
 
 O catálogo STAC do INPE reúne Sentinel-1 e 2, CBERS-4 e 4A, Amazônia-1 e Landsat. O Mirante consulta até dez páginas de 100 itens e avisa se o resultado ficou parcial. Cada combinação de coleção e identificador aparece uma vez.
 
-- **Ver no globo** destaca a interseção entre a cena e a área. A cobertura usa a área da interseção dividida pela área total, em projeção equivalente EPSG:6933. Um bloco parcial pode complementar outro.
+- **Ver no globo** destaca a interseção entre a cena e a área. No celular, use **Voltar às cenas** para retomar a lista com os mesmos filtros. A cobertura usa a área da interseção dividida pela área total, em projeção equivalente EPSG:6933. Um bloco parcial pode complementar outro.
 - **Medir nuvens** está disponível para analistas em imagens Sentinel-2 L2A com máscara SCL no INPE. O servidor baixa a máscara sob demanda, verifica o SHA-256 quando disponível e processa o recorte em memória. O download está limitado a 16 MiB e há até duas medições simultâneas por processo.
 - A medição conta nuvens e cirros (classes 8, 9 e 10) entre os pixels com dados no recorte. A classe 0 fica fora da conta. A sombra (3) aparece à parte. O percentual de área com dados estima a fração do polígono com pixels classificados. Uma pequena diferença em relação à cobertura geométrica é normal.
 - Após medir, **Ver no globo** exibe uma prévia da classificação. A medição usa a grade original de 20 m. A classe água inclui rios e lagos permanentes e não permite concluir, por si só, que houve inundação.
