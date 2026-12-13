@@ -32,7 +32,7 @@ def markings(db: Session = Depends(get_db), user: User = Depends(current_user)):
         d["granted"] = clr.can_see([m.key], cat)
         d["objects"] = sum(n for k, n in counts.items() if k and m.key in k.split("|"))
         out.append(d)
-    return {"markings": out, "purposes": security.PURPOSES, "legal_bases": security.LEGAL_BASES,
+    return {"markings": out, "purposes": security.purposes(), "legal_bases": security.legal_bases(),
             "me": {"username": user.username, "level": clr.level, "controls": sorted(clr.controls),
                    "unrestricted": clr.unrestricted}}
 

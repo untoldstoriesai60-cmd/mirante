@@ -9,7 +9,7 @@ from sqlalchemy import select
 
 from ..config import get_settings
 from ..models import IngestionRun
-from . import coleta, cop, environment, exercise
+from . import coleta, cop, edition, environment, exercise
 
 log = logging.getLogger(__name__)
 _next: dict[str, float] = {}
@@ -28,6 +28,8 @@ def step() -> None:
     from .ingest import ACTIVE, enqueue
 
     s = get_settings()
+    if not edition.current().module_on("cop"):
+        return
     with SessionLocal() as db:
         if _due("exercicio", 5):
             exercise.tick(db)

@@ -12,6 +12,15 @@ class Settings(BaseSettings):
     app_name: str = "Mirante"
     database_url: str = "postgresql+psycopg://mirante:mirante@localhost:5432/mirante"
 
+    # Edição da instalação (docs/comercial.md): completa, governo, defesa ou empresas.
+    edicao: str = "completa"
+    # Nome do cliente desta instalação, exibido em Infra → Monitoramento.
+    cliente: str = ""
+    # Produtos ligados, separados por vírgula. Vazio usa os produtos da edição.
+    produtos: str = ""
+    # Módulos desligados, separados por vírgula: cop, abrigos, exercicios, prontidao, precos.
+    modulos_desligados: str = ""
+
     # IA local (Ollama)
     ollama_url: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5:7b"

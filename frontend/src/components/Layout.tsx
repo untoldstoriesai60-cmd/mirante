@@ -4,9 +4,10 @@ import { ChevronRight, ChevronDown, Grid2X2, LogOut, Menu, Search, X } from "luc
 import { api } from "../lib/api";
 import { AUTH_ENABLED, logout } from "../lib/auth";
 import { useAsync } from "../lib/hooks";
-import { activeItem, products, type Product } from "../lib/products";
+import { activeItem, type Product } from "../lib/products";
+import { blockedBy, useInstallation, visibleProducts } from "../lib/installation";
 import type { Status } from "../lib/types";
-import { ErrorBox } from "./ui";
+import { ErrorBox, Loading } from "./ui";
 import CheckpointDialog from "./CheckpointDialog";
 
 const roleNames: Record<string, string> = { admin: "Administrador", analyst: "Analista", viewer: "Leitor" };
@@ -41,7 +42,7 @@ function Navigation({ product }: { product: Product }) {
   );
 }
 
-function Switcher({ product, mobile = false }: { product: Product; mobile?: boolean }) {
+function Switcher({ product, list, mobile = false }: { product: Product; list: Product[]; mobile?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const location = useLocation();
   useEffect(() => {
@@ -77,7 +78,7 @@ function Switcher({ product, mobile = false }: { product: Product; mobile?: bool
           {mobile && <Navigation product={product} />}
           <div>
             <div className="nav-title">Trocar produto</div>
-            {products.map((p) => (
+            {list.map((p) => (
               <Link key={p.id} className="product-pick" data-product={p.id} to={p.items[0].path}>
                 <p.icon size={21} />
                 <div>
@@ -100,7 +101,10 @@ function Switcher({ product, mobile = false }: { product: Product; mobile?: bool
 export default function Layout() {
   const nav = useNavigate();
   const { pathname } = useLocation();
-  const product = products.find((p) => activeItem(p, pathname));
+  const { data: inst, done } = useInstallation();
+  const list = visibleProducts(inst);
+  const product = list.find((p) => activeItem(p, pathname));
+  const blocked = blockedBy(inst, pathname);
   const main = useRef<HTMLElement>(null);
   const [q, setQ] = useState("");
   const search = useRef<HTMLInputElement>(null);
@@ -143,7 +147,7 @@ export default function Layout() {
       {product && (
         <aside className="sidebar">
           <Brand />
-          <Switcher product={product} />
+          <Switcher product={product} list={list} />
           <Navigation product={product} />
           <div className="sidebar-foot">
             <Link className="nav-item" to="/">
@@ -154,7 +158,7 @@ export default function Layout() {
       )}
       <div className="main">
         <header className="topbar">
-          {product ? <Switcher product={product} mobile /> : <Brand />}
+          {product ? <Switcher product={product} list={list} mobile /> : <Brand />}
           <form onSubmit={submit} className="search-box" role="search">
             <Search size={16} />
             <input
@@ -193,7 +197,20 @@ export default function Layout() {
         </header>
         <main ref={main} className="content">
           <ErrorBox error={me.error} />
-          <Outlet context={me.data?.roles ?? []} />
+          {!done ? (
+            <Loading />
+          ) : blocked ? (
+            <div className="page">
+              <h1>{blocked} não faz parte desta instalação</h1>
+              <p className="muted">
+                A edição {inst?.edicao_nome} não inclui esta área. Quem administra a instalação pode ligá-la na
+                configuração do servidor.
+              </p>
+              <Link to="/">Voltar aos produtos</Link>
+            </div>
+          ) : (
+            <Outlet context={me.data?.roles ?? []} />
+          )}
         </main>
         <CheckpointDialog />
       </div>

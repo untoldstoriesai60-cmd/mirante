@@ -59,6 +59,10 @@ PURPOSES = {
     "defesa_civil": "Proteção e defesa civil, tutela da vida",
     "processo": "Exercício regular de direitos em processo",
     "atendimento_titular": "Atendimento a pedido do titular",
+    "integridade_terceiros": "Integridade e due diligence de terceiros",
+    "prevencao_lavagem": "Prevenção à lavagem de dinheiro e ao financiamento do terrorismo",
+    "protecao_credito": "Análise e proteção do crédito",
+    "execucao_contrato": "Execução de contrato com o titular",
 }
 
 LEGAL_BASES = {
@@ -70,7 +74,37 @@ LEGAL_BASES = {
     "lgpd_23": "LGPD, art. 23: tratamento pelo poder público em suas atribuições legais",
     "lgpd_4_iii": "LGPD, art. 4º, III: segurança pública, defesa nacional ou investigação penal",
     "lgpd_7_par3": "LGPD, art. 7º, §§ 3º e 4º: dado tornado público, com finalidade compatível",
+    "lgpd_7_v": "LGPD, art. 7º, V: execução de contrato do qual o titular seja parte",
+    "lgpd_7_ix": "LGPD, art. 7º, IX: legítimo interesse do controlador ou de terceiro",
+    "lgpd_7_x": "LGPD, art. 7º, X: proteção do crédito",
 }
+
+# Finalidades e bases por segmento da instalação (services/edition.py). Pessoa de direito privado não usa
+# as bases próprias do poder público (art. 7º, III, e art. 23) nem a exceção do art. 4º, III (art. 4º, § 2º).
+SEGMENT_PURPOSES = {
+    "governo": ("politica_publica", "controle_externo", "investigacao", "seguranca_publica", "defesa_nacional",
+                "defesa_civil", "processo", "atendimento_titular"),
+    "empresas": ("integridade_terceiros", "prevencao_lavagem", "protecao_credito", "execucao_contrato",
+                 "processo", "atendimento_titular"),
+}
+SEGMENT_BASES = {
+    "governo": ("lgpd_7_ii", "lgpd_7_iii", "lgpd_7_vi", "lgpd_7_vii", "lgpd_11_ii_a", "lgpd_23", "lgpd_4_iii",
+                "lgpd_7_par3"),
+    "empresas": ("lgpd_7_ii", "lgpd_7_v", "lgpd_7_vi", "lgpd_7_vii", "lgpd_7_ix", "lgpd_7_x", "lgpd_11_ii_a",
+                 "lgpd_7_par3"),
+}
+
+
+def purposes() -> dict[str, str]:
+    """Finalidades aceitas nesta instalação."""
+    from .edition import current
+    return {k: PURPOSES[k] for k in SEGMENT_PURPOSES[current().segment]}
+
+
+def legal_bases() -> dict[str, str]:
+    """Bases legais aceitas nesta instalação."""
+    from .edition import current
+    return {k: LEGAL_BASES[k] for k in SEGMENT_BASES[current().segment]}
 
 # Finalidades de segurança pública e defesa só com a exceção do art. 4º, III, e vice-versa.
 EXCEPTION_PURPOSES = {"seguranca_publica", "defesa_nacional", "investigacao"}
@@ -197,7 +231,7 @@ def checkpoint_required(markings: list[str], cat: dict[str, Marking]) -> HTTPExc
     return HTTPException(428, {
         "checkpoint": m, "label": cat[m].label,
         "message": f"Registre a finalidade e a base legal para acessar dados marcados como {cat[m].label}.",
-        "purposes": PURPOSES, "legal_bases": LEGAL_BASES,
+        "purposes": purposes(), "legal_bases": legal_bases(),
     })
 
 
@@ -277,8 +311,11 @@ def open_checkpoint(db: Session, user: User, marking: str, purpose: str, legal_b
         raise HTTPException(422, "Esta marcação não exige checkpoint.")
     if not clearance(db, user).can_see([marking], cat):
         raise HTTPException(403, "Você não tem habilitação para esta marcação.")
-    if purpose not in PURPOSES or legal_basis not in LEGAL_BASES:
-        raise HTTPException(422, "Escolha uma finalidade e uma base legal da lista.")
+    if legal_basis == "lgpd_4_iii" and legal_basis not in legal_bases():
+        raise HTTPException(422, "A exceção do art. 4º, III, não vale para pessoa de direito privado "
+                                 "(LGPD, art. 4º, § 2º).")
+    if purpose not in purposes() or legal_basis not in legal_bases():
+        raise HTTPException(422, "Escolha uma finalidade e uma base legal da lista desta instalação.")
     if (legal_basis == "lgpd_4_iii") != (purpose in EXCEPTION_PURPOSES):
         raise HTTPException(422, "A exceção do art. 4º, III, cobre apenas segurança pública, defesa e investigação.")
     if marking == "DADOS_SENSIVEIS" and legal_basis not in {"lgpd_11_ii_a", "lgpd_4_iii", "lgpd_7_vii"}:

@@ -23,10 +23,16 @@ from ..models import (
     SourceRecord,
     utcnow,
 )
-from ..services import copilot, incidents, provenance
+from ..services import copilot, edition, incidents, provenance
 from ..services.territory import STATES, EventScope
 
 router = APIRouter(prefix="/api", dependencies=[Depends(require("viewer"))])
+
+
+@router.get("/instalacao")
+def installation():
+    """Edição, segmento, produtos e módulos desta instalação."""
+    return edition.current().describe()
 
 
 @router.get("/platform/overview")

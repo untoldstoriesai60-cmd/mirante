@@ -12,7 +12,8 @@ import {
 import { api } from "../lib/api";
 import { useAsync, useCanAnalyze } from "../lib/hooks";
 import { fmtInt, fmtDateTime } from "../lib/format";
-import { products, type Overview } from "../lib/products";
+import type { Overview } from "../lib/products";
+import { useInstallation, visibleProducts } from "../lib/installation";
 import type { Projects } from "../lib/cases";
 import { ErrorBox, Loading } from "../components/ui";
 
@@ -20,6 +21,7 @@ export default function Portal() {
   const stats = useAsync(() => api.get<Overview>("/platform/overview"), [], 60000);
   const access = useAsync(() => api.get<Projects>("/projects"));
   const analyst = useCanAnalyze();
+  const { data: inst } = useInstallation();
   return (
     <div className="portal">
       <header>
@@ -28,7 +30,7 @@ export default function Portal() {
       <div className="directory">
         <div>
           <nav className="product-list" aria-label="Produtos">
-            {products.map((p) => (
+            {visibleProducts(inst).map((p) => (
               <Link key={p.id} to={p.items[0].path} aria-label={`Abrir ${p.name}`}>
                 <p.icon size={24} strokeWidth={1.6} />
                 <div>

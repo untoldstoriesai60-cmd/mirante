@@ -4,13 +4,29 @@ import { api } from "../lib/api";
 import { fmtDateTime, fmtInt } from "../lib/format";
 import { useAsync } from "../lib/hooks";
 import type { Connector, Status } from "../lib/types";
-import type { Overview } from "../lib/products";
+import { products, type Overview } from "../lib/products";
+import { useInstallation } from "../lib/installation";
 import { Badge, Button, Card, Empty, ErrorBox, Loading, Page, Stat } from "../components/ui";
 
 function Service({ name, label, ok }: { name: string; label: string; ok?: boolean }) {
   return <div className="list-item wrap">
     <span>{name}</span><Badge color={ok == null ? "#aaa" : ok ? "#4ade80" : "#fbbf24"}>{label}</Badge>
   </div>;
+}
+
+function InstallationCard() {
+  const { data: inst } = useInstallation();
+  if (!inst) return null;
+  const names = Object.fromEntries(products.map((p) => [p.id, p.name]));
+  return <Card title="Instalação" extra={<Badge>{inst.segmento_nome}</Badge>}>
+    <Service name="Edição" label={inst.edicao_nome} />
+    {inst.cliente && <Service name="Cliente" label={inst.cliente} />}
+    <Service name="Produtos" label={inst.produtos.map((p) => names[p] ?? p).join(", ")} />
+    {inst.modulos.map((m) => <Service key={m.chave} name={`${names[m.produto] ?? m.produto} · ${m.nome}`}
+      label={m.ligado ? "Ligado" : m.segmentos.includes(inst.segmento) ? "Desligado" : "Só para governo"} ok={m.ligado || undefined} />)}
+    <p className="small muted">{inst.edicao_descricao} A edição é definida na configuração do servidor
+      (MIRANTE_EDICAO, MIRANTE_PRODUTOS e MIRANTE_MODULOS_DESLIGADOS). Rotas de módulos desligados respondem 403.</p>
+  </Card>;
 }
 
 export default function Monitoring() {
@@ -77,6 +93,7 @@ export default function Monitoring() {
         </details>}
         <Link to="/data">Ver todas as fontes</Link>
       </Card>
+      <InstallationCard />
     </div>
   </Page>;
 }

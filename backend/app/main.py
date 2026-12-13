@@ -7,7 +7,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .api import (
@@ -35,7 +35,7 @@ from .auth import AuditMiddleware
 from .config import get_settings
 from .db import SessionLocal, init_db
 from .seed.loader import seed_all
-from .services import ingest
+from .services import edition, ingest
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -53,6 +53,7 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     s = get_settings()
+    edition.current()  # recusa a partida com edição, produto ou módulo desconhecido
     app = FastAPI(
         title="Mirante API",
         version="0.1.0",
@@ -61,6 +62,18 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
     app.add_middleware(AuditMiddleware)
+
+    @app.middleware("http")
+    async def edition_gate(request, call_next):
+        """Rotas de módulos fora da edição desta instalação respondem 403, antes de qualquer outra regra."""
+        path = request.url.path
+        if path.startswith("/api/"):
+            blocked = edition.current().blocked_module(path)
+            if blocked:
+                return JSONResponse({"detail": f"O módulo {blocked.name} não faz parte desta instalação."},
+                                    status_code=403)
+        return await call_next(request)
+
     app.add_middleware(CORSMiddleware, allow_origins=s.cors_origins, allow_credentials=True,
                        allow_methods=["*"], allow_headers=["*"])
     app.include_router(core.router)
