@@ -143,7 +143,7 @@ export default function Cop() {
   const [is2D, setIs2D] = useState(false);
   const [leftOpen, setLeftOpen] = useState(() => window.innerWidth > 760);
   const [rightOpen, setRightOpen] = useState(true);
-  const [rightTab, setRightTab] = useState<"selecao" | "alertas" | "rotas">("alertas");
+  const [rightTab, setRightTab] = useState<"selecao" | "alertas" | "rotas" | "coleta">("alertas");
   const [cursor, setCursor] = useState<LonLat>();
   const [filter, setFilter] = useState<string | null>(null);
 
@@ -406,6 +406,13 @@ export default function Cop() {
   }, [live, playing, speed]);
 
   const goLive = useCallback(() => { setPlaying(false); setLive(true); setT(Date.now()); }, []);
+  // Leva a linha do tempo a um instante, inclusive futuro (posição prevista dos satélites numa passagem).
+  const seek = useCallback((ms: number) => {
+    setPlaying(false);
+    setLive(false);
+    setAnchor(Math.max(Date.now(), ms + 1_800_000));
+    setT(ms);
+  }, []);
   const goHistory = useCallback(() => {
     const now = Date.now();
     setAnchor(now);
@@ -785,7 +792,7 @@ export default function Cop() {
     setNotice, plannedAt,
     reload: { areas: loadAreas, routes: loadRoutes, alerts: loadAlerts, state: loadState, events: loadEvents },
     startRoute: () => setTool("route"),
-    setAlerts,
+    setAlerts, seek,
   };
 
   return (
@@ -840,7 +847,7 @@ export default function Cop() {
       <div className="cop-timeline">
         <div className="cop-clock">
           {fmtTime(t, false)}
-          <small>{new Date(t).toLocaleDateString("pt-BR")} · {live ? "ao vivo" : "histórico"}</small>
+          <small>{new Date(t).toLocaleDateString("pt-BR")} · {live ? "ao vivo" : t > Date.now() + 60_000 ? "previsão de órbitas" : "histórico"}</small>
         </div>
         <div className="cop-row">
           <button className={`cop-live btn btn-sm ${live ? "" : "off"}`} onClick={goLive} title="Ver o mais recente (L)">

@@ -52,6 +52,9 @@ class Settings(BaseSettings):
     seed_on_startup: bool = True
     ingest_worker: bool = True
     local_maps: bool = False
+    # Catálogo STAC das cenas entregues aos pedidos de observação e intervalo da conferência automática (0 desliga).
+    stac_url: str = "https://data.inpe.br/bdc/stac/v1"
+    observation_check_minutes: int = 180
 
     # Endereços e credenciais ficam no servidor. A interface recebe apenas os nomes.
     import_apis: dict[str, str] = {}

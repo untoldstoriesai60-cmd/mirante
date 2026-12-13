@@ -205,7 +205,8 @@ _reg(ConnectorInfo(
     "celestrak_satelites", "CelesTrak — Órbitas de satélites", "CelesTrak",
     "Elementos orbitais (GP/OMM) de Amazonia-1, CBERS, SGDC, Landsat, Sentinel, Terra, Aqua, VIIRS e ISS.",
     "https://celestrak.org/NORAD/documentation/gp-data-formats.php", "Dados públicos (CelesTrak)", "tempo_real",
-    params={"catnr": "Números NORAD separados por vírgula (opcional)"}, schedule_hint="a cada 6 horas"),
+    params={"catnr": "Números NORAD separados por vírgula (opcional)",
+            "nomes": "Famílias pelo nome, ex.: SENTINEL-1, SENTINEL-2 (opcional)"}, schedule_hint="a cada 6 horas"),
     tempo_real.celestrak_satelites)
 _reg(ConnectorInfo(
     "deter", "INPE — Alertas DETER", "INPE / TerraBrasilis",

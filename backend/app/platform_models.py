@@ -364,9 +364,34 @@ class Route(Base):
     __mapper_args__ = {"version_id_col": version}
 
 
+class ObservationRequest(Base):
+    """Pedido de observação de uma área: pergunta, plano de passagens úteis e cenas entregues pelos catálogos."""
+
+    __tablename__ = "observation_requests"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    area_id: Mapped[int] = mapped_column(ForeignKey("areas_of_interest.id"), index=True)
+    question: Mapped[str] = mapped_column(String(24))
+    priority: Mapped[str] = mapped_column(String(10), default="rotina")  # rotina | urgente
+    window_hours: Mapped[int] = mapped_column(default=72)
+    max_cloud: Mapped[float] = mapped_column(Float, default=60)
+    status: Mapped[str] = mapped_column(String(12), default="planejado")
+    note: Mapped[str] = mapped_column(String(1000), default="")
+    plan: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    deliveries: Mapped[list[dict]] = mapped_column(JSON, default=list)
+    markings: Mapped[list[str]] = mapped_column(JSON, default=list)
+    history: Mapped[list] = mapped_column(JSON, default=list)
+    created_by: Mapped[str] = mapped_column(String(120))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    version: Mapped[int] = mapped_column(default=1)
+    __mapper_args__ = {"version_id_col": version}
+
+
 __all__ = [
     "Marking", "MarkingGrant", "Checkpoint", "PersonalDataAccess", "RetentionPolicy", "Identifier",
     "ResolutionCandidate", "Dataset", "DatasetTransaction", "Transform", "ColumnLineage", "ObjectBinding",
     "LinkBinding", "ActionType", "ActionLog", "Source", "AreaOfInterest", "Track", "TrackPoint", "CopAlert",
+    "ObservationRequest",
     "Route",
 ]

@@ -123,6 +123,45 @@ export interface Pass {
   elevacao_sol: number; imagem_util: boolean; observacao: string;
 }
 
+export type ObsQuestion = "desmatamento" | "fogo" | "alagamento" | "embarcacoes" | "mudanca";
+export type SensorKind = "optico" | "radar" | "termico";
+
+export interface Opportunity {
+  satelite: string; norad: number; operador?: string; sensor?: string; capacidades: SensorKind[];
+  resolucao_m?: number; inicio: string; fim: string; melhor_momento: string; distancia_nadir_km: number;
+  elevacao_sol: number; util: boolean; motivo: string;
+}
+
+export interface ObsPlan {
+  pergunta: ObsQuestion; rotulo: string; dica: string;
+  area: { id: number; name: string; raio_km: number; lat: number; lon: number };
+  janela: { inicio: string; fim: string; horas: number };
+  satelites_considerados: number; oportunidades: Opportunity[]; uteis: number;
+  primeira_util: Partial<Record<SensorKind, Opportunity | null>>;
+  revisita_media_h: number | null;
+  evidencias: { periodo_dias: number; eventos: Record<string, number>; ultimo_evento: { id: string; title: string; at: string } | null;
+    trilhas?: { tipo: string; total: number; simuladas: number } };
+  catalogos: { nome: string; url: string }[]; aviso: string; limite: string;
+}
+
+export interface Scene {
+  id: string; colecao: string | null; satelite: string; sensor?: string; tipo?: string; resolucao_m?: number | null;
+  data: string; nuvens: number | null; util: boolean; miniatura: string | null; link: string | null; fonte: string;
+  nota?: string; registrada_em?: string; por?: string;
+}
+
+export interface ObsRequest {
+  id: number; area_id: number; area: string | null; pergunta: ObsQuestion; rotulo: string; prioridade: "rotina" | "urgente";
+  horas: number; nuvens_max: number; status: "planejado" | "atendido" | "encerrado" | "cancelado"; nota: string;
+  plano: ObsPlan; entregas: Scene[]; markings: string[]; history: { em: string; por: string; acao: string; nota?: string }[];
+  created_by: string; created_at: string; checked_at: string | null; updated_at: string; version: number;
+}
+
+export const OBS_STATUS: Record<ObsRequest["status"], string> = {
+  planejado: "Planejado", atendido: "Atendido", encerrado: "Encerrado", cancelado: "Cancelado",
+};
+export const SENSOR_LABEL: Record<SensorKind, string> = { optico: "Óptico", radar: "Radar", termico: "Térmico" };
+
 export const KIND_LABEL: Record<string, string> = {
   aeronave: "Aeronaves", embarcacao: "Embarcações", unidade: "Unidades", veiculo: "Veículos", sensor: "Sensores",
   satelite: "Satélites",
@@ -176,6 +215,19 @@ export const cop = {
   analyze: () => api.post<Record<string, number>>("/cop/analisar"),
   startExercise: () => api.post<Record<string, unknown>>("/cop/exercicio?minutos=30"),
   stopExercise: () => api.del<Record<string, number>>("/cop/exercicio"),
+  questions: () => api.get<Record<ObsQuestion, { rotulo: string; sensores: SensorKind[]; dica: string }>>("/cop/observacao/perguntas"),
+  plan: (body: { area_id: number; pergunta: ObsQuestion; horas: number }) => api.post<ObsPlan>("/cop/observacao/planejar", body),
+  scenes: (area_id: number, pergunta: ObsQuestion, dias = 15, nuvens_max = 60) =>
+    api.get<{ cenas: Scene[]; encontradas: number }>("/cop/observacao/cenas", { area_id, pergunta, dias, nuvens_max }),
+  requests: (status?: string) => api.get<ObsRequest[]>("/cop/pedidos", { status }),
+  request: (id: number) => api.get<ObsRequest>(`/cop/pedidos/${id}`),
+  createRequest: (body: { area_id: number; pergunta: ObsQuestion; horas: number; prioridade: string; nuvens_max: number; nota: string }) =>
+    api.post<ObsRequest>("/cop/pedidos", body),
+  replan: (id: number) => api.post<ObsRequest>(`/cop/pedidos/${id}/replanejar`),
+  checkRequest: (id: number) => api.post<{ novas: number; encontradas: number; pedido: ObsRequest }>(`/cop/pedidos/${id}/conferir`),
+  deliver: (id: number, body: Record<string, unknown>) => api.post<ObsRequest>(`/cop/pedidos/${id}/entregas`, body),
+  requestTransition: (id: number, body: { status: ObsRequest["status"]; version: number; note: string }) =>
+    api.post<ObsRequest>(`/cop/pedidos/${id}/transicao`, body),
   collect: (connector: string, params: Record<string, string> = {}) =>
     api.post<{ id: number; status: string }>(`/connectors/${connector}/run`, { params }),
 };
@@ -245,7 +297,7 @@ export const EVENT_LABEL: Record<string, string> = {
   fire: "Foco de calor", deter: "Alerta DETER", earthquake: "Sismo", natural: "Evento natural",
 };
 
-export type Selection = { kind: "track" | "sat" | "area" | "event" | "alert" | "route"; id: string } | null;
+export type Selection = { kind: "track" | "sat" | "area" | "event" | "alert" | "route" | "pedido"; id: string } | null;
 export type Draft = { tool: "area" | "route"; points: [number, number][] } | null;
 
 export function layerOf(kind: string): LayerKey {

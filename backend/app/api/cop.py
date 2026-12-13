@@ -16,8 +16,8 @@ from ..auth import User, current_user, require
 from ..connectors import CONNECTORS
 from ..db import SessionLocal, get_db
 from ..models import Event, IngestionRun
-from ..platform_models import AreaOfInterest, CopAlert, Route, Track
-from ..services import cop, environment, exercise, geo, orbits, security
+from ..platform_models import AreaOfInterest, CopAlert, ObservationRequest, Route, Track
+from ..services import coleta, cop, environment, exercise, geo, orbits, security
 
 router = APIRouter(prefix="/api/cop", tags=["quadro operacional"])
 
@@ -382,6 +382,128 @@ def route_position(route_id: int, t: str | None = None, db: Session = Depends(ge
                    user: User = Depends(current_user)):
     r = _route(db, user, route_id)
     return cop.route_position(r, _time(t) or cop.now()) or {}
+
+
+# --------------------------------------------------------------------------- pedidos de observação
+class PlanIn(BaseModel):
+    area_id: int
+    pergunta: Literal["desmatamento", "fogo", "alagamento", "embarcacoes", "mudanca"]
+    horas: int = Field(72, ge=6, le=240)
+
+
+class RequestIn(PlanIn):
+    prioridade: Literal["rotina", "urgente"] = "rotina"
+    nuvens_max: float = Field(60, ge=0, le=100)
+    nota: str = Field("", max_length=1000)
+
+
+class DeliveryIn(BaseModel):
+    satelite: str = Field(min_length=2, max_length=120)
+    sensor: str = Field("", max_length=80)
+    tipo: Literal["optico", "radar", "termico", "aereo", "campo", "outro"] = "outro"
+    data: str
+    resolucao_m: float | None = Field(None, gt=0, le=10000)
+    nuvens: float | None = Field(None, ge=0, le=100)
+    link: str = Field("", max_length=500, pattern=r"^(https://.*)?$")
+    nota: str = Field("", max_length=1000)
+    util: bool = True
+
+
+class RequestTransition(BaseModel):
+    status: Literal["planejado", "atendido", "encerrado", "cancelado"]
+    version: int
+    note: str = Field("", max_length=1000)
+
+
+def _aoi(db: Session, user: User, aoi_id: int) -> AreaOfInterest:
+    a = db.get(AreaOfInterest, aoi_id)
+    if a is None or not a.active or not cop._visible(db, user)(a.markings):
+        raise HTTPException(404, "Área não encontrada")
+    return a
+
+
+def _request(db: Session, user: User, req_id: int) -> tuple[ObservationRequest, AreaOfInterest]:
+    r = db.get(ObservationRequest, req_id)
+    if r is None or not cop._visible(db, user)(r.markings):
+        raise HTTPException(404, "Pedido não encontrado")
+    a = db.get(AreaOfInterest, r.area_id)
+    if a is None or not cop._visible(db, user)(a.markings):
+        raise HTTPException(404, "Área do pedido não encontrada")
+    return r, a
+
+
+@router.get("/observacao/perguntas")
+def observation_questions(_: User = Depends(current_user)):
+    return {k: {"rotulo": v["rotulo"], "sensores": v["sensores"], "dica": v["dica"]} for k, v in coleta.QUESTIONS.items()}
+
+
+@router.post("/observacao/planejar")
+def observation_plan(body: PlanIn, db: Session = Depends(get_db), user: User = Depends(current_user)):
+    return coleta.plan(db, user, _aoi(db, user, body.area_id), body.pergunta, body.horas)
+
+
+@router.get("/observacao/cenas")
+def observation_scenes(area_id: int, pergunta: str = "mudanca", dias: int = Query(15, ge=1, le=90),
+                       nuvens_max: float = Query(60, ge=0, le=100), db: Session = Depends(get_db),
+                       user: User = Depends(current_user)):
+    """Cenas já publicadas sobre a área (acervo recente), antes de abrir um pedido."""
+    if pergunta not in coleta.QUESTIONS:
+        raise HTTPException(422, "Pergunta desconhecida.")
+    a = _aoi(db, user, area_id)
+    end = cop.now()
+    return coleta.search_scenes(a, coleta.QUESTIONS[pergunta]["colecoes"], end - timedelta(days=dias), end, nuvens_max)
+
+
+@router.get("/pedidos")
+def observation_requests(status: str | None = None, db: Session = Depends(get_db), user: User = Depends(current_user)):
+    ok = cop._visible(db, user)
+    stmt = select(ObservationRequest).order_by(ObservationRequest.updated_at.desc()).limit(300)
+    if status:
+        stmt = stmt.where(ObservationRequest.status.in_(status.split(",")))
+    rows = [r for r in db.scalars(stmt) if ok(r.markings)]
+    names = {a.id: a.name for a in db.scalars(select(AreaOfInterest).where(
+        AreaOfInterest.id.in_({r.area_id for r in rows})))} if rows else {}
+    return [coleta.request_dict(r, names.get(r.area_id)) for r in rows]
+
+
+@router.post("/pedidos", status_code=201)
+def create_observation_request(body: RequestIn, db: Session = Depends(get_db),
+                               user: User = Depends(require("analyst"))):
+    a = _aoi(db, user, body.area_id)
+    r = coleta.create(db, user, a, body.pergunta, body.prioridade, body.horas, body.nuvens_max, body.nota)
+    return coleta.request_dict(r, a.name)
+
+
+@router.get("/pedidos/{req_id}")
+def observation_request(req_id: int, db: Session = Depends(get_db), user: User = Depends(current_user)):
+    r, a = _request(db, user, req_id)
+    return coleta.request_dict(r, a.name)
+
+
+@router.post("/pedidos/{req_id}/replanejar")
+def replan_observation_request(req_id: int, db: Session = Depends(get_db), user: User = Depends(require("analyst"))):
+    r, a = _request(db, user, req_id)
+    return coleta.request_dict(coleta.replan(db, user, r, a), a.name)
+
+
+@router.post("/pedidos/{req_id}/conferir")
+def check_observation_request(req_id: int, db: Session = Depends(get_db), user: User = Depends(require("analyst"))):
+    r, a = _request(db, user, req_id)
+    return coleta.check(db, user, r, a)
+
+
+@router.post("/pedidos/{req_id}/entregas")
+def deliver_observation_request(req_id: int, body: DeliveryIn, db: Session = Depends(get_db),
+                                user: User = Depends(require("analyst"))):
+    r, a = _request(db, user, req_id)
+    return coleta.request_dict(coleta.deliver(db, user, r, body.model_dump()), a.name)
+
+
+@router.post("/pedidos/{req_id}/transicao")
+def observation_request_transition(req_id: int, body: RequestTransition, db: Session = Depends(get_db),
+                                   user: User = Depends(require("analyst"))):
+    r, a = _request(db, user, req_id)
+    return coleta.request_dict(coleta.transition(db, user, r, body.status, body.version, body.note), a.name)
 
 
 # --------------------------------------------------------------------------- exercício

@@ -9,7 +9,7 @@ from sqlalchemy import select
 
 from ..config import get_settings
 from ..models import IngestionRun
-from . import cop, environment, exercise
+from . import coleta, cop, environment, exercise
 
 log = logging.getLogger(__name__)
 _next: dict[str, float] = {}
@@ -36,6 +36,12 @@ def step() -> None:
         if _due("ambiental", 600):
             environment.cross_events(db)
             db.commit()
+        if s.observation_check_minutes and _due("pedidos", s.observation_check_minutes * 60):
+            try:
+                coleta.check_open(db)
+            except Exception:  # noqa: BLE001 - a rotina não pode derrubar o worker
+                log.exception("Falha ao conferir pedidos de observação")
+                db.rollback()
         if _due("limpeza", 3600):
             cop.prune(db, s.cop_keep_days)
         if s.cop_refresh_seconds and _due("ao_vivo", s.cop_refresh_seconds):

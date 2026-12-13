@@ -1,12 +1,14 @@
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { BarChart3, Bell, ChevronLeft, ChevronRight, Info, Layers, Radio, Route as RouteIcon, Search, X } from "lucide-react";
+import { BarChart3, Bell, ChevronLeft, ChevronRight, Info, Layers, Radio, Route as RouteIcon, Satellite as SatIcon, Search, X } from "lucide-react";
 import { LOCAL_MAPS } from "../lib/auth";
 import {
   type Alert, type Area, type CopState, type Draft, type Imagery, type LayerKey, type Pass, type Route, type Satellite,
   type Selection, type Track, ALERT_LABEL, AREA_KIND, EVENT_LABEL, KIND_LABEL, LAYERS, MODE_LABEL, NEXT_STATUS,
   ROUTE_STATUS, cop, fmtAgo, fmtCoord, fmtTime, layerOf, pathKm, trackLabel,
 } from "../lib/cop";
+import { Header, Kv, Marks } from "./CopBits";
+import { CollectionTab, ObservationPlanner, RequestView } from "./CopObservation";
 
 export interface CopCtx {
   tracks: Map<string, Track>;
@@ -44,6 +46,7 @@ export interface CopCtx {
   reload: { areas: () => void; routes: () => void; alerts: () => void; state: () => void; events: () => void };
   startRoute: () => void;
   setAlerts: (fn: (prev: Alert[]) => Alert[]) => void;
+  seek: (ms: number) => void;
 }
 
 const SEVERITY: Record<Alert["severity"], string> = { alta: "Alta", media: "Média", baixa: "Baixa" };
@@ -66,26 +69,6 @@ function Tabs<T extends string>({ tabs, tab, setTab, onClose, closeIcon }: {
         </button>
       ))}
       <button className="cop-tab" style={{ flex: "none" }} onClick={onClose} title="Recolher painel">{closeIcon}</button>
-    </div>
-  );
-}
-
-function Kv({ rows }: { rows: [string, ReactNode][] }) {
-  return (
-    <dl className="cop-kv">
-      {rows.filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v]) => (
-        <div key={k} style={{ display: "contents" }}><dt>{k}</dt><dd>{v}</dd></div>
-      ))}
-    </dl>
-  );
-}
-
-function Marks({ markings, simulated }: { markings: string[]; simulated?: boolean }) {
-  if (!markings.length && !simulated) return null;
-  return (
-    <div className="cop-row">
-      {simulated && <span className="cop-mark sim">EXERCÍCIO</span>}
-      {markings.map((m) => <span key={m} className="cop-mark">{m}</span>)}
     </div>
   );
 }
@@ -373,7 +356,7 @@ function SourcesTab({ ctx }: { ctx: CopCtx }) {
 }
 
 // =========================================================================== painel direito
-type RightTab = "selecao" | "alertas" | "rotas";
+type RightTab = "selecao" | "alertas" | "rotas" | "coleta";
 
 export function RightPanel({ ctx, tab, setTab, onClose }: {
   ctx: CopCtx; tab: RightTab; setTab: (t: RightTab) => void; onClose: () => void;
@@ -385,6 +368,7 @@ export function RightPanel({ ctx, tab, setTab, onClose }: {
         { key: "selecao", label: "Seleção", icon: <Info size={14} /> },
         { key: "alertas", label: "Alertas", icon: <Bell size={14} />, count: fresh },
         { key: "rotas", label: "Rotas", icon: <RouteIcon size={14} /> },
+        { key: "coleta", label: "Coleta", icon: <SatIcon size={14} /> },
       ]} />
       <div className="cop-body">
         {tab === "selecao" && (ctx.pending?.tool === "area" ? <NewArea ctx={ctx} points={ctx.pending.points} />
@@ -392,6 +376,7 @@ export function RightPanel({ ctx, tab, setTab, onClose }: {
             : <SelectionView ctx={ctx} />)}
         {tab === "alertas" && <AlertsTab ctx={ctx} />}
         {tab === "rotas" && <RoutesTab ctx={ctx} />}
+        {tab === "coleta" && <CollectionTab ctx={ctx} />}
       </div>
     </>
   );
@@ -416,16 +401,8 @@ function SelectionView({ ctx }: { ctx: CopCtx }) {
   if (s.kind === "area") return <AreaView ctx={ctx} id={Number(s.id)} close={close} />;
   if (s.kind === "route") return <RouteView ctx={ctx} id={Number(s.id)} close={close} />;
   if (s.kind === "alert") return <AlertView ctx={ctx} id={Number(s.id)} close={close} />;
+  if (s.kind === "pedido") return <RequestView ctx={ctx} id={Number(s.id)} close={close} />;
   return <EventView ctx={ctx} id={s.id} close={close} />;
-}
-
-function Header({ title, sub, close }: { title: ReactNode; sub?: ReactNode; close: ReactNode }) {
-  return (
-    <div className="cop-row" style={{ justifyContent: "space-between", alignItems: "flex-start", flexWrap: "nowrap" }}>
-      <div><div className="cop-title">{title}</div>{sub && <div className="muted small">{sub}</div>}</div>
-      {close}
-    </div>
-  );
 }
 
 function TrackView({ ctx, id, close }: { ctx: CopCtx; id: string; close: ReactNode }) {
@@ -598,6 +575,7 @@ function AreaView({ ctx, id, close }: { ctx: CopCtx; id: number; close: ReactNod
           )}
         </>
       )}
+      {a.kind !== "referencia" && <ObservationPlanner ctx={ctx} area={a} />}
       <h4>Quando um satélite passa aqui</h4>
       <div className="cop-row" style={{ flexWrap: "nowrap" }}>
         <select value={sat ?? ""} onChange={(e) => setSat(Number(e.target.value) || undefined)} aria-label="Satélite">

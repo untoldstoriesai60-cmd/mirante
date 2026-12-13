@@ -88,21 +88,32 @@ def opensky_estados(ctx: IngestContext, params: dict[str, Any]) -> dict[str, Any
 
 # --------------------------------------------------------------------------- CelesTrak
 def celestrak_satelites(ctx: IngestContext, params: dict[str, Any]) -> dict[str, Any]:
-    """Elementos GP (formato OMM) dos satélites de interesse; a posição é propagada com SGP4."""
+    """Elementos GP (formato OMM) dos satélites de interesse; a posição é propagada com SGP4.
+
+    `catnr` lista números NORAD; `nomes` pede famílias pelo nome (ex.: "SENTINEL-1, SENTINEL-2" traz todos os
+    satélites em órbita dessas séries, inclusive os lançados depois deste catálogo).
+    """
     raw = str(params.get("catnr") or "").strip()
-    catnrs = [int(x) for x in re.split(r"[,\s]+", raw) if x] if raw else list(orbits.CATALOG)
-    if len(catnrs) > 60:
-        raise ValueError("Use até 60 satélites por coleta.")
-    updated = []
-    for i, n in enumerate(catnrs):
+    names = [x.strip().upper() for x in str(params.get("nomes") or "").split(",") if x.strip()]
+    catnrs = [int(x) for x in re.split(r"[,\s]+", raw) if x] if raw else ([] if names else list(orbits.CATALOG))
+    if len(catnrs) + len(names) > 60:
+        raise ValueError("Use até 60 satélites ou nomes por coleta.")
+    records: dict[int, dict[str, Any]] = {}
+    queries = [{"CATNR": n} for n in catnrs] + [{"NAME": name} for name in names]
+    for i, q in enumerate(queries):
         if i:
             time.sleep(float(params.get("pausa", 1.0)))
-        rows = ctx.get_json(CELESTRAK, params={"CATNR": n, "FORMAT": "json"}, backoff=5)
+        rows = ctx.get_json(CELESTRAK, params={**q, "FORMAT": "json"}, backoff=5)
         if not rows:
-            ctx.note(f"{n}: sem elementos")
+            ctx.note(f"{next(iter(q.values()))}: sem elementos")
             continue
-        rec = rows[0]
-        info = orbits.CATALOG.get(n, {"nome": rec.get("OBJECT_NAME", str(n)), "faixa_km": 0, "tipo": "outro"})
+        for rec in rows if "NAME" in q else rows[:1]:
+            records[int(rec.get("NORAD_CAT_ID") or q.get("CATNR"))] = rec
+    if len(records) > 120:
+        raise ValueError("A busca por nome trouxe satélites demais. Use um nome mais específico.")
+    updated = []
+    for n, rec in records.items():
+        info = orbits.describe(n, rec.get("OBJECT_NAME", str(n)))
         orbits.satrec(rec)  # valida os elementos antes de gravar
         tid = f"satelite:{n}"
         tr = ctx.db.get(Track, tid)

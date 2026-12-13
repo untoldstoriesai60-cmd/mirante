@@ -125,3 +125,18 @@
   .cop-timeline { grid-template-columns: auto 1fr; height: auto; }
   .cop-speeds, .cop-coords, .cop-scrub .ticks span:nth-child(even) { display: none; }
 }
+
+/* pedidos de observação */
+.cop .linkish { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; text-align: left; }
+.cop-form { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; }
+.cop-scenes { display: flex; flex-direction: column; gap: 6px; }
+.cop-scene { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; align-items: start; border: 1px solid var(--c-border); border-radius: 4px; padding: 6px; }
+.cop-scene.dim { opacity: .55; }
+.cop-scene img, .cop-scene .noimg { width: 64px; height: 64px; object-fit: cover; border-radius: 3px; background: #0b0f14; }
+.cop-scene .noimg { display: grid; place-items: center; font-size: 10px; color: var(--c-muted); text-align: center; }
+.cop-table tr.muted td { color: var(--c-muted); }
+.cop details summary { cursor: pointer; padding: 4px 0; }
+/* Num painel rolável, os blocos mantêm a altura do conteúdo em vez de encolher até sumir. */
+.cop-body > *, .cop-form > * { flex-shrink: 0; }
+.cop-scene a { color: var(--c-muted); text-decoration: none; }
+.cop-scene a:hover { text-decoration: underline; }

@@ -18,24 +18,53 @@ from . import geo
 
 WGS84_A, WGS84_F = 6378.137, 1 / 298.257223563
 
-# Satélites de interesse para o Brasil e largura aproximada da faixa imageada (km) do sensor principal.
+# Satélites de interesse para o Brasil, com largura aproximada da faixa imageada (km) e resolução espacial
+# aproximada (m) do sensor principal. "termico" marca sensores com bandas que detectam focos de calor à noite.
 CATALOG: dict[int, dict[str, Any]] = {
-    47699: {"nome": "Amazonia-1", "operador": "INPE", "sensor": "WFI", "faixa_km": 850, "tipo": "optico"},
-    44883: {"nome": "CBERS-4A", "operador": "INPE/CAST", "sensor": "WFI", "faixa_km": 684, "tipo": "optico"},
-    40336: {"nome": "CBERS-4", "operador": "INPE/CAST", "sensor": "WFI", "faixa_km": 866, "tipo": "optico"},
+    47699: {"nome": "Amazonia-1", "operador": "INPE", "sensor": "WFI", "faixa_km": 850, "tipo": "optico", "resolucao_m": 64},
+    44883: {"nome": "CBERS-4A", "operador": "INPE/CAST", "sensor": "WFI", "faixa_km": 684, "tipo": "optico", "resolucao_m": 55},
+    40336: {"nome": "CBERS-4", "operador": "INPE/CAST", "sensor": "WFI", "faixa_km": 866, "tipo": "optico", "resolucao_m": 64},
     42692: {"nome": "SGDC-1", "operador": "Telebras/Defesa", "sensor": "comunicações", "faixa_km": 0,
             "tipo": "geoestacionario"},
-    39084: {"nome": "Landsat 8", "operador": "USGS/NASA", "sensor": "OLI", "faixa_km": 185, "tipo": "optico"},
-    49260: {"nome": "Landsat 9", "operador": "USGS/NASA", "sensor": "OLI-2", "faixa_km": 185, "tipo": "optico"},
-    40697: {"nome": "Sentinel-2A", "operador": "ESA", "sensor": "MSI", "faixa_km": 290, "tipo": "optico"},
-    42063: {"nome": "Sentinel-2B", "operador": "ESA", "sensor": "MSI", "faixa_km": 290, "tipo": "optico"},
-    39634: {"nome": "Sentinel-1A", "operador": "ESA", "sensor": "C-SAR (IW)", "faixa_km": 250, "tipo": "radar"},
-    25994: {"nome": "Terra", "operador": "NASA", "sensor": "MODIS", "faixa_km": 2330, "tipo": "optico"},
-    27424: {"nome": "Aqua", "operador": "NASA", "sensor": "MODIS", "faixa_km": 2330, "tipo": "optico"},
-    37849: {"nome": "Suomi NPP", "operador": "NASA/NOAA", "sensor": "VIIRS", "faixa_km": 3060, "tipo": "optico"},
-    43013: {"nome": "NOAA-20", "operador": "NOAA", "sensor": "VIIRS", "faixa_km": 3060, "tipo": "optico"},
+    39084: {"nome": "Landsat 8", "operador": "USGS/NASA", "sensor": "OLI", "faixa_km": 185, "tipo": "optico", "resolucao_m": 30},
+    49260: {"nome": "Landsat 9", "operador": "USGS/NASA", "sensor": "OLI-2", "faixa_km": 185, "tipo": "optico", "resolucao_m": 30},
+    40697: {"nome": "Sentinel-2A", "operador": "ESA", "sensor": "MSI", "faixa_km": 290, "tipo": "optico", "resolucao_m": 10},
+    42063: {"nome": "Sentinel-2B", "operador": "ESA", "sensor": "MSI", "faixa_km": 290, "tipo": "optico", "resolucao_m": 10},
+    39634: {"nome": "Sentinel-1A", "operador": "ESA", "sensor": "C-SAR (IW)", "faixa_km": 250, "tipo": "radar", "resolucao_m": 20},
+    25994: {"nome": "Terra", "operador": "NASA", "sensor": "MODIS", "faixa_km": 2330, "tipo": "optico", "resolucao_m": 250,
+            "termico": True},
+    27424: {"nome": "Aqua", "operador": "NASA", "sensor": "MODIS", "faixa_km": 2330, "tipo": "optico", "resolucao_m": 250,
+            "termico": True},
+    37849: {"nome": "Suomi NPP", "operador": "NASA/NOAA", "sensor": "VIIRS", "faixa_km": 3060, "tipo": "optico", "resolucao_m": 375,
+            "termico": True},
+    43013: {"nome": "NOAA-20", "operador": "NOAA", "sensor": "VIIRS", "faixa_km": 3060, "tipo": "optico", "resolucao_m": 375,
+            "termico": True},
     25544: {"nome": "ISS", "operador": "Internacional", "sensor": "—", "faixa_km": 0, "tipo": "tripulado"},
 }
+
+
+# Perfis por nome do objeto no catálogo NORAD, para satélites pedidos por nome (ex.: SENTINEL-2C).
+PROFILES: list[tuple[str, dict[str, Any]]] = [
+    ("SENTINEL-1B", {"operador": "ESA", "sensor": "C-SAR (fora de operação)", "faixa_km": 0, "tipo": "inativo"}),
+    ("SENTINEL-1", {"operador": "ESA", "sensor": "C-SAR (IW)", "faixa_km": 250, "tipo": "radar", "resolucao_m": 20}),
+    ("SENTINEL-2", {"operador": "ESA", "sensor": "MSI", "faixa_km": 290, "tipo": "optico", "resolucao_m": 10}),
+    ("LANDSAT", {"operador": "USGS/NASA", "sensor": "OLI", "faixa_km": 185, "tipo": "optico", "resolucao_m": 30}),
+    ("CBERS", {"operador": "INPE/CAST", "sensor": "WFI", "faixa_km": 684, "tipo": "optico", "resolucao_m": 55}),
+    ("AMAZONIA", {"operador": "INPE", "sensor": "WFI", "faixa_km": 850, "tipo": "optico", "resolucao_m": 64}),
+    ("NOAA 2", {"operador": "NOAA", "sensor": "VIIRS", "faixa_km": 3060, "tipo": "optico", "resolucao_m": 375,
+                "termico": True}),
+]
+
+
+def describe(norad: int, object_name: str) -> dict[str, Any]:
+    """Ficha do satélite: catálogo conhecido, perfil pelo nome ou, sem perfil, só o nome."""
+    if norad in CATALOG:
+        return CATALOG[norad]
+    name = object_name.upper()
+    for prefix, profile in PROFILES:
+        if name.startswith(prefix):
+            return {"nome": object_name, **profile}
+    return {"nome": object_name or str(norad), "faixa_km": 0, "tipo": "outro"}
 
 
 def satrec(omm_fields: dict[str, Any]) -> Satrec:
