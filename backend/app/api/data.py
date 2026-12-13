@@ -121,6 +121,8 @@ class Upload(BaseModel):
     delimiter: str | None = Field(None, max_length=1)
     encoding: Literal["utf-8", "latin-1"] = "utf-8"
     columns: list[str] | None = None
+    header: bool = True
+    layout: Literal["receita_empresas", "receita_estabelecimentos", "receita_socios"] | None = None
 
 
 @router.post("/lake/datasets/{name}/enviar", status_code=201)
@@ -139,11 +141,19 @@ def upload(name: str, body: Upload, db: Session = Depends(get_db), user: User = 
         origin = {"envio": body.filename}
         try:
             if suffix in {".csv", ".txt"}:
-                opts: dict[str, Any] = {"encoding": body.encoding}
+                opts: dict[str, Any] = {"encoding": body.encoding, "header": body.header}
                 if body.delimiter:
                     opts["delim"] = body.delimiter
+                columns = body.columns
+                if body.layout:  # arquivos abertos do CNPJ: sem cabeçalho, ';', latin-1, sem contatos
+                    from ..connectors.investigacao import RECEITA_KEEP, RECEITA_LAYOUTS
+
+                    opts = {"encoding": "latin-1", "header": False, "delim": ";",
+                            "names": RECEITA_LAYOUTS[body.layout]}
+                    columns = RECEITA_KEEP[body.layout]
+                    origin["leiaute"] = body.layout
                 tx = lake.write(db, name, csv_path=str(path), csv_options=opts, kind=body.kind, origin=origin,
-                                created_by=user.username, columns=body.columns)
+                                created_by=user.username, columns=columns)
             elif suffix == ".parquet":
                 tx = lake.write(db, name, sql="SELECT * FROM read_parquet('" + str(path) + "')", kind=body.kind,
                                 origin=origin, created_by=user.username, columns=body.columns)

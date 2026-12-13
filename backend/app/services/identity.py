@@ -25,7 +25,7 @@ from ..platform_models import Identifier, ResolutionCandidate
 SCHEMES = {
     "cnpj": "CNPJ",
     "cnpj_basico": "Raiz do CNPJ (8 dígitos)",
-    "cpf_mascarado": "CPF mascarado (6 dígitos centrais)",
+    "cpf_mascarado": "CPF mascarado e nome (o CPF mascarado sozinho não é único)",
     "ibge": "Código IBGE do município",
     "uasg": "Código da unidade compradora",
     "pncp": "Número de controle PNCP",
@@ -108,10 +108,11 @@ def normalize(scheme: str, value: Any) -> str:
             raise ValueError("Raiz de CNPJ deve ter 8 dígitos")
         return d
     if scheme == "cpf_mascarado":
-        masked = mask_cpf(raw)
+        doc, _, name = raw.partition("|")
+        masked = mask_cpf(doc)
         if not masked:
             raise ValueError("CPF mascarado inválido")
-        return masked
+        return f"{masked}|{normalize_name(name)}" if name.strip() else masked
     if scheme == "ibge":
         d = digits(raw)
         if len(d) != 7:

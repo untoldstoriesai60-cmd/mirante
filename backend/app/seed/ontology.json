@@ -684,6 +684,7 @@
     "mesmo_que": "Mesmo que (resolução de entidades)",
     "sobrepoe": "Sobrepõe (área ⟶ área)",
     "rastreado_por": "Rastreado por (objeto ⟶ trilha)",
-    "opera": "Opera (empresa ⟶ ativo)"
+    "opera": "Opera (empresa ⟶ ativo)",
+    "doou_para": "Doou para (doador ⟶ candidatura)"
   }
 }

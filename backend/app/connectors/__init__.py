@@ -1,6 +1,7 @@
 """Catálogo de conectores do Data Hub."""
 
-from . import compras, pncp, publicos, sectors
+from ..config import get_settings
+from . import compras, investigacao, pncp, publicos, sectors
 from .base import Connector, ConnectorInfo
 from .brasil import aneel_usinas, bcb_sgs, ibge_municipios, ibge_populacao, inpe_queimadas
 from .globais import gdelt_noticias, nasa_eonet, open_meteo, osm_aeroportos, usgs_terremotos, worldbank
@@ -150,6 +151,42 @@ _reg(
     ),
     sectors.ams,
 )
+
+_reg(ConnectorInfo(
+    "pncp_objetos", "PNCP — Contratos como objetos", "Portal Nacional de Contratações Públicas",
+    "Cada contrato do dia vira objeto ligado ao órgão, à unidade compradora, ao município e ao fornecedor "
+    "(CNPJ; pessoa física só com CPF mascarado e marcação de dados pessoais).",
+    "https://www.gov.br/pncp/pt-br/pncp/manuais", "Dados abertos (PNCP)", "compras",
+    params={"data": "Publicação (AAAA-MM-DD), padrão ontem", "uf": "UF da unidade (opcional)"},
+    schedule_hint="diário"), investigacao.pncp_objetos)
+_reg(ConnectorInfo(
+    "cnpj_cadastro", "Receita Federal — Cadastro CNPJ e sócios", "Receita Federal (via BrasilAPI)",
+    "Situação, atividade, abertura, capital social e quadro de sócios dos fornecedores do grafo.",
+    "https://brasilapi.com.br/docs#tag/CNPJ", "Dados abertos (Receita Federal)", "compras",
+    params={"cnpjs": "CNPJs separados por vírgula (opcional)",
+            "pendentes": "Quantos fornecedores sem cadastro consultar (1–60, padrão 20)"},
+    schedule_hint="diário"), investigacao.cnpj_cadastro)
+_reg(ConnectorInfo(
+    "receita_arquivos", "Receita Federal — Arquivos abertos do CNPJ", "Receita Federal",
+    "Estabelecimentos e sócios dos arquivos mensais (carregados no lake), só para empresas já no grafo.",
+    "https://dados.gov.br/dados/conjuntos-dados/cadastro-nacional-da-pessoa-juridica---cnpj",
+    "Dados abertos (Receita Federal)", "compras",
+    params={"dataset_estabelecimentos": "Dataset do lake (leiaute receita_estabelecimentos)",
+            "dataset_socios": "Dataset do lake (leiaute receita_socios)"}, schedule_hint="mensal"),
+    investigacao.receita_arquivos)
+_reg(ConnectorInfo(
+    "sancoes", "CGU — CEIS e CNEP", "Controladoria-Geral da União",
+    "Empresas e pessoas impedidas de contratar (CEIS) e punidas pela Lei Anticorrupção (CNEP), com vigência.",
+    "https://portaldatransparencia.gov.br/sancoes", "Dados abertos (CGU)", "compras",
+    status="ready" if get_settings().transparencia_api_key else "requires_key",
+    params={"cadastro": "ceis ou cnep", "cnpj": "CNPJ do sancionado (opcional)", "paginas": "1–50",
+            "dataset": "Ou: dataset do lake com o CSV de download"}, schedule_hint="semanal"), investigacao.sancoes)
+_reg(ConnectorInfo(
+    "tse", "TSE — Candidaturas e receitas de campanha", "Tribunal Superior Eleitoral",
+    "Candidaturas e doações declaradas, a partir dos arquivos do Portal de Dados Abertos carregados no lake.",
+    "https://dadosabertos.tse.jus.br", "Dados abertos (TSE)", "compras",
+    params={"tipo": "candidatos ou receitas", "dataset": "Dataset do lake", "uf": "UF (opcional)"},
+    schedule_hint="por eleição"), investigacao.tse)
 
 # Fontes catalogadas para próximas versões (contribuições são bem-vindas — veja docs/conectores.md)
 for key, name, provider, desc, url, lic, cat, status in [
