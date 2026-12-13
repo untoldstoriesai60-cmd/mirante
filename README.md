@@ -20,13 +20,15 @@ O Mirante reúne num só lugar dados públicos reais (IBGE, Banco Central, INPE,
 
 Abra o Mirante em `/` e escolha uma área. Para trocar de produto, use o nome no menu lateral ou o menu superior no celular. O login e os dados são compartilhados.
 
+Cada instalação liga só a edição contratada: `completa` (padrão, para demonstração), `governo`, `defesa` ou `empresas`. O servidor recusa as rotas dos módulos desligados, e a Defesa só liga no segmento governo. Veja [Governo e empresas: como separar e vender](docs/comercial.md).
+
 | Produto | Entrada | Para que serve |
 | --- | --- | --- |
-| **Atlas** | `/atlas` | Cadastrar ativos e raios de cobertura, salvar recortes por UF, comparar mapa e linha do tempo, exportar GeoJSON e revisar casos. |
-| **Núcleo** | `/nucleo` | Pesquisar preços por apresentação, revisar compras por município, monitorar mudanças e montar aplicativos, painéis e automações. |
+| **Atlas** | `/atlas` | Cadastrar ativos e raios de cobertura, salvar recortes por UF, comparar mapa e linha do tempo, exportar GeoJSON, revisar casos e investigar empresas, contratos e sanções. |
+| **Núcleo** | `/nucleo` | Conectar fontes, transformar dados no lake, resolver entidades duplicadas, definir tipos de ação, pesquisar preços, revisar compras e montar aplicativos, painéis e automações. |
 | **IA** | `/ia` | Localizar trechos em PDFs, consultar o Assistente, configurar agentes, testar evidências e comparar versões do assistente de preços. |
-| **Infra** | `/infra` | Verificar a saúde da instalação, conferir filas, gerenciar acessos e consultar auditoria. |
-| **Defesa** | `/defesa/prontidao` | Acompanhar serviços do projeto e conduzir exercícios de saúde militar e continuidade de contratos. |
+| **Infra** | `/infra` | Verificar a saúde e a edição da instalação, conferir filas, gerenciar acessos, marcações e finalidades da LGPD e consultar auditoria. |
+| **Defesa** | `/defesa/cop` | Quadro operacional em tempo real no globo 3D, com trilhas, alertas, rotas e pedidos de observação por satélite. Também prontidão, sala de situação e exercícios de defesa civil. |
 
 ![Seletor de produtos do Mirante](docs/media/produtos.png)
 
@@ -35,6 +37,10 @@ Veja o [guia dos cinco produtos e a pesquisa de funcionalidades](docs/produtos.m
 **Experimente sem instalar.** Abra o [Atlas municipal de saúde](https://mirante-gilt.vercel.app/atlas/). Compare os municípios brasileiros com suas regiões em um mapa interativo. Baixe um recorte para repetir a análise no Mirante local, conferir entradas, saídas e mudanças nas contagens e atribuir a revisão a um responsável. O [guia de metodologia](docs/municipios.md) cobre as fontes, limitações e o fluxo de trabalho.
 
 **Brasil em 3D.** Em Atlas → Globo 3D, explore as 22 edições da série de estimativas do IBGE de 2001 a 2026. Escolha uma UF, reproduza a linha do tempo e baixe a série. [Ver demonstração](https://mirante-gilt.vercel.app/assets/video/atlas-populacao.mp4) · [Fontes e limites](docs/produtos.md#população-no-globo-3d).
+
+**Quadro operacional.** Em **Defesa → Quadro operacional** (`/defesa/cop`), acompanhe aeronaves, embarcações, satélites, focos de calor e alertas DETER no globo 3D, ao vivo ou em qualquer instante passado. Desenhe áreas e rotas com aprovação por outra pessoa e planeje que satélite vai passar sobre uma área. O quadro não designa alvos nem comanda sensores. Veja o [guia do quadro operacional](docs/quadro-operacional.md).
+
+**Investigue um fornecedor.** Em **Atlas → Investigação** (`/atlas/investigacao`), abra o dossiê de um CNPJ com cadastro, sócios, contratos no PNCP, sanções do CEIS e CNEP e caminhos no grafo. Dados de pessoas físicas pedem finalidade e base legal e ficam no registro de acessos. Veja [LGPD e segurança da informação](docs/lgpd.md).
 
 **Prontidão institucional.** [Veja cinco telas do Mirante](https://mirante-gilt.vercel.app/defesa/prontidao/) e consulte o [guia de coordenação](docs/prontidao.md). Defesa, Núcleo e IA usam o mesmo registro de medições, comentários, relatórios e pareceres por projeto. Há modos separados de acompanhamento de unidades e de exercícios com instrutor.
 
@@ -76,6 +82,12 @@ Veja o [guia dos cinco produtos e a pesquisa de funcionalidades](docs/produtos.m
 | **Cenários** | Choques macroeconômicos (Monte Carlo), interrupção logística e estresse de queimadas | NetworkX, Python |
 | **Universal Search** | Busca textual sem acento + busca semântica por embeddings | pgvector, nomic-embed-text |
 | **Governança** | Papéis (leitor / analista / admin), política de permissões e trilha de auditoria | Keycloak, middleware de auditoria |
+| **Privacidade e acesso** | Marcações (LAI e LGPD), habilitações, finalidade com prazo, registro de acessos, relatório do titular e retenção | FastAPI, SQLAlchemy |
+| **Investigação** | Dossiê de empresas e pessoas, sócios com CPF mascarado, sanções, contratos e sinais de alerta em compras | PNCP, Receita Federal, CGU, TSE |
+| **Resolução de entidades** | Candidatos a duplicata por identificador e nome, decisão humana reversível | SQLAlchemy |
+| **Lake e transformações** | Datasets em Parquet, transformações SQL incrementais, linhagem por coluna e consulta somente leitura | DuckDB, Parquet, sqlglot |
+| **Quadro operacional** | Trilhas ao vivo e históricas, alertas, áreas, rotas com quatro olhos, satélites e pedidos de observação | CesiumJS, SGP4, OpenSky, AISStream, CelesTrak, INPE STAC |
+| **Edições** | Produtos e módulos por instalação, finalidades da LGPD por segmento | FastAPI, React |
 
 ## Arquitetura
 
@@ -233,7 +245,14 @@ GPU não é obrigatória: na CPU o Assistente responde, só que mais devagar. Ma
 | BrasilAPI | Feriados nacionais por ano | [Termos da BrasilAPI](https://brasilapi.com.br/docs) |
 | Banco Central (SGS) | Selic, IPCA, IPCA 12m, dólar PTAX, IBC-Br | Dados abertos |
 | [Compras.gov.br](docs/conectores.md#comprasgovbr) | UASGs ativas por UF e [pesquisa de preços por CATMAT](docs/precos.md) | Dados abertos |
-| PNCP | Pregões eletrônicos por UF e publicações de despesa por UF e município | Dados abertos |
+| PNCP | Pregões eletrônicos por UF, publicações de despesa por UF e município, contratos e empenhos | Dados abertos |
+| Receita Federal (BrasilAPI e arquivos abertos do CNPJ) | Cadastro de empresas e quadro societário, com CPF mascarado como publicado | Dados abertos |
+| CGU (CEIS e CNEP) | Empresas e pessoas sancionadas | Dados abertos, exige chave gratuita |
+| TSE | Candidaturas e receitas de campanha | Dados abertos |
+| INPE (DETER e catálogo STAC) | Alertas de desmatamento e cenas de Sentinel, CBERS, Amazonia-1 e Landsat | Dados abertos |
+| OpenSky Network | Aeronaves com transponder, ao vivo | Uso não comercial e pesquisa |
+| AISStream | Embarcações com AIS, ao vivo | Chave gratuita |
+| CelesTrak | Elementos orbitais de satélites | Dados públicos |
 | INPE (Programa Queimadas) | Focos de calor diários com FRP | Dados abertos |
 | ANEEL (SIGA) | Usinas em operação ≥ 300 MW | Dados abertos |
 | USGS | Terremotos recentes (GeoJSON) | Domínio público |
@@ -243,15 +262,17 @@ GPU não é obrigatória: na CPU o Assistente responde, só que mais devagar. Ma
 | Open-Meteo | Clima atual e previsão nas 27 capitais | CC BY 4.0 (uso não comercial) |
 | GDELT | Notícias sobre o Brasil | Uso livre com atribuição |
 
-Catalogadas para as próximas versões: Portal da Transparência, dados.gov.br e Copernicus (exigem cadastro/chave gratuita), DataSUS e ANP. Cada conector tem um link para a documentação oficial e a licença no **Catálogo de dados**. Detalhes, limites de taxa e como escrever um conector novo: [docs/conectores.md](docs/conectores.md).
+Catalogadas para as próximas versões: Portal da Transparência (além de CEIS e CNEP), dados.gov.br e Copernicus (exigem cadastro/chave gratuita), DataSUS e ANP. Cada conector tem um link para a documentação oficial e a licença no **Catálogo de dados**. Detalhes, limites de taxa e como escrever um conector novo: [docs/conectores.md](docs/conectores.md).
 
-Princípios: respeitar os termos e limites de requisição de cada fonte, identificar o cliente com um User-Agent honesto, e **não coletar dados pessoais**.
+Princípios: respeitar os termos e limites de requisição de cada fonte e identificar o cliente com um User-Agent honesto. Dados pessoais só entram de fontes oficiais que os publicam por lei: sócios com CPF mascarado, sancionados, candidatos e doadores. Eles recebem marcação, exigem finalidade e base legal registradas e ficam no registro de acessos. Endereço, telefone e e-mail de pessoas não são guardados. Veja [LGPD e segurança da informação](docs/lgpd.md).
 
 ## Status honesto
 
 O que está verificado:
 
-- A suíte de 104 testes passou em SQLite e PostgreSQL 16 com pgvector. Os conectores usam respostas HTTP simuladas nos testes.
+- A suíte de 190 testes passou em SQLite em 13/12/2026. A última execução em PostgreSQL 16 com pgvector foi feita com 104 testes, antes das novidades de investigação, lake, quadro operacional e edições. Os conectores usam respostas HTTP simuladas nos testes.
+- Em 13/12/2026, o catálogo STAC do INPE devolveu 17 cenas para uma área no Pará em 10 dias: Sentinel-1 e 2, CBERS-4A e Amazonia-1. As cenas ópticas com 80% a 96% de nuvens ficaram marcadas como não úteis.
+- O Chromium validou o quadro operacional (camadas, alertas, áreas, rotas, histórico, celular), o planejador de observação, o dossiê de investigação com o registro de finalidade, a resolução de entidades, o lake, as fontes, os tipos de ação, a página de privacidade e a edição `empresas`.
 - Os mapas das 27 UFs foram verificados no Chromium. O recorte de 26 municípios do Pará sem hospitais gerais ou especializados na base foi exportado do site e reproduzido na aplicação local. Os dados do site e os dados distribuídos na instalação são comparados nos testes.
 - Na consulta de 12/12/2026, o Compras.gov.br retornou 853 UASGs ativas no Pará em duas páginas. O Mirante gravou uma observação estadual.
 - O CNES de abril de 2026 cobre 5.571 municípios com 6.574 hospitais gerais e especializados no filtro descrito no guia. O cadastro não indica vagas. O planejamento usa medições informadas pelo usuário ou pela API.
@@ -270,7 +291,8 @@ O que ainda **não** foi verificado ou não existe:
 - Em revisões anteriores, o ambiente bloqueou requisições externas ao INPE, à ANEEL e ao OpenStreetMap. A cobertura dos testes locais inclui arquivos parciais, erros de ingestão e mapa sem acesso a imagens externas.
 - **GDELT, Open-Meteo e Overpass** limitam requisições por IP; os conectores têm retentativas, mas podem falhar temporariamente.
 - **IA**: o fluxo (streaming, tool calling, embeddings) foi testado contra um servidor que imita a API do Ollama; a qualidade das respostas depende do modelo que você baixar.
-- **Transparência, dados.gov.br, Copernicus, DataSUS e ANP** estão apenas catalogados.
+- **dados.gov.br, Copernicus, DataSUS e ANP** estão apenas catalogados. Os conectores de CEIS e CNEP, TSE, Receita Federal, OpenSky, AISStream e CelesTrak foram testados com respostas simuladas. A busca de satélites por nome no CelesTrak não respondeu deste ambiente.
+- O quadro operacional não designa alvos nem comanda sensores, e IA embarcada em campo não existe.
 - Os modelos de simulação em **Cenários** são **didáticos** (elasticidades explícitas), não previsões oficiais — veja [docs/cenarios.md](docs/cenarios.md).
 
 ## Estrutura do repositório

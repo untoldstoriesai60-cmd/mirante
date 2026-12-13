@@ -61,6 +61,10 @@ Cada ação pertence a um projeto. Autores escolhem um responsável entre os ana
 
 Consulte o [guia de acesso, privacidade, retenção e recuperação](governo.md). Configure `MIRANTE_BULLETIN_KEY` antes de criar o primeiro informe. Sem a chave, a cadeia usa SHA-256 sem autenticação. O controle por atributo abrange a nota reservada e a lista de leitores do informe. Informes vencidos saem de circulação na API e aguardam eliminação manual pela administração.
 
+## Dados pessoais e edições
+
+Marcações, habilitações, finalidade com base legal, registro de acessos, relatório do titular e retenção estão em [LGPD e segurança da informação](lgpd.md). A edição da instalação (`MIRANTE_EDICAO`) desliga produtos e módulos no servidor e define as finalidades aceitas. Veja [Governo e empresas](comercial.md).
+
 ## Auditoria
 
 Todo `POST`, `PUT`, `PATCH` e `DELETE`, e toda resposta `401`/`403`, é registrado em `audit_log` (usuário, método, caminho, status, duração). A aplicação omite os parâmetros de consulta em novos registros. Verifique também os logs do servidor HTTP e de proxies, que podem conservar URLs completas. Consulte em **Governança** ou `GET /api/governance/audit` (admin).

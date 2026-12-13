@@ -4,15 +4,15 @@ O Mirante atende equipes que precisam conferir dados públicos brasileiros e reg
 
 | Produto | Entrada | Ferramentas |
 | --- | --- | --- |
-| Atlas | `/atlas` | Visão nacional, Atlas municipal, triagem, mapas 2D e 3D, empresas e ativos, recortes salvos, linha do tempo, grafo, cenários e busca |
-| Núcleo | `/nucleo` | Catálogo de dados, Centro de operações, plano de ação, soluções setoriais, contratações públicas, [pesquisa de preços](precos.md), linhagem, ontologia, pipelines, aprovações, Análise de séries, painéis, monitores e aplicativos |
+| Atlas | `/atlas` | Visão nacional, Atlas municipal, triagem, mapas 2D e 3D, empresas e ativos, investigação, recortes salvos, linha do tempo, grafo, cenários e busca |
+| Núcleo | `/nucleo` | Catálogo de dados, lake e transformações, fontes conectadas, resolução de entidades, tipos de ação, Centro de operações, plano de ação, soluções setoriais, contratações públicas, [pesquisa de preços](precos.md), linhagem, ontologia, pipelines, aprovações, Análise de séries, painéis, monitores e aplicativos |
 | IA | `/ia` | Assistente, leitor de PDF, agentes, laboratório de preços e avaliação da busca de evidências |
-| Infra | `/infra` | Monitoramento, projetos, permissões e auditoria |
-| Defesa | `/defesa/prontidao` | [Prontidão institucional](prontidao.md), acompanhamento de unidades e exercícios, [Sala de situação](sala.md) em `/defesa/sala` e [Oficina de kits](defesa.md) em `/defesa` |
+| Infra | `/infra` | Monitoramento e edição da instalação, projetos, permissões, [privacidade e acesso](lgpd.md) e auditoria |
+| Defesa | `/defesa/cop` | [Quadro operacional](quadro-operacional.md), [prontidão institucional](prontidao.md), acompanhamento de unidades e exercícios, [Sala de situação](sala.md) em `/defesa/sala` e [Oficina de kits](defesa.md) em `/defesa` |
 
 A página **Áreas de trabalho** lista os projetos disponíveis para a conta atual. Escolha um projeto para abrir sua triagem no Atlas. A busca no topo aceita **Ctrl + K** ou **⌘ + K**. No celular, toque no nome do produto para abrir o menu.
 
-Um único backend e um único banco atendem as cinco áreas. A sessão é compartilhada. A separação de acesso continua nos [papéis e permissões de projeto](seguranca.md). Uma pessoa com acesso a um indicador global pode consultar sua origem, mas só vê os painéis e pipelines que já tem permissão para abrir.
+Um único backend e um único banco atendem as cinco áreas. A sessão é compartilhada. Cada instalação pode ligar só parte dos produtos conforme a [edição](comercial.md). A separação de acesso continua nos [papéis e permissões de projeto](seguranca.md). Uma pessoa com acesso a um indicador global pode consultar sua origem, mas só vê os painéis e pipelines que já tem permissão para abrir.
 
 O [guia de monitoramento](monitoramento.md) acompanha uma consulta ao PNCP da primeira leitura à revisão de um alerta. Inclui comparação por data e hora, pesquisa em editais e um aplicativo de equipe.
 

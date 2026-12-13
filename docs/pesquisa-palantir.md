@@ -2,14 +2,14 @@
 
 Pesquisa de 13/12/2026 feita só em páginas oficiais em `palantir.com`. Cada seção separa o que a documentação afirma e o que é inferência nossa. A comparação orienta o desenho do Mirante. Nomes de telas, código e decisões de implementação do Mirante são próprios.
 
-## O que não está disponível publicamente
+## Fontes e o que não está disponível
 
-- A página do [Gotham](https://www.palantir.com/platforms/gotham/) é renderizada por JavaScript e não traz conteúdo legível sem navegador.
+As páginas de produto em `palantir.com` são montadas por JavaScript. Elas foram abertas num navegador sem interface (Chromium) e lidas como texto em 13/12/2026.
+
 - A [documentação do Gotham](https://www.palantir.com/docs/gotham/) publica apenas a seção de segurança e a [referência da API](https://www.palantir.com/docs/gotham/api/v1/general/overview/introduction/). Não há tour das telas do Gaia, Graph, Dossier ou Inbox.
-- A página de [Defesa](https://www.palantir.com/offerings/defense/) e as páginas de MetaConstellation, Skykit, TITAN e Maven não puderam ser lidas sem navegador. Não descrevemos esses produtos.
+- As páginas de produto descrevem capacidades e resultados. Não mostram fluxos de tela. As telas abaixo vêm da API pública e da documentação do Foundry, que tem o mapa documentado em detalhe.
+- As páginas de Defesa não levam a páginas próprias de TITAN e Maven. Esses nomes aparecem em notícias e num resumo na página da Força Aérea e Espacial.
 - O blog oficial recusou o acesso automatizado (HTTP 403).
-
-Por isso, a descrição do Gotham abaixo vem da API pública e das páginas do Foundry que citam o Gaia. O mapa do Foundry tem documentação detalhada e serviu de referência principal para a interface.
 
 ## Objetos, vínculos e resolução de entidades
 
@@ -72,7 +72,7 @@ Por isso, a descrição do Gotham abaixo vem da API pública e das páginas do F
 - A API de envio recebe uma lista JSON no formato `[{"value": {...}}]`, autenticada por credencial de cliente.
 - Regras de baixo código selecionam linhas de datasets, objetos e séries para gerar alertas.
 
-**No Mirante.** Trilhas chegam por conectores agendados (OpenSky, CelesTrak), por envio no formato `[{"value": {...}}]` e por um simulador de exercícios. A interface recebe atualizações por Server-Sent Events. Regras de geocerca, lacuna de sinal, permanência, encontro e código de emergência geram alertas.
+**No Mirante.** Trilhas chegam por conectores agendados (OpenSky, AISStream, CelesTrak), por envio de uma lista JSON de observações em `POST /api/cop/observacoes` e por um simulador de exercícios. As fontes do lake recebem envios no formato `[{"value": {...}}]`. A interface recebe atualizações por Server-Sent Events. Regras de geocerca, lacuna de sinal, permanência, encontro e código de emergência geram alertas.
 
 ## Integração de dados
 
@@ -84,6 +84,24 @@ Por isso, a descrição do Gotham abaixo vem da API pública e das páginas do F
 - Verificações de saúde cobrem situação, tempo, tamanho, conteúdo e esquema.
 
 **No Mirante.** Datasets em Parquet com transações e leitura por DuckDB, transforms SQL incrementais, linhagem por coluna, verificações bloqueantes e fontes do cliente (SQL, REST, pasta e envio por webhook).
+
+## Defesa: o que as páginas de produto dizem
+
+Páginas lidas: [Gotham](https://www.palantir.com/platforms/gotham/), [Defense](https://www.palantir.com/offerings/defense/), [Defense Solutions](https://www.palantir.com/offerings/defense/solutions/), [MetaConstellation](https://www.palantir.com/offerings/metaconstellation/), [Edge AI](https://www.palantir.com/offerings/edge-ai/), [Intelligence](https://www.palantir.com/offerings/intelligence/), [Readiness](https://www.palantir.com/offerings/readiness/), [Secure Collaboration](https://www.palantir.com/offerings/defense/secure-collaboration/), [US Army](https://www.palantir.com/offerings/defense/army/), [US Navy](https://www.palantir.com/offerings/defense/navy/), [US Air & Space](https://www.palantir.com/offerings/defense/air-space/) e [AIP for Defense](https://www.palantir.com/platforms/aip/defense/).
+
+| Tema | O que a página afirma | No Mirante |
+| --- | --- | --- |
+| Gotham: designação de alvos | "Kill chain" com identificação de alvo e pareamento alvo–efetor. | Fora de escopo. Não há fluxo de alvos, de efetores nem de emprego de armamento. |
+| Gotham: sensores e efetores | Comando autônomo ou manual de sensores, de drones a satélites, por regras de IA ou com humano no circuito. | Só a parte de observação: o pedido de observação calcula quais satélites públicos passam sobre uma área e quando. Nada é comandado. |
+| Gotham: "Ops Center anywhere" | Centro de operações em qualquer posto, inclusive com realidade mista. | O quadro operacional roda no navegador e numa instalação local. Não há realidade mista. |
+| MetaConstellation | A pessoa faz uma pergunta sobre um lugar. O sistema escolhe sensores orbitais, terrestres e aéreos, agenda a cobertura e devolve detecções em vez de imagem bruta. | Pedido de observação: pergunta (desmatamento, fogo, alagamento, embarcações sem AIS, mudança), passagens úteis por tipo de sensor, evidências já no banco e conferência das cenas publicadas no STAC do INPE. Não há detecção automática na imagem. |
+| Edge AI | Modelos pequenos ("Micro Models") rodando em drones, navios e satélites, com fluxos só de metadados quando a banda é pouca. | Não implementado. A instalação local e o modo offline atendem parte do cenário sem rede. |
+| Navy: quadro único | Quadro operacional comum com alertas, automação, simulação de cursos de ação e visão de sustentação (peças, estoques, disponibilidade). | Quadro operacional com camadas, alertas e rotas com revisão por outra pessoa. A sustentação aparece nos gêmeos e cenários do Núcleo. |
+| Air & Space: Maven e Mission Manager | Maven Smart System para comando e controle conjunto (CJADC2). Mission Manager hospeda aplicações de terceiros em ambientes IL5 e IL6. | Fora de escopo. O equivalente civil é o catálogo de aplicativos e conectores do Núcleo. |
+| Intelligence | Controles por papel, classificação e finalidade, limites temporais e registro de toda atividade para órgãos de supervisão. | Marcações LAI e LGPD, habilitações, finalidade e base legal com prazo de até 12 horas e registro de acessos. Veja [LGPD e segurança](lgpd.md). |
+| Readiness | Módulos de ativos, pessoal e finanças com controles finos de acesso. | Prontidão institucional, Sala de situação e Plano de ação. Não há módulo de pessoal. |
+| Secure Collaboration | Compartilhamento entre aliados e entre níveis de classificação, com planos em tempo real. | Projetos, marcações e revisão independente. Não há federação entre instalações. |
+| Credenciamento | Implantações em NIPR, SIPR e JWICS, com credenciamento IL2, IL5, IL6 e TS/SCI. | Sem credenciamento. Para uso no governo brasileiro, a instalação segue as normas do órgão e do GSI/PR. O Mirante não afirma conformidade. |
 
 ## Segurança e governança
 
@@ -97,6 +115,10 @@ Por isso, a descrição do Gotham abaixo vem da API pública e das páginas do F
 
 **No Mirante, adaptado à lei brasileira.** Classificação conforme a Lei de Acesso à Informação (ostensivo, reservado, secreto, ultrassecreto) e marcações de controle (dados pessoais, dados sensíveis, sigilo fiscal, investigação, defesa). O acesso a dados pessoais exige um checkpoint com finalidade, base legal da LGPD e justificativa. Cada leitura fica registrada. Políticas de retenção anonimizam ou apagam registros. Veja [LGPD e segurança](lgpd.md).
 
+## Comercial e governo
+
+A Palantir separa os dois lados pelo tipo de cliente e pela instalação, não pelo código. Foundry, Gotham, AIP e Apollo aparecem nos dois segmentos. O que muda é a oferta, a forma de contratação e o credenciamento exigido pelo governo. No Mirante, cada instalação tem uma edição (`completa`, `governo`, `defesa` ou `empresas`), e as finalidades da LGPD seguem o segmento. Veja [Governo e empresas: como separar e vender](comercial.md).
+
 ## Limite de escopo
 
-O Mirante não implementa fluxos de designação de alvos para emprego de armamento. O quadro operacional atende consciência situacional, defesa civil, logística, fiscalização ambiental e de fronteiras, busca e salvamento.
+O Mirante não implementa designação de alvos, pareamento com efetores nem comando de sensores ou armamento. O quadro operacional e os pedidos de observação atendem consciência situacional, defesa civil, logística, fiscalização ambiental e de fronteiras, busca e salvamento. Veja o [guia do quadro operacional](quadro-operacional.md).
