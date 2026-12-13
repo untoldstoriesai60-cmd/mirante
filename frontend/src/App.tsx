@@ -41,6 +41,14 @@ const Lake = lazy(() => import("./pages/Lake"));
 const Sources = lazy(() => import("./pages/Sources"));
 const ActionTypes = lazy(() => import("./pages/ActionTypes"));
 const Privacy = lazy(() => import("./pages/Privacy"));
+const HospitalCentral = lazy(() => import("./pages/saude/Central"));
+const HospitalBeds = lazy(() => import("./pages/saude/Beds"));
+const HospitalAllocation = lazy(() => import("./pages/saude/Allocation"));
+const HospitalDischarges = lazy(() => import("./pages/saude/Discharges"));
+const HospitalSurgery = lazy(() => import("./pages/saude/Surgery"));
+const HospitalRoster = lazy(() => import("./pages/saude/Roster"));
+const HospitalIntegration = lazy(() => import("./pages/saude/Integration"));
+const HealthNetwork = lazy(() => import("./pages/saude/Network"));
 
 function Start() {
   const { search, hash } = useLocation();
@@ -71,6 +79,14 @@ export default function App() {
             <Route path="infra/privacidade" element={<Privacy />} />
             <Route path="defesa/turnos" element={<Situation history />} />
             <Route path="defesa" element={<Defense />} />
+            <Route path="saude" element={<HospitalCentral />} />
+            <Route path="saude/leitos" element={<HospitalBeds />} />
+            <Route path="saude/alocacao" element={<HospitalAllocation />} />
+            <Route path="saude/altas" element={<HospitalDischarges />} />
+            <Route path="saude/cirurgias" element={<HospitalSurgery />} />
+            <Route path="saude/escala" element={<HospitalRoster />} />
+            <Route path="saude/integracao" element={<HospitalIntegration />} />
+            <Route path="saude/rede" element={<HealthNetwork />} />
             <Route path="defesa/rodadas" element={<Defense history />} />
             <Route path="solucoes" element={<Solutions />} />
             <Route path="nucleo/precos" element={<Research />} />

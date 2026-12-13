@@ -3,6 +3,7 @@
 import json
 import logging
 import os
+import re
 import shutil
 import socket
 import time
@@ -242,8 +243,10 @@ def exercise_products(page: Page):
     expect(search).to_be_focused()
     assert search.evaluate("el => el.selectionEnd - el.selectionStart") == 5
     search.fill("")
-    expect(page.get_by_role("navigation", name="Produtos").get_by_role("link")).to_have_count(5)
+    expect(page.get_by_role("navigation", name="Produtos").get_by_role("link")).to_have_count(6)
     link("Abrir Defesa").click()
+    expect(page).to_have_url(re.compile(r"/defesa/cop$"))
+    link("Prontidão institucional").click()
     title("Prontidão institucional")
     page.locator(".cr-modes button").filter(has_text="Saúde militar").click()
     button("Iniciar exercício").click()
@@ -735,6 +738,25 @@ def exercise_municipal(page):
     assert page.locator("main").evaluate("e => e.scrollWidth <= e.clientWidth")
 
 
+def exercise_health(page: Page):
+    """Saúde: hospital sintético, central de capacidade e rede. Telas com paciente pedem checkpoint (428)."""
+    page.set_viewport_size({"width": 1440, "height": 960})
+    page.goto("/saude")
+    page.get_by_role("button", name="Criar hospital de demonstração").click()
+    expect(page.locator("main h1")).to_have_text("Central de capacidade")
+    expect(page.locator(".hosp-demo")).to_contain_text("dados sintéticos")
+    expect(page.locator(".hosp-alerts li").first).to_be_visible()
+    expect(page.locator(".nedocs-head strong")).to_have_text(re.compile(r"^\d+$"))
+    page.get_by_role("link", name="Rede de saúde", exact=True).click()
+    expect(page.locator("main h1")).to_have_text("Rede de saúde")
+    expect(page.locator("table.hosp-net tbody tr")).to_have_count(4)
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto("/saude")
+    expect(page.locator("main h1")).to_have_text("Central de capacidade")
+    assert page.locator("main").evaluate("e => e.scrollWidth <= e.clientWidth")
+    page.set_viewport_size({"width": 1440, "height": 960})
+
+
 def exercise_research(page):
     def button(label):
         return page.get_by_role("button", name=label, exact=True)
@@ -832,6 +854,7 @@ def main():
                 exercise_center(page)
                 exercise_municipal(page)
                 exercise_research(page)
+                exercise_health(page)
                 assert not errors, errors
                 browser.close()
             print("Fluxos do Mirante validados no Chromium.")

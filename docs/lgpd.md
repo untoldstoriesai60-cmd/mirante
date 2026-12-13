@@ -15,7 +15,9 @@ O Mirante não substitui a análise jurídica do órgão. Quem decide o tratamen
 
 Toda pessoa física recebe a marcação `DADOS_PESSOAIS`. O CPF mascarado sozinho não identifica ninguém. Por isso, o identificador é o par CPF mascarado e nome normalizado, e a resolução de duplicatas passa por decisão humana registrada.
 
-Não entram dados de saúde, biometria, origem racial, religião ou orientação sexual (art. 11). A marcação `DADOS_SENSIVEIS` existe para dados do próprio órgão que precisem dela.
+As fontes públicas não trazem dados de saúde, biometria, origem racial, religião ou orientação sexual (art. 11). A marcação `DADOS_SENSIVEIS` existe para dados do próprio órgão que precisem dela.
+
+A exceção é o produto [Saúde](hospitais.md). Ele recebe do prontuário do hospital cliente os pacientes internados ou em atendimento, sob a marcação `DADOS_SAUDE`. O hospital é o controlador e o Mirante trata os dados em nome dele.
 
 ## Marcações
 
@@ -32,6 +34,7 @@ As marcações seguem a Lei de Acesso à Informação (Lei 12.527/2011) e a LGPD
 | Sigilo fiscal | Controle (CTN, art. 198) | sim |
 | Investigação | Controle | sim |
 | Defesa | Controle | não |
+| Dados de saúde | Controle (LGPD, art. 11, e sigilo profissional) | sim |
 
 A marcação no Mirante não classifica um documento. A classificação continua sendo ato da autoridade competente (LAI, art. 27). A marcação reproduz no sistema a decisão já tomada.
 
@@ -47,15 +50,16 @@ A conta local, sem login, vê tudo. Use esse modo só em demonstração ou numa 
 
 Abrir um dado marcado como pessoal, sensível, fiscal ou de investigação exige um registro de finalidade (checkpoint). O Mirante pede isso na hora, numa janela, e depois repete a consulta.
 
-1. Escolha a finalidade: política pública, controle de contratações, investigação, segurança pública, defesa nacional, defesa civil, processo judicial ou atendimento ao titular.
-2. Escolha a base legal: LGPD, art. 7º, II, III, VI ou VII; art. 7º, §§ 3º e 4º; art. 11, II, a; art. 23; ou art. 4º, III.
+1. Escolha a finalidade: política pública, controle de contratações, investigação, segurança pública, defesa nacional, defesa civil, tutela da saúde, processo judicial ou atendimento ao titular.
+2. Escolha a base legal: LGPD, art. 7º, II, III, VI ou VII; art. 7º, §§ 3º e 4º; art. 11, II, a, e ou f; art. 23; ou art. 4º, III.
 3. Escreva a justificativa, com pelo menos 20 caracteres. Informe o processo, ofício ou protocolo, se houver.
 4. Escolha a validade, de 1 a 12 horas. Encerre antes, se terminar.
 
 O servidor recusa combinações incoerentes:
 
 - A exceção do art. 4º, III, vale só para segurança pública, defesa nacional e investigação. Essas três finalidades exigem essa base.
-- Dados sensíveis aceitam apenas o art. 11, II, a, o art. 4º, III, ou o art. 7º, VII.
+- Dados sensíveis aceitam apenas as hipóteses do art. 11, II (alíneas a, e e f), ou a exceção do art. 4º, III. As bases do art. 7º não valem para dado sensível.
+- Dados de saúde (`DADOS_SAUDE`) aceitam só as finalidades de tutela da saúde, processo e atendimento ao titular, e só as bases do art. 11, II, a, e ou f. A janela mostra apenas essas opções.
 
 ## Registro de acessos
 

@@ -84,18 +84,20 @@ Minha recomendação é manter tudo aberto enquanto o Mirante está em alfa e co
 A edição é definida na configuração do servidor:
 
 ```bash
-MIRANTE_EDICAO=empresas              # completa, governo, defesa ou empresas
+MIRANTE_EDICAO=empresas              # completa, governo, defesa, empresas, saude_publica ou hospitais
 MIRANTE_CLIENTE="Distribuidora Exemplo S.A."
 MIRANTE_PRODUTOS=atlas,nucleo,ia     # opcional: substitui os produtos da edição
-MIRANTE_MODULOS_DESLIGADOS=precos    # opcional: cop, abrigos, exercicios, prontidao, precos
+MIRANTE_MODULOS_DESLIGADOS=precos    # opcional: cop, abrigos, exercicios, prontidao, precos, hospital, rede_saude
 ```
 
 | Edição | Segmento | Produtos | Para quem |
 | --- | --- | --- | --- |
-| `completa` (padrão) | governo | Atlas, Núcleo, IA, Infra, Defesa | Demonstração e desenvolvimento |
+| `completa` (padrão) | governo | todos os seis | Demonstração e desenvolvimento |
 | `governo` | governo | Atlas, Núcleo, IA, Infra | Prefeituras, estados, órgãos de controle e de política pública |
-| `defesa` | governo | os cinco | Defesa civil, Forças Armadas, segurança de fronteira |
+| `defesa` | governo | Atlas, Núcleo, IA, Infra, Defesa | Defesa civil, Forças Armadas, segurança de fronteira |
 | `empresas` | empresas | Atlas, Núcleo, IA, Infra | Empresas privadas |
+| `saude_publica` | governo | Atlas, Núcleo, IA, Infra, Saúde | Secretarias de saúde e hospitais públicos |
+| `hospitais` | empresas | Núcleo, IA, Infra, Saúde | Hospitais privados e filantrópicos, inclusive os que atendem o SUS |
 
 O que muda em cada instalação:
 
@@ -114,15 +116,19 @@ Módulos que podem ser desligados um a um:
 | `exercicios` | Defesa | Oficina humanitária, Rodadas e revisões | só governo |
 | `prontidao` | Defesa | Prontidão institucional | só governo |
 | `precos` | Núcleo | Pesquisa de preços, Laboratório de IA | só governo |
+| `hospital` | Saúde | Central, leitos, alocação, altas, centro cirúrgico, escala, integração | governo e empresas |
+| `rede_saude` | Saúde | Rede de saúde | governo e empresas |
 
 A Pesquisa de preços segue a IN SEGES/ME nº 65/2021, que vale para compras públicas. Por isso fica fora da edição de empresas.
+
+O produto Saúde liga nos dois segmentos: um hospital filantrópico que atende o SUS é pessoa jurídica de direito privado. Os dados de pacientes ficam sob a marcação `DADOS_SAUDE`, com as mesmas finalidades e bases legais nos dois segmentos. Veja o [guia do produto](hospitais.md).
 
 ### Finalidades por segmento
 
 | Segmento | Finalidades | Bases legais |
 | --- | --- | --- |
-| Governo | política pública, controle de contratações, investigação, segurança pública, defesa nacional, defesa civil, processo, atendimento ao titular | art. 7º, II, III, VI e VII; art. 7º, §§ 3º e 4º; art. 11, II, a; art. 23; art. 4º, III |
-| Empresas | integridade e due diligence de terceiros, prevenção à lavagem de dinheiro, proteção do crédito, execução de contrato, processo, atendimento ao titular | art. 7º, II, V, VI, VII, IX e X; art. 7º, §§ 3º e 4º; art. 11, II, a |
+| Governo | política pública, controle de contratações, investigação, segurança pública, defesa nacional, defesa civil, tutela da saúde, processo, atendimento ao titular | art. 7º, II, III, VI e VII; art. 7º, §§ 3º e 4º; art. 11, II, a, e e f; art. 23; art. 4º, III |
+| Empresas | integridade e due diligence de terceiros, prevenção à lavagem de dinheiro, proteção do crédito, execução de contrato, tutela da saúde, processo, atendimento ao titular | art. 7º, II, V, VI, VII, IX e X; art. 7º, §§ 3º e 4º; art. 11, II, a, e e f |
 
 A edição de empresas não oferece:
 

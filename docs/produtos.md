@@ -1,6 +1,6 @@
 # Produtos do Mirante
 
-O Mirante atende equipes que precisam conferir dados públicos brasileiros e registrar uma decisão. A página inicial apresenta cinco áreas com navegação própria. Clique no nome do produto para trocar de área. No celular, abra o menu no topo. O logotipo leva de volta ao início.
+O Mirante atende equipes que precisam conferir dados públicos brasileiros e registrar uma decisão. A página inicial apresenta seis áreas com navegação própria. Clique no nome do produto para trocar de área. No celular, abra o menu no topo. O logotipo leva de volta ao início.
 
 | Produto | Entrada | Ferramentas |
 | --- | --- | --- |
@@ -9,10 +9,11 @@ O Mirante atende equipes que precisam conferir dados públicos brasileiros e reg
 | IA | `/ia` | Assistente, leitor de PDF, agentes, laboratório de preços e avaliação da busca de evidências |
 | Infra | `/infra` | Monitoramento e edição da instalação, projetos, permissões, [privacidade e acesso](lgpd.md) e auditoria |
 | Defesa | `/defesa/cop` | [Quadro operacional](quadro-operacional.md), [prontidão institucional](prontidao.md), acompanhamento de unidades e exercícios, [Sala de situação](sala.md) em `/defesa/sala` e [Oficina de kits](defesa.md) em `/defesa` |
+| Saúde | `/saude` | [Operação hospitalar](hospitais.md): central de capacidade, mapa de leitos, alocação e regulação, altas, centro cirúrgico, escala de enfermagem, integração com o prontuário e rede de saúde |
 
 A página **Áreas de trabalho** lista os projetos disponíveis para a conta atual. Escolha um projeto para abrir sua triagem no Atlas. A busca no topo aceita **Ctrl + K** ou **⌘ + K**. No celular, toque no nome do produto para abrir o menu.
 
-Um único backend e um único banco atendem as cinco áreas. A sessão é compartilhada. Cada instalação pode ligar só parte dos produtos conforme a [edição](comercial.md). A separação de acesso continua nos [papéis e permissões de projeto](seguranca.md). Uma pessoa com acesso a um indicador global pode consultar sua origem, mas só vê os painéis e pipelines que já tem permissão para abrir.
+Um único backend e um único banco atendem as seis áreas. A sessão é compartilhada. Cada instalação pode ligar só parte dos produtos conforme a [edição](comercial.md). A separação de acesso continua nos [papéis e permissões de projeto](seguranca.md). Uma pessoa com acesso a um indicador global pode consultar sua origem, mas só vê os painéis e pipelines que já tem permissão para abrir.
 
 O [guia de monitoramento](monitoramento.md) acompanha uma consulta ao PNCP da primeira leitura à revisão de um alerta. Inclui comparação por data e hora, pesquisa em editais e um aplicativo de equipe.
 
@@ -46,7 +47,7 @@ O [Atlas municipal](municipios.md) compara a rede de saúde com a população e 
 
 ## Planejar capacidade por setor
 
-O [guia de soluções](solucoes.md) mostra como usar o CNES no Mirante Saúde, criar unidades ligadas ao Atlas, simular capacidade, revisar ações e guardar aplicativos no Núcleo. Os sete modelos podem ser adaptados em JSON e distribuídos pela [biblioteca aberta](../biblioteca/).
+O [guia de soluções](solucoes.md) mostra como usar o CNES na solução setorial de saúde, criar unidades ligadas ao Atlas, simular capacidade, revisar ações e guardar aplicativos no Núcleo. Os sete modelos podem ser adaptados em JSON e distribuídos pela [biblioteca aberta](../biblioteca/).
 
 ## Investigar um território
 

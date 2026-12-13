@@ -16,11 +16,11 @@ O Mirante reúne num só lugar dados públicos reais (IBGE, Banco Central, INPE,
 
 ---
 
-## Cinco produtos, uma instalação
+## Seis produtos, uma instalação
 
 Abra o Mirante em `/` e escolha uma área. Para trocar de produto, use o nome no menu lateral ou o menu superior no celular. O login e os dados são compartilhados.
 
-Cada instalação liga só a edição contratada: `completa` (padrão, para demonstração), `governo`, `defesa` ou `empresas`. O servidor recusa as rotas dos módulos desligados, e a Defesa só liga no segmento governo. Veja [Governo e empresas: como separar e vender](docs/comercial.md).
+Cada instalação liga só a edição contratada: `completa` (padrão, para demonstração), `governo`, `defesa`, `empresas`, `saude_publica` ou `hospitais`. O servidor recusa as rotas dos módulos desligados, e a Defesa só liga no segmento governo. Veja [Governo e empresas: como separar e vender](docs/comercial.md).
 
 | Produto | Entrada | Para que serve |
 | --- | --- | --- |
@@ -29,14 +29,17 @@ Cada instalação liga só a edição contratada: `completa` (padrão, para demo
 | **IA** | `/ia` | Localizar trechos em PDFs, consultar o Assistente, configurar agentes, testar evidências e comparar versões do assistente de preços. |
 | **Infra** | `/infra` | Verificar a saúde e a edição da instalação, conferir filas, gerenciar acessos, marcações e finalidades da LGPD e consultar auditoria. |
 | **Defesa** | `/defesa/cop` | Quadro operacional em tempo real no globo 3D, com trilhas, alertas, rotas e pedidos de observação por satélite. Também prontidão, sala de situação e exercícios de defesa civil. |
+| **Saúde** | `/saude` | Operação hospitalar a partir do prontuário (HL7 v2 e FHIR): capacidade e previsão de leitos, superlotação do PS, alocação e regulação, altas, centro cirúrgico, escala de enfermagem e rede regional. |
 
 ![Seletor de produtos do Mirante](docs/media/produtos.png)
 
-Veja o [guia dos cinco produtos e a pesquisa de funcionalidades](docs/produtos.md) e o [exemplo integrado com dados fictícios do Pará](docs/operacoes.md).
+Veja o [guia dos seis produtos e a pesquisa de funcionalidades](docs/produtos.md) e o [exemplo integrado com dados fictícios do Pará](docs/operacoes.md).
 
 **Experimente sem instalar.** Abra o [Atlas municipal de saúde](https://mirante-gilt.vercel.app/atlas/). Compare os municípios brasileiros com suas regiões em um mapa interativo. Baixe um recorte para repetir a análise no Mirante local, conferir entradas, saídas e mudanças nas contagens e atribuir a revisão a um responsável. O [guia de metodologia](docs/municipios.md) cobre as fontes, limitações e o fluxo de trabalho.
 
 **Brasil em 3D.** Em Atlas → Globo 3D, explore as 22 edições da série de estimativas do IBGE de 2001 a 2026. Escolha uma UF, reproduza a linha do tempo e baixe a série. [Ver demonstração](https://mirante-gilt.vercel.app/assets/video/atlas-populacao.mp4) · [Fontes e limites](docs/produtos.md#população-no-globo-3d).
+
+**Operação hospitalar.** Em **Saúde** (`/saude`), crie o hospital de demonstração com 118 leitos e dados sintéticos e veja a central de capacidade, o mapa de leitos, a alocação com regras explícitas, o centro cirúrgico com a revisão 6-4-2 e a escala pelo dimensionamento do Cofen. O prontuário continua sendo a fonte: o Mirante recebe HL7 ou FHIR e confere se cada decisão chegou ao prontuário. Veja o [guia](docs/hospitais.md) e a [pesquisa sobre a Palantir em hospitais](docs/pesquisa-hospitais.md).
 
 **Quadro operacional.** Em **Defesa → Quadro operacional** (`/defesa/cop`), acompanhe aeronaves, embarcações, satélites, focos de calor e alertas DETER no globo 3D, ao vivo ou em qualquer instante passado. Desenhe áreas e rotas com aprovação por outra pessoa e planeje que satélite vai passar sobre uma área. O quadro não designa alvos nem comanda sensores. Veja o [guia do quadro operacional](docs/quadro-operacional.md).
 
@@ -50,7 +53,7 @@ Veja o [guia dos cinco produtos e a pesquisa de funcionalidades](docs/produtos.m
 
 **Coordene um plantão em Belém.** Em **Núcleo → Centro de operações** (`/nucleo/operacoes`), reúna os casos, alertas, aprovações e déficits de um projeto. O [guia de uso no setor público](docs/governo.md) explica como testar informes restritos, revisão de minutas, demonstração offline e restauração de cópias.
 
-**Experimente o Mirante Saúde.** Abra **Núcleo → Soluções setoriais** em `/solucoes`, selecione o Pará e compare a distribuição dos hospitais. O [passo a passo](docs/solucoes.md) mostra como simular uma ampliação de leitos com dados fictícios. A referência local do CNES de abril de 2026 funciona sem internet. Consulte também a [biblioteca de modelos](biblioteca/) e o [SDK Python](sdk/python/).
+**Planeje a rede de saúde.** Abra **Núcleo → Soluções setoriais** em `/solucoes`, selecione o Pará e compare a distribuição dos hospitais. O [passo a passo](docs/solucoes.md) mostra como simular uma ampliação de leitos com dados fictícios. A referência local do CNES de abril de 2026 funciona sem internet. Consulte também a [biblioteca de modelos](biblioteca/) e o [SDK Python](sdk/python/).
 
 **Experimente com pregões do Pará.** O [guia de monitoramento](docs/monitoramento.md) mostra como criar um alerta, acompanhar retificações no PNCP e conferir a página de um edital. A pesquisa no PDF funciona sem modelo de IA.
 
@@ -270,16 +273,17 @@ Princípios: respeitar os termos e limites de requisição de cada fonte e ident
 
 O que está verificado:
 
-- A suíte de 190 testes passou em SQLite em 13/12/2026. A última execução em PostgreSQL 16 com pgvector foi feita com 104 testes, antes das novidades de investigação, lake, quadro operacional e edições. Os conectores usam respostas HTTP simuladas nos testes.
+- A suíte de 209 testes passou em SQLite em 13/12/2026. A última execução em PostgreSQL 16 com pgvector foi feita com 104 testes, antes das novidades de investigação, lake, quadro operacional e edições. Os conectores usam respostas HTTP simuladas nos testes.
 - Em 13/12/2026, o catálogo STAC do INPE devolveu 17 cenas para uma área no Pará em 10 dias: Sentinel-1 e 2, CBERS-4A e Amazonia-1. As cenas ópticas com 80% a 96% de nuvens ficaram marcadas como não úteis.
 - O Chromium validou o quadro operacional (camadas, alertas, áreas, rotas, histórico, celular), o planejador de observação, o dossiê de investigação com o registro de finalidade, a resolução de entidades, o lake, as fontes, os tipos de ação, a página de privacidade e a edição `empresas`.
+- O Chromium validou as oito telas da Saúde na edição `hospitais`: o checkpoint de dados de saúde, o painel do paciente, as sugestões de leito, o centro cirúrgico, a escala, o envio de uma mensagem HL7 com ACK `AA`, a rede e o celular sem rolagem horizontal. Os dados são sintéticos; nenhum prontuário real foi conectado.
 - Os mapas das 27 UFs foram verificados no Chromium. O recorte de 26 municípios do Pará sem hospitais gerais ou especializados na base foi exportado do site e reproduzido na aplicação local. Os dados do site e os dados distribuídos na instalação são comparados nos testes.
 - Na consulta de 12/12/2026, o Compras.gov.br retornou 853 UASGs ativas no Pará em duas páginas. O Mirante gravou uma observação estadual.
 - O CNES de abril de 2026 cobre 5.571 municípios com 6.574 hospitais gerais e especializados no filtro descrito no guia. O cadastro não indica vagas. O planejamento usa medições informadas pelo usuário ou pela API.
 - O Chromium validou a criação de tipos, relações e extensões, o mapa do Pará, o histórico de uma ação e a simulação guardada em um aplicativo de teste.
 - Em uma coleta real de 10/09/2026, o PNCP devolveu 8.375 publicações em 17 páginas. A classificação resultou em 8.296 despesas e 79 receitas. Para 15/06/2026, o arquivo mensal do INPE forneceu 3.473 focos. Dados públicos podem receber retificações.
 - Em dezembro de 2026, a fila consultou as APIs reais do IBGE/SIDRA, Siconfi e BrasilAPI. Foram registradas 12 observações de IPCA, 5.570 códigos municipais distintos no Siconfi e 14 feriados nacionais para 2026.
-- O teste no Chromium passa pelo seletor, pelas cinco áreas, pela linhagem, pelo teste de busca do Assistente, pelos cadastros, monitores, aplicativos e leitor de PDF e pela navegação móvel.
+- O teste no Chromium (`make test-ui`) passou em 13/12/2026. Ele passa pelo seletor, pelas seis áreas, pelo hospital de demonstração da Saúde, pela linhagem, pelo teste de busca do Assistente, pelos cadastros, monitores, aplicativos e leitor de PDF e pela navegação móvel.
 - A importação consultou uma tabela de teste real do PostgreSQL em modo de leitura. A suíte cobre CSV, Excel, SQLite, API JSON simulada, controle de acesso, versões e retomada de pipelines.
 - Em validações anteriores do projeto, foram consultadas as APIs reais de IBGE (municípios e população), Banco Central, INPE, ANEEL, USGS, NASA EONET e Banco Mundial.
 - A imagem da aplicação foi compilada com Docker e executada com SQLite. A triagem foi exercitada no Chromium, da abertura ao encerramento e à exportação. Os fluxos de simulações, SQL, grafo/Cypher, ações da ontologia e Assistente também têm verificações anteriores no navegador.
@@ -293,6 +297,7 @@ O que ainda **não** foi verificado ou não existe:
 - **IA**: o fluxo (streaming, tool calling, embeddings) foi testado contra um servidor que imita a API do Ollama; a qualidade das respostas depende do modelo que você baixar.
 - **dados.gov.br, Copernicus, DataSUS e ANP** estão apenas catalogados. Os conectores de CEIS e CNEP, TSE, Receita Federal, OpenSky, AISStream e CelesTrak foram testados com respostas simuladas. A busca de satélites por nome no CelesTrak não respondeu deste ambiente.
 - O quadro operacional não designa alvos nem comanda sensores, e IA embarcada em campo não existe.
+- **Saúde**: a integração HL7 v2 e FHIR foi testada só com mensagens sintéticas, por HTTP. Nenhum prontuário real (Tasy, MV, Soul MV, Epic e outros) foi conectado, e não há receptor MLLP por TCP: use o motor de integração do hospital para repassar as mensagens por HTTP. Os testes do produto rodaram em SQLite, não em PostgreSQL. O produto não tem alertas clínicos nem faturamento.
 - Os modelos de simulação em **Cenários** são **didáticos** (elasticidades explícitas), não previsões oficiais — veja [docs/cenarios.md](docs/cenarios.md).
 
 ## Estrutura do repositório

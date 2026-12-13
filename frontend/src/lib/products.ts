@@ -1,11 +1,12 @@
 import {
   ReceiptText, TestTubes, ClipboardList, PackageOpen, ListChecks, MapPinned, Boxes, AppWindow, BellRing, Building2, FileSearch, Activity, BarChart3, Bot, BrainCircuit, ChartNoAxesGantt, CircleCheckBig, Compass, Cpu, Database,
   FlaskConical, Globe, Globe2, Landmark, LayoutDashboard, LibraryBig, Network, PanelsTopLeft, Search,
-  Shapes, ShieldCheck, MessagesSquare, Split, Workflow, Radar, GitMerge, HardDrive, Cable, Zap, Lock, ScanSearch, type LucideIcon,
+  Shapes, ShieldCheck, MessagesSquare, Split, Workflow, Radar, GitMerge, HardDrive, Cable, Zap, Lock, ScanSearch,
+  HeartPulse, BedDouble, ArrowRightLeft, DoorOpen, Scissors, CalendarClock, Hospital, type LucideIcon,
 } from "lucide-react";
 
 export interface Product {
-  id: "atlas" | "nucleo" | "ia" | "infra" | "defesa";
+  id: "atlas" | "nucleo" | "ia" | "infra" | "defesa" | "saude";
   name: string;
   category: string;
   description: string;
@@ -76,6 +77,18 @@ export const products: Product[] = [
       { path: "/defesa/turnos", name: "Planos e turnos", icon: ListChecks },
       { path: "/defesa", name: "Oficina humanitária", icon: PackageOpen },
       { path: "/defesa/rodadas", name: "Rodadas e revisões", icon: ClipboardList },
+    ] },
+  { id: "saude", name: "Saúde", category: "Operação hospitalar", icon: HeartPulse,
+    description: "Capacidade e leitos em tempo real a partir do prontuário, altas, centro cirúrgico, escala de enfermagem e rede regional.",
+    items: [
+      { path: "/saude", name: "Central de capacidade", icon: Activity },
+      { path: "/saude/leitos", name: "Mapa de leitos", icon: BedDouble },
+      { path: "/saude/alocacao", name: "Alocação e regulação", icon: ArrowRightLeft },
+      { path: "/saude/altas", name: "Altas", icon: DoorOpen },
+      { path: "/saude/cirurgias", name: "Centro cirúrgico", icon: Scissors },
+      { path: "/saude/escala", name: "Escala de enfermagem", icon: CalendarClock },
+      { path: "/saude/integracao", name: "Integração e conciliação", icon: Cable },
+      { path: "/saude/rede", name: "Rede de saúde", icon: Hospital },
     ] },
 ];
 

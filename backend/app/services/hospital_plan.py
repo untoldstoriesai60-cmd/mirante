@@ -333,7 +333,7 @@ def sessions(db: Session, hosp: Hospital, start: date | None = None, days: int =
         goal = next((g for limit, g in goals if ahead <= limit), None)
         flag = ""
         if goal is not None and util < goal:
-            flag = f"abaixo da meta de {goal:.0%} a {ahead} dias"
+            flag = f"abaixo da meta de {goal:.0%} a {ahead} dia{'s' if ahead != 1 else ''} da cirurgia"
         icu = sum(1 for c in cases if c.needs_icu and c.status == "agendado")
         icu_by_day[s.day] += icu
         rows.append({"id": s.id, "room": s.room, "day": H.iso(s.day), "start": s.start, "minutes": s.minutes,

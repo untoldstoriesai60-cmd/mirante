@@ -6,7 +6,7 @@ export class ApiError extends Error {
   }
 }
 
-async function headers(json = true): Promise<HeadersInit> {
+async function headers(json = true): Promise<Record<string, string>> {
   const h: Record<string, string> = {};
   if (json) h["Content-Type"] = "application/json";
   const t = await getToken();
@@ -59,6 +59,14 @@ async function send<T>(make: () => Promise<Response>): Promise<T> {
     }
   }
   return handle<T>(r);
+}
+
+/** POST com corpo de texto (por exemplo, mensagens HL7 v2). Devolve o texto da resposta. */
+export async function postText(path: string, body: string, contentType = "text/plain") {
+  const r = await fetch(`/api${path}`, { method: "POST", headers: { ...(await headers(false)), "Content-Type": contentType }, body });
+  const text = await r.text();
+  if (!r.ok) throw new ApiError(r.status, text || r.statusText);
+  return text;
 }
 
 export const api = {
