@@ -72,6 +72,7 @@ def _try(conn, sql: str) -> bool:
 
 # Colunas acrescentadas depois da primeira versão. Bases existentes recebem os valores padrão.
 ADDED_COLUMNS = {
+    "observation_requests": {"min_coverage": "FLOAT NOT NULL DEFAULT 90"},
     "entity_types": {"markings": "JSON DEFAULT '[]'"},
     "entities": {"markings": "JSON DEFAULT '[]'", "marking_key": "VARCHAR(200) DEFAULT ''"},
     "relations": {"valid_from": "DATE", "valid_to": "DATE"},

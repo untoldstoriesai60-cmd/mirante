@@ -3,7 +3,7 @@ import { Crosshair, ExternalLink, RefreshCw, Satellite as SatIcon } from "lucide
 import { LOCAL_MAPS } from "../lib/auth";
 import {
   type Area, type ObsPlan, type ObsQuestion, type ObsRequest, type Opportunity, type Scene, type SensorKind,
-  EVENT_LABEL, OBS_STATUS, SENSOR_LABEL, cop, fmtTime,
+  EVENT_LABEL, OBS_STATUS, SENSOR_LABEL, cop, fmtTime, sceneTime,
 } from "../lib/cop";
 import { Header, Kv, Marks } from "./CopBits";
 import type { CopCtx } from "./CopPanels";
@@ -38,14 +38,14 @@ export function ObservationPlanner({ ctx, area }: { ctx: CopCtx; area: Area }) {
   const [question, setQuestion] = useState<ObsQuestion>("desmatamento");
   const [hours, setHours] = useState(72);
   const [plan, setPlan] = useState<ObsPlan>();
-  const [scenes, setScenes] = useState<{ cenas: Scene[]; encontradas: number }>();
+  const [scenes, setScenes] = useState<Awaited<ReturnType<typeof cop.scenes>>>();
   const [busy, setBusy] = useState<string>();
   const [error, setError] = useState<string>();
   const [priority, setPriority] = useState("rotina");
   const [cloud, setCloud] = useState(60);
+  const [coverage, setCoverage] = useState(90);
+  const [until, setUntil] = useState("");
   const [note, setNote] = useState("");
-
-  useEffect(() => { setPlan(undefined); setScenes(undefined); setError(undefined); }, [area.id]);
 
   const run = async (what: string, fn: () => Promise<void>) => {
     setBusy(what); setError(undefined);
@@ -56,48 +56,64 @@ export function ObservationPlanner({ ctx, area }: { ctx: CopCtx; area: Area }) {
     <>
       <h4><SatIcon size={13} /> Planejar observação</h4>
       <span className="muted small">
-        Escolha o que precisa saber. O Mirante cruza as órbitas dos satélites públicos (INPE, ESA, NASA, USGS) com a área e
-        indica quais passagens respondem à pergunta.
+        Planeje passagens estimadas ou consulte imagens já publicadas. A consulta ao catálogo envia o polígono da área ao serviço STAC configurado.
       </span>
       <label className="small">Pergunta
-        <select value={question} onChange={(e) => { setQuestion(e.target.value as ObsQuestion); setPlan(undefined); setScenes(undefined); }}>
+        <select aria-label="Pergunta" disabled={!!busy} value={question} onChange={(e) => { setQuestion(e.target.value as ObsQuestion); setPlan(undefined); setScenes(undefined); }}>
           {Object.entries(QUESTIONS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
       </label>
-      <div className="cop-row" style={{ flexWrap: "nowrap" }}>
-        <select value={hours} onChange={(e) => setHours(Number(e.target.value))} aria-label="Janela do plano" style={{ width: "auto" }}>
+      <div className="cop-limits">
+        <label>Cobertura mínima <b>{coverage}%</b>
+          <input type="range" min={0} max={100} disabled={!!busy} value={coverage}
+            onChange={(e) => { setCoverage(Number(e.target.value)); setScenes(undefined); }} />
+        </label>
+        <label>Nuvens até <b>{cloud}%</b>
+          <input type="range" min={0} max={100} disabled={!!busy} value={cloud}
+            onChange={(e) => { setCloud(Number(e.target.value)); setScenes(undefined); }} />
+        </label>
+      </div>
+      <div className="cop-row">
+        <select value={hours} disabled={!!busy} onChange={(e) => { setHours(Number(e.target.value)); setPlan(undefined); }}
+          aria-label="Janela do plano" style={{ flex: 1 }}>
           {HOURS.map((h) => <option key={h} value={h}>próximas {h < 48 ? `${h} h` : `${h / 24} dias`}</option>)}
         </select>
         <button className="btn btn-sm btn-primary" disabled={!!busy}
           onClick={() => run("plano", async () => setPlan(await cop.plan({ area_id: area.id, pergunta: question, horas: hours })))}>
           {busy === "plano" ? "Calculando…" : "Planejar"}
         </button>
-        <button className="btn btn-sm" disabled={!!busy} title="Cenas já publicadas no catálogo do INPE nos últimos 15 dias"
-          onClick={() => run("acervo", async () => setScenes(await cop.scenes(area.id, question, 15)))}>
-          {busy === "acervo" ? "Buscando…" : "Acervo recente"}
-        </button>
       </div>
-      {error && <div className="error-box">{error}</div>}
+      <div className="small muted">Acervo de 15 dias até (UTC, opcional)
+        <div className="cop-row">
+          <input type="date" aria-label="Fim do acervo em UTC" value={until} disabled={!!busy} style={{ flex: 1, minWidth: 0 }}
+            max={new Date().toISOString().slice(0, 10)} onChange={(e) => { setUntil(e.target.value); setScenes(undefined); }} />
+          <button className="btn btn-sm" disabled={!!busy} onClick={() => run("acervo", async () => {
+            setScenes(undefined);
+            setScenes(await cop.scenes(area.id, question, 15, cloud, coverage, until || undefined));
+          })}>{busy === "acervo" ? "Buscando…" : "Buscar cenas"}</button>
+        </div>
+      </div>
+      {error && <div className="error-box" role="alert">{error}</div>}
       {scenes && <>
-        <h4>Cenas publicadas nos últimos 15 dias ({scenes.encontradas})</h4>
-        <SceneList scenes={scenes.cenas} />
+        <h4>Acervo · {scenes.encontradas} cena(s)</h4>
+        {scenes.parcial && <span className="small">Resultado parcial. Refine o período ou a área.</span>}
+        <SceneList scenes={scenes.cenas} ctx={ctx} area={area} busy={!!busy} measure={(scene) => run("medir", async () => {
+          const result = await cop.measureScene(area.id, scene.id, coverage, cloud);
+          setScenes({ ...scenes, cenas: scenes.cenas.map((s) => s === scene ? result : s) });
+        })} />
       </>}
       {plan && <PlanView ctx={ctx} plan={plan} />}
       {plan && ctx.canAnalyze && (
         <div className="cop-form">
           <h4>Registrar pedido</h4>
           <span className="muted small">
-            O pedido fica na aba Coleta. O Mirante confere o catálogo do INPE de tempos em tempos e marca o pedido como
-            atendido quando sai uma cena útil.
+            O pedido fica na aba Coleta. A conferência periódica reúne imagens para sua revisão. Registre uma conclusão para marcar o pedido como atendido.
           </span>
           <div className="cop-row" style={{ flexWrap: "nowrap" }}>
             <label className="small" style={{ flex: 1 }}>Prioridade
               <select value={priority} onChange={(e) => setPriority(e.target.value)}>
                 <option value="rotina">Rotina</option><option value="urgente">Urgente</option>
               </select>
-            </label>
-            <label className="small" style={{ flex: 1 }}>Nuvens até (%)
-              <input type="number" min={0} max={100} value={cloud} onChange={(e) => setCloud(Number(e.target.value))} />
             </label>
           </div>
           <label className="small">Contexto
@@ -106,7 +122,7 @@ export function ObservationPlanner({ ctx, area }: { ctx: CopCtx; area: Area }) {
           </label>
           <button className="btn btn-sm btn-primary" disabled={!!busy} onClick={() => run("pedido", async () => {
             const r = await cop.createRequest({ area_id: area.id, pergunta: question, horas: hours, prioridade: priority,
-              nuvens_max: cloud, nota: note });
+              nuvens_max: cloud, cobertura_min: coverage, nota: note });
             setNote("");
             ctx.select({ kind: "pedido", id: String(r.id) });
           })}>Registrar pedido</button>
@@ -130,7 +146,7 @@ function PlanView({ ctx, plan }: { ctx: CopCtx; plan: ObsPlan }) {
       <Kv rows={[
         ["Janela", `${fmtTime(plan.janela.inicio)} a ${fmtTime(plan.janela.fim)}`],
         ["Satélites", plan.satelites_considerados],
-        ["Passagens úteis", `${plan.uteis} de ${plan.oportunidades.length}`],
+        ["Passagens estimadas", `${plan.uteis} de ${plan.oportunidades.length}`],
         ["Revisita média", plan.revisita_media_h != null ? `${plan.revisita_media_h.toLocaleString("pt-BR")} h` : undefined],
         ...first.map(([k, o]) => [`Primeiro ${SENSOR_LABEL[k].toLowerCase()}`, o ? (
           <button className="linkish" onClick={() => lookAt(ctx, plan, o)} title="Ver a passagem no globo">
@@ -178,21 +194,82 @@ function PlanView({ ctx, plan }: { ctx: CopCtx; plan: ObsPlan }) {
 }
 
 // --------------------------------------------------------------------------- cenas
-function SceneList({ scenes }: { scenes: Scene[] }) {
+const pct = (n?: number | null) => n == null ? "—" : n.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "%";
+const sceneKey = (s: Scene) => JSON.stringify([s.colecao, s.id]);
+
+function SceneList({ scenes, area, ctx, busy, measure }: {
+  scenes: Scene[]; area?: Area; ctx: CopCtx; busy: boolean; measure: (scene: Scene) => Promise<void>;
+}) {
+  const [limit, setLimit] = useState(8);
+  const [filter, setFilter] = useState("todas");
+  const [measuring, setMeasuring] = useState("");
+  const [selected, setSelected] = useState("");
+  const { showCoverage } = ctx;
+
+  const candidates = scenes.filter((s) => s.triagem === "revisar");
+  const classified = scenes.filter((s) => s.tem_scl);
+  const list = filter === "revisar" ? candidates : filter === "scl" ? classified : scenes;
+  const mapped = list.find((s) => sceneKey(s) === selected);
+  const bbox = area?.bbox;
+  const footprint = mapped?.recorte ?? (mapped?.cobertura === 100 ? area?.geometry : undefined);
+  useEffect(() => {
+    if (mapped && bbox && footprint) showCoverage({ bbox, geometry: footprint, scene: mapped });
+    return () => showCoverage();
+  }, [mapped, bbox, footprint, showCoverage]);
+
   if (!scenes.length) return <span className="muted small">Nenhuma cena.</span>;
   return (
     <div className="cop-scenes">
-      {scenes.slice(0, 30).map((s) => (
-        <div key={s.id} className={`cop-scene ${s.util ? "" : "dim"}`}>
-          {s.miniatura && !LOCAL_MAPS ? <img src={s.miniatura} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <div className="noimg">{s.tipo === "radar" ? "radar" : "sem miniatura"}</div>}
-          <div>
-            <strong>{s.satelite}</strong> <span className="muted small">{s.sensor}{s.resolucao_m ? ` · ${s.resolucao_m} m` : ""}</span>
-            <div className="small">{fmtTime(s.data)}{s.nuvens != null ? ` · nuvens ${s.nuvens}%` : ""}</div>
-            <div className="small muted">{s.util ? s.fonte : "acima do limite de nuvens"}{s.nota ? ` · ${s.nota}` : ""}</div>
-            {s.link && <a className="small" href={s.link} target="_blank" rel="noreferrer">metadados <ExternalLink size={10} /></a>}
+      <select aria-label="Filtrar cenas" value={filter} onChange={(e) => {
+        setFilter(e.target.value); setLimit(8); setSelected("");
+      }}>
+        <option value="todas">Todas as cenas ({scenes.length})</option>
+        <option value="revisar">Para revisão ({candidates.length})</option>
+        <option value="scl">Sentinel-2 com máscara SCL ({classified.length})</option>
+      </select>
+      {!list.length && <span className="muted small">Nenhuma cena neste filtro.</span>}
+      {list.slice(0, limit).map((s) => {
+        const key = sceneKey(s);
+        const geometry = s.recorte ?? (s.cobertura === 100 ? area?.geometry : undefined);
+        const tile = s.id.match(/_T([0-9]{2}[A-Z]{3})_/i)?.[1];
+        return (
+          <div key={key} className={`cop-scene ${selected === key ? "mapped" : ""}`}>
+            <div className="cop-scene-head">
+              {s.miniatura && !LOCAL_MAPS && <img src={s.miniatura} alt="" loading="lazy" referrerPolicy="no-referrer" />}
+              <div>
+                <strong>{s.satelite}</strong> {tile && <span className="cop-mark">{tile}</span>}
+                <div className="small muted">{sceneTime(s.data)} {s.sensor && `· ${s.sensor}`}{s.resolucao_m ? ` · ${s.resolucao_m} m` : ""}</div>
+                <div className={`small cop-verdict ${s.triagem ?? ""}`}>{s.motivo ?? s.fonte}</div>
+              </div>
+            </div>
+            {s.triagem && <div className="cop-quality">
+              <span>Cobertura<b>{pct(s.cobertura)}</b></span>
+              {s.tipo !== "radar" && <>
+                <span>Nuvem no bloco<b>{pct(s.nuvens)}</b></span>
+                <span>Nuvem na área<b>{pct(s.scl?.nuvens)}</b></span>
+              </>}
+            </div>}
+            {s.scl && <div className="small muted" title={`SHA-256 · ${s.scl.sha256}`}>
+              SCL 20 m · {s.scl.pixels.toLocaleString("pt-BR")} pixels · {pct(s.scl.dados_pct)} com dados na área · {pct(s.scl.sombra)} de sombra
+            </div>}
+            {s.nota && <div className="small">{s.nota}</div>}
+            <div className="cop-row">
+              {s.tem_scl && !s.scl && ctx.canAnalyze && <button className="btn btn-sm" disabled={busy || !!measuring}
+                title="Baixar a máscara SCL do Sentinel-2 e medir nuvens na área"
+                onClick={async () => {
+                  setMeasuring(key);
+                  try { await measure(s); } finally { setMeasuring(""); }
+                }}>{measuring === key ? "Medindo…" : "Medir nuvens"}</button>}
+              {area && geometry && <button className="btn btn-sm" aria-pressed={selected === key} onClick={() => {
+                if (selected === key) { setSelected(""); return; }
+                setSelected(key); ctx.flyToBox(area.bbox);
+              }}>{selected === key ? "Ocultar cobertura" : "Ver no globo"}</button>}
+              {s.link && <a className="small" href={s.link} target="_blank" rel="noreferrer">Fonte <ExternalLink size={10} /></a>}
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
+      {limit < list.length && <button className="btn btn-sm" onClick={() => setLimit(limit + 8)}>Mostrar mais cenas</button>}
     </div>
   );
 }
@@ -206,7 +283,6 @@ export function RequestView({ ctx, id, close }: { ctx: CopCtx; id: number; close
   const [manual, setManual] = useState({ satelite: "", sensor: "", tipo: "aereo", data: "", link: "", nota: "" });
 
   useEffect(() => {
-    setR(undefined); setError(undefined);
     cop.request(id).then(setR).catch((e) => setError(msg(e)));
   }, [id]);
 
@@ -222,7 +298,8 @@ export function RequestView({ ctx, id, close }: { ctx: CopCtx; id: number; close
       <Header title={r.rotulo} sub={`${r.area ?? `Área ${r.area_id}`} · ${OBS_STATUS[r.status]}${r.prioridade === "urgente" ? " · urgente" : ""}`} close={close} />
       <Marks markings={r.markings} />
       <Kv rows={[
-        ["Janela", `${r.horas} h a partir de ${fmtTime(r.created_at)}`],
+        ["Janela", `${r.horas} h a partir de ${fmtTime(r.plano?.janela?.inicio ?? r.created_at)}`],
+        ["Cobertura mínima", pct(r.cobertura_min)],
         ["Nuvens até", `${r.nuvens_max}%`],
         ["Pedido por", r.created_by],
         ["Última conferência", r.checked_at ? fmtTime(r.checked_at) : "ainda não"],
@@ -233,7 +310,7 @@ export function RequestView({ ctx, id, close }: { ctx: CopCtx; id: number; close
         {ctx.canAnalyze && <>
           <button className="btn btn-sm btn-primary" disabled={busy} onClick={() => act(async () => {
             const out = await cop.checkRequest(r.id);
-            ctx.setNotice(out.novas ? `${out.novas} cena(s) nova(s) no catálogo do INPE.` : "Nenhuma cena nova no catálogo do INPE.");
+            ctx.setNotice(out.parcial ? `Catálogo parcial · ${out.novas} cena(s) nova(s).` : out.novas ? `${out.novas} cena(s) nova(s) no catálogo do INPE.` : "Nenhuma cena nova no catálogo do INPE.");
             return out.pedido;
           })}><RefreshCw size={12} /> Conferir catálogo</button>
           <button className="btn btn-sm" disabled={busy} onClick={() => act(() => cop.replan(r.id), () => "Plano recalculado com as órbitas atuais.")}>Replanejar</button>
@@ -242,14 +319,16 @@ export function RequestView({ ctx, id, close }: { ctx: CopCtx; id: number; close
       {error && <div className="error-box">{error}</div>}
 
       <h4>Entregas ({r.entregas.length})</h4>
-      <SceneList scenes={[...r.entregas].reverse()} />
+      <SceneList scenes={[...r.entregas].reverse()} ctx={ctx} area={area} busy={busy}
+        measure={(s) => act(() => cop.measureDelivery(r.id, s.id), () => "Medição registrada no pedido.")} />
 
       {ctx.canAnalyze && <>
         <h4>Situação</h4>
-        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Nota da mudança (obrigatória para cancelar)" maxLength={1000} />
+        {r.status === "planejado" && <span className="small muted">Para atender ou cancelar, registre pelo menos 5 caracteres.</span>}
+        <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Conclusão ou motivo da mudança" aria-label="Conclusão ou motivo da mudança" maxLength={1000} />
         <div className="cop-row">
           {FLOW[r.status].map((f) => (
-            <button key={f.to} className="btn btn-sm" disabled={busy}
+            <button key={f.to} className="btn btn-sm" disabled={busy || (r.status === "planejado" && note.trim().length < 5)}
               onClick={() => act(() => cop.requestTransition(r.id, { status: f.to, version: r.version, note }), () => { setNote(""); return `Pedido ${OBS_STATUS[f.to].toLowerCase()}.`; })}>
               {f.label}
             </button>
@@ -314,7 +393,7 @@ export function CollectionTab({ ctx }: { ctx: CopCtx }) {
         <button key={r.id} className={`cop-item ${r.prioridade === "urgente" ? "alta" : "baixa"} ${ctx.selection?.kind === "pedido" && ctx.selection.id === String(r.id) ? "sel" : ""}`}
           onClick={() => ctx.select({ kind: "pedido", id: String(r.id) })}>
           <strong>{r.rotulo}</strong>
-          <span className="meta">{r.area ?? `Área ${r.area_id}`} · {OBS_STATUS[r.status]} · {r.entregas.filter((e) => e.util).length} cena(s) útil(eis)</span>
+          <span className="meta">{r.area ?? `Área ${r.area_id}`} · {OBS_STATUS[r.status]} · {r.entregas.length} entrega(s) · {r.entregas.filter((e) => e.triagem === "revisar").length} para revisão</span>
           <span className="meta">{fmtTime(r.updated_at)} · {r.created_by}</span>
         </button>
       ))}

@@ -9,8 +9,8 @@ import { LOCAL_MAPS } from "../lib/auth";
 import { useCanAnalyze } from "../lib/hooks";
 import {
   type Alert, type Area, type CopState, type Draft, type Imagery, type LayerKey, type Route, type Satellite,
-  type Selection, type Track, DEFAULT_LAYERS, LAYER_COLOR, areaLayer, bearing, cop, fmtCoord, fmtTime,
-  layerOf, liveStream, pathKm, trackLabel,
+  type SceneOverlay, type Selection, type Track, DEFAULT_LAYERS, LAYER_COLOR, areaLayer, bearing, cop, fmtCoord, fmtTime,
+  layerOf, liveStream, pathKm, sceneTime, trackLabel,
 } from "../lib/cop";
 import { type CopCtx, LeftPanel, RightPanel } from "./CopPanels";
 import "./cop.css";
@@ -138,10 +138,17 @@ export default function Cop() {
   const [tool, setToolState] = useState<Tool>("select");
   const [draft, setDraft] = useState<LonLat[]>([]);
   const [pending, setPending] = useState<Draft>(null);
+  const [coverage, showCoverage] = useState<SceneOverlay>();
   const [selection, setSelection] = useState<Selection>(null);
   const [follow, setFollow] = useState(false);
   const [is2D, setIs2D] = useState(false);
   const [leftOpen, setLeftOpen] = useState(() => window.innerWidth > 760);
+  useEffect(() => {
+    const mobile = window.matchMedia("(max-width: 760px)");
+    const collapse = () => { if (mobile.matches) setLeftOpen(false); };
+    mobile.addEventListener("change", collapse);
+    return () => mobile.removeEventListener("change", collapse);
+  }, []);
   const [rightOpen, setRightOpen] = useState(true);
   const [rightTab, setRightTab] = useState<"selecao" | "alertas" | "rotas" | "coleta">("alertas");
   const [cursor, setCursor] = useState<LonLat>();
@@ -548,8 +555,21 @@ export default function Cop() {
       const color = a.kind === "referencia" ? LAYER_COLOR[key] : AREA_COLOR[a.kind];
       addPolygon(Cs, src, `area|${a.id}`, a.geometry, color, selected ? 0.3 : a.kind === "referencia" ? 0.08 : 0.15, a.name);
     }
+    if (coverage) {
+      const preview = coverage.scene.scl?.previa_png;
+      addPolygon(Cs, src, "cobertura|cena", coverage.geometry, "#2dd4bf", preview ? 0.04 : 0.64, "Cobertura da cena");
+      if (preview) {
+        src.entities.add({
+          id: "cobertura|scl",
+          rectangle: {
+            coordinates: Cs.Rectangle.fromDegrees(...coverage.bbox), height: 1,
+            material: new Cs.ImageMaterialProperty({ image: `data:image/png;base64,${preview}`, transparent: true }),
+          },
+        });
+      }
+    }
     src.entities.resumeEvents();
-  }, [ready, areas, layers, selection]);
+  }, [ready, areas, layers, selection, coverage]);
 
   useEffect(() => {
     const Cs = C.current, src = ds.current.rotas;
@@ -631,13 +651,13 @@ export default function Cop() {
     if (!ready || !v) return;
     const prefix: Record<string, string> = { track: "trk", sat: "sat", area: "area", event: "evt", route: "rota" };
     let entity: CesiumNS.Entity | undefined;
-    if (selection && prefix[selection.kind]) {
+    if (!coverage && selection && prefix[selection.kind]) {
       const id = `${prefix[selection.kind]}|${selection.id}`;
       for (const src of Object.values(ds.current)) entity = entity ?? src.entities.getById(id);
     }
     v.selectedEntity = entity;
     v.trackedEntity = follow && selection?.kind !== "area" && selection?.kind !== "route" ? entity : undefined;
-  }, [ready, selection, follow, tracksVer, sats]);
+  }, [ready, selection, follow, tracksVer, sats, coverage]);
 
   // ------------------------------------------------------------------- ações da tela
   const flyTo = useCallback((lon: number, lat: number, height = 600_000) => {
@@ -662,7 +682,10 @@ export default function Cop() {
   const select = useCallback((s: Selection, fly = false) => {
     setSelection(s);
     setHistory(undefined);
-    if (s) { setRightTab("selecao"); setRightOpen(true); } else setFollow(false);
+    if (s) {
+      setRightTab("selecao"); setRightOpen(true);
+      if (window.innerWidth <= 760) setLeftOpen(false);
+    } else setFollow(false);
     if (!s || !fly) return;
     if (s.kind === "track") {
       const tr = tracksRef.current.get(s.id);
@@ -788,6 +811,7 @@ export default function Cop() {
     toggleLayer: (k) => setLayers((x) => ({ ...x, [k]: !x[k] })),
     base, setBase, eventDays, setEventDays, filter, setFilter, selection, select, pending,
     clearPending: () => setPending(null), t, live, canAnalyze, follow, setFollow, center, flyTo, flyToBox,
+    showCoverage,
     showHistory: (id, points) => setHistory(points.length > 1 ? { id, points } : undefined),
     setNotice, plannedAt,
     reload: { areas: loadAreas, routes: loadRoutes, alerts: loadAlerts, state: loadState, events: loadEvents },
@@ -817,7 +841,17 @@ export default function Cop() {
 
       {tool !== "select" && <div className="cop-hint">{hint[tool]}</div>}
       {error && <div className="cop-hint" style={{ background: "#7f1d1d" }}>{error}</div>}
-      {notice && !error && tool === "select" && <div className="cop-hint">{notice}</div>}
+      {coverage && !error && tool === "select" && (
+        <div className="cop-hint cop-scene-legend">
+          <strong>{coverage.scene.satelite} · {sceneTime(coverage.scene.data)}</strong>
+          {coverage.scene.scl ? <>
+            <div><span>Água</span><span>Vegetação</span><span>Sem vegetação</span><span>Nuvem</span><span>Sombra</span></div>
+            <small>Classificação SCL · Água inclui rios e lagos permanentes</small>
+            <small>Contains modified Copernicus Sentinel data {coverage.scene.data.slice(0, 4)}</small>
+          </> : <span>Em verde, a cobertura geométrica na área</span>}
+        </div>
+      )}
+      {notice && !coverage && !error && tool === "select" && <div className="cop-hint">{notice}</div>}
 
       <aside className={`cop-left ${leftOpen ? "" : "closed"}`} aria-label="Camadas e busca">
         {leftOpen ? <LeftPanel ctx={ctx} onClose={() => setLeftOpen(false)} /> : (

@@ -4,7 +4,7 @@ import { BarChart3, Bell, ChevronLeft, ChevronRight, Info, Layers, Radio, Route 
 import { LOCAL_MAPS } from "../lib/auth";
 import {
   type Alert, type Area, type CopState, type Draft, type Imagery, type LayerKey, type Pass, type Route, type Satellite,
-  type Selection, type Track, ALERT_LABEL, AREA_KIND, EVENT_LABEL, KIND_LABEL, LAYERS, MODE_LABEL, NEXT_STATUS,
+  type SceneOverlay, type Selection, type Track, ALERT_LABEL, AREA_KIND, EVENT_LABEL, KIND_LABEL, LAYERS, MODE_LABEL, NEXT_STATUS,
   ROUTE_STATUS, cop, fmtAgo, fmtCoord, fmtTime, layerOf, pathKm, trackLabel,
 } from "../lib/cop";
 import { Header, Kv, Marks } from "./CopBits";
@@ -40,6 +40,7 @@ export interface CopCtx {
   center: () => [number, number] | undefined;
   flyTo: (lon: number, lat: number, h?: number) => void;
   flyToBox: (b: number[]) => void;
+  showCoverage: (coverage?: SceneOverlay) => void;
   showHistory: (id: string, points: [number, number][]) => void;
   setNotice: (s: string | undefined) => void;
   plannedAt?: { lat: number; lon: number; fase: string };
@@ -401,7 +402,7 @@ function SelectionView({ ctx }: { ctx: CopCtx }) {
   if (s.kind === "area") return <AreaView ctx={ctx} id={Number(s.id)} close={close} />;
   if (s.kind === "route") return <RouteView ctx={ctx} id={Number(s.id)} close={close} />;
   if (s.kind === "alert") return <AlertView ctx={ctx} id={Number(s.id)} close={close} />;
-  if (s.kind === "pedido") return <RequestView ctx={ctx} id={Number(s.id)} close={close} />;
+  if (s.kind === "pedido") return <RequestView key={s.id} ctx={ctx} id={Number(s.id)} close={close} />;
   return <EventView ctx={ctx} id={s.id} close={close} />;
 }
 
@@ -575,7 +576,7 @@ function AreaView({ ctx, id, close }: { ctx: CopCtx; id: number; close: ReactNod
           )}
         </>
       )}
-      {a.kind !== "referencia" && <ObservationPlanner ctx={ctx} area={a} />}
+      {a.kind !== "referencia" && <ObservationPlanner key={a.id} ctx={ctx} area={a} />}
       <h4>Quando um satélite passa aqui</h4>
       <div className="cop-row" style={{ flexWrap: "nowrap" }}>
         <select value={sat ?? ""} onChange={(e) => setSat(Number(e.target.value) || undefined)} aria-label="Satélite">

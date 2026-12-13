@@ -22,6 +22,7 @@ from ..auth import User
 from ..config import get_settings
 from ..platform_models import AreaOfInterest, ObservationRequest, Track
 from . import cop, geo, orbits
+from . import scene_quality as quality
 
 log = logging.getLogger(__name__)
 
@@ -149,8 +150,7 @@ def plan(db: Session, user: User, aoi: AreaOfInterest, question: str, hours: int
         "primeira_util": first,
         "revisita_media_h": round(sum(gaps) / len(gaps), 1) if gaps else None,
         "evidencias": evidence, "catalogos": CATALOGS, "aviso": warning,
-        "limite": "Satélites públicos não aceitam pedidos de apontamento. O plano mostra quando cada sensor já vai "
-                  "passar; nuvens podem tornar uma passagem óptica inútil.",
+        "limite": "As passagens são estimativas orbitais. A coleta depende do operador e a qualidade depende da cena.",
     }
 
 
@@ -175,44 +175,90 @@ def _platform(item_id: str, default: str) -> str:
     return default
 
 
-def search_scenes(aoi: AreaOfInterest, collections: list[str], since: datetime, until: datetime,
-                  max_cloud: float, client: httpx.Client | None = None) -> dict[str, Any]:
-    """Cenas publicadas no STAC do INPE que tocam o polígono da área no período."""
+def _scene(item: dict, aoi: AreaOfInterest, minimum: float, maximum: float, scl: dict | None = None) -> dict:
+    collection = item["collection"]
+    meta = COLLECTIONS[collection]
+    props = item.get("properties") or {}
+    assets = item.get("assets") or {}
+    thumb = (assets.get("thumbnail") or {}).get("href")
+    link = next((lnk.get("href") for lnk in item.get("links") or [] if lnk.get("rel") == "self"), None)
+    coverage, overlap = quality.coverage(aoi.geometry, item.get("geometry"))
+    scene = {
+        **meta, "id": item["id"], "colecao": collection, "satelite": _platform(item["id"], meta["satelite"]),
+        "data": props.get("datetime"), "nuvens": quality.percent(props.get("eo:cloud_cover")),
+        "cobertura": coverage, "recorte": overlap,
+        "tem_scl": collection == quality.SENTINEL and bool(assets.get("SCL")) and quality.supports_scl(),
+        "scl": scl,
+        "miniatura": thumb if thumb and thumb.startswith("https://") else None,
+        "link": link if link and link.startswith("https://") else None, "fonte": "INPE STAC",
+    }
+    return quality.classify(scene, minimum, maximum)
+
+
+def _client() -> httpx.Client:
     s = get_settings()
+    return httpx.Client(timeout=s.http_timeout, headers={"User-Agent": s.user_agent})
+
+
+def search_scenes(aoi: AreaOfInterest, collections: list[str], since: datetime, until: datetime,
+                  max_cloud: float, client: httpx.Client | None = None, *, min_coverage: float = 90) -> dict:
+    """Segue os cursores POST do INPE sem repassar URLs, cabeçalhos ou novos filtros recebidos."""
+    base = get_settings().stac_url.rstrip("/")
+    if not base:
+        raise HTTPException(409, "A consulta ao catálogo está desativada nesta instalação.")
     body = {"collections": collections, "intersects": aoi.geometry, "limit": 100,
             "datetime": f"{since.strftime('%Y-%m-%dT%H:%M:%SZ')}/{until.strftime('%Y-%m-%dT%H:%M:%SZ')}"}
     own = client is None
-    client = client or httpx.Client(timeout=s.http_timeout, headers={"User-Agent": s.user_agent})
+    client = client or _client()
+    scenes: dict[tuple[str, str], dict] = {}
+    matched = None
+    cursors = []
     try:
-        r = client.post(f"{s.stac_url.rstrip('/')}/search", json=body)
-        r.raise_for_status()
-        data = r.json()
-    except (httpx.HTTPError, ValueError) as exc:
-        raise HTTPException(502, f"O catálogo STAC do INPE não respondeu: {exc}") from exc
+        for _ in range(10):
+            response = client.post(f"{base}/search", json=body)
+            response.raise_for_status()
+            data = response.json()
+            if matched is None:
+                matched = (data.get("context") or {}).get("matched", data.get("numberMatched"))
+            for item in data["features"]:
+                key = (item.get("collection"), item.get("id"))
+                if key[0] in collections and key[1] and key not in scenes:
+                    scenes[key] = _scene(item, aoi, min_coverage, max_cloud)
+            nxt = next((link for link in data.get("links") or [] if link.get("rel") == "next"), None)
+            if not nxt:
+                break
+            cursor = {k: v for k, v in (nxt.get("body") or {}).items() if k in ("page", "token")}
+            if not cursor or cursor in cursors:
+                break
+            cursors.append(cursor)
+            body = {**body, **cursor}
+    except (httpx.HTTPError, ValueError, KeyError, AttributeError, TypeError) as exc:
+        raise HTTPException(502, "Não foi possível consultar o catálogo STAC do INPE.") from exc
     finally:
         if own:
             client.close()
-    scenes = []
-    for f in data.get("features") or []:
-        meta = COLLECTIONS.get(f.get("collection"), {})
-        props = f.get("properties") or {}
-        cloud = props.get("eo:cloud_cover")
-        radar = meta.get("tipo") == "radar"
-        thumb = ((f.get("assets") or {}).get("thumbnail") or {}).get("href")
-        link = next((lnk.get("href") for lnk in f.get("links") or [] if lnk.get("rel") == "self"), None)
-        scenes.append({
-            "id": f.get("id"), "colecao": f.get("collection"), "satelite": _platform(str(f.get("id")), meta.get(
-                "satelite", f.get("collection"))), "sensor": meta.get("sensor"), "tipo": meta.get("tipo"),
-            "resolucao_m": meta.get("resolucao_m"), "data": props.get("datetime"),
-            "nuvens": round(float(cloud), 1) if cloud is not None else None,
-            "util": radar or cloud is None or float(cloud) <= max_cloud,
-            "miniatura": thumb if thumb and thumb.startswith("https://") else None,
-            "link": link if link and link.startswith("https://") else None, "fonte": "INPE STAC",
-        })
-    scenes.sort(key=lambda x: x["data"] or "", reverse=True)
-    ctx = data.get("context") or {}
-    return {"cenas": scenes, "encontradas": ctx.get("matched", data.get("numberMatched", len(scenes))),
+    results = sorted(scenes.values(), key=lambda x: x["data"] or "", reverse=True)
+    total = matched if isinstance(matched, int) else len(results)
+    return {"cenas": results, "encontradas": total, "parcial": bool(nxt) or total > len(results),
             "colecoes": collections}
+
+
+def measure_scene(aoi: AreaOfInterest, item_id: str, minimum: float, maximum: float) -> dict:
+    with _client() as client:
+        item, scl = quality.local_scene(item_id, aoi.geometry, client)
+    return _scene(item, aoi, minimum, maximum, scl)
+
+
+def measure_delivery(db: Session, user: User, r: ObservationRequest, aoi: AreaOfInterest, item_id: str) -> dict:
+    old = next((s for s in r.deliveries if s.get("colecao") == quality.SENTINEL and s["id"] == item_id), None)
+    if old is None:
+        raise HTTPException(404, "Cena não encontrada neste pedido.")
+    scene = measure_scene(aoi, item_id, r.min_coverage, r.max_cloud)
+    scene.update(registrada_em=old["registrada_em"], por=old["por"])
+    r.deliveries = [scene if d is old else d for d in r.deliveries]
+    _log(r, user.username, "medição SCL", f"{item_id} · {scene['scl']['nuvens']:.2f}% de nuvens na área")
+    db.commit()
+    return request_dict(r, aoi.name)
 
 
 # --------------------------------------------------------------------------- pedidos
@@ -220,7 +266,7 @@ def request_dict(r: ObservationRequest, area_name: str | None = None) -> dict[st
     q = QUESTIONS.get(r.question, {})
     return {"id": r.id, "area_id": r.area_id, "area": area_name, "pergunta": r.question, "rotulo": q.get("rotulo"),
             "prioridade": r.priority, "horas": r.window_hours, "nuvens_max": r.max_cloud, "status": r.status,
-            "nota": r.note, "plano": r.plan, "entregas": r.deliveries, "markings": r.markings, "history": r.history,
+            "cobertura_min": r.min_coverage, "nota": r.note, "plano": r.plan, "entregas": r.deliveries, "markings": r.markings, "history": r.history,
             "created_by": r.created_by, "created_at": cop.iso(r.created_at), "checked_at": cop.iso(r.checked_at),
             "updated_at": cop.iso(r.updated_at), "version": r.version}
 
@@ -231,9 +277,9 @@ def _log(r: ObservationRequest, who: str, action: str, note: str = "") -> None:
 
 
 def create(db: Session, user: User, aoi: AreaOfInterest, question: str, priority: str, hours: int,
-           max_cloud: float, note: str) -> ObservationRequest:
+           max_cloud: float, note: str, min_coverage: float = 90) -> ObservationRequest:
     r = ObservationRequest(area_id=aoi.id, question=question, priority=priority, window_hours=hours,
-                           max_cloud=max_cloud, note=note.strip(), status="planejado", deliveries=[],
+                           min_coverage=min_coverage, max_cloud=max_cloud, note=note.strip(), status="planejado", deliveries=[],
                            markings=list(aoi.markings or []), history=[], created_by=user.username)
     r.plan = plan(db, user, aoi, question, hours)
     _log(r, user.username, "criado", note.strip())
@@ -250,26 +296,41 @@ def replan(db: Session, user: User, r: ObservationRequest, aoi: AreaOfInterest) 
 
 
 def _add_deliveries(r: ObservationRequest, scenes: list[dict[str, Any]], who: str) -> int:
-    known = {d.get("id") for d in r.deliveries or []}
-    new = [{**s, "registrada_em": cop.iso(cop.now()), "por": who} for s in scenes if s["id"] not in known]
+    known = {(d.get("colecao"), d["id"]) for d in r.deliveries or []}
+    new = [{**s, "registrada_em": cop.iso(cop.now()), "por": who}
+           for s in scenes if (s.get("colecao"), s["id"]) not in known]
     if new:
         r.deliveries = [*(r.deliveries or []), *new]
-        if r.status == "planejado" and any(s["util"] for s in new):
-            r.status = "atendido"
-            _log(r, who, "atendido", f"{sum(1 for s in new if s['util'])} cena(s) útil(eis) publicada(s).")
+        _log(r, who, "entrega", f"{len(new)} registro(s) para análise.")
     return len(new)
+
+
+def _window(r: ObservationRequest) -> tuple[datetime, datetime]:
+    window = r.plan.get("janela") or {}
+    start = cop.parse_time(window.get("inicio") or r.created_at)
+    return start, start + timedelta(hours=r.window_hours)
 
 
 def check(db: Session, user: User | None, r: ObservationRequest, aoi: AreaOfInterest,
           client: httpx.Client | None = None) -> dict[str, Any]:
-    """Procura no catálogo as cenas adquiridas desde a criação do pedido e registra as novas."""
-    q = QUESTIONS[r.question]
-    since = cop._aware(r.created_at) - timedelta(hours=6)
-    found = search_scenes(aoi, q["colecoes"], since, cop.now(), r.max_cloud, client)
-    added = _add_deliveries(r, found["cenas"], user.username if user else "sistema")
+    """Tolera publicação tardia, mas apenas para aquisições na janela do plano atual."""
+    since, end = _window(r)
+    until = min(end, cop.now())
+    found = search_scenes(aoi, QUESTIONS[r.question]["colecoes"], since, until, r.max_cloud, client,
+                          min_coverage=r.min_coverage)
+    scenes = []
+    for scene in found["cenas"]:
+        try:
+            acquired = cop.parse_time(scene["data"])
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if since <= acquired <= until:
+            scenes.append(scene)
+    added = _add_deliveries(r, scenes, user.username if user else "sistema")
     r.checked_at = cop.now()
     db.commit()
-    return {"novas": added, "encontradas": found["encontradas"], "pedido": request_dict(r, aoi.name)}
+    return {"novas": added, "encontradas": found["encontradas"], "parcial": found["parcial"],
+            "pedido": request_dict(r, aoi.name)}
 
 
 def deliver(db: Session, user: User, r: ObservationRequest, data: dict[str, Any]) -> ObservationRequest:
@@ -292,6 +353,8 @@ def transition(db: Session, user: User, r: ObservationRequest, status: str, vers
         raise HTTPException(422, f"Não é possível passar de {r.status} para {status}.")
     if status == "cancelado" and len(note.strip()) < 5:
         raise HTTPException(422, "Explique por que o pedido foi cancelado.")
+    if status == "atendido" and len(note.strip()) < 5:
+        raise HTTPException(422, "Registre a conclusão da análise com pelo menos 5 caracteres.")
     r.status = status
     _log(r, user.username, status, note.strip())
     db.commit()
@@ -300,11 +363,13 @@ def transition(db: Session, user: User, r: ObservationRequest, status: str, vers
 
 def check_open(db: Session, client: httpx.Client | None = None) -> int:
     """Rotina periódica: confere os pedidos planejados cuja janela ainda não acabou há mais de dois dias."""
+    if not get_settings().stac_url:
+        return 0
     total = 0
     for r in db.scalars(select(ObservationRequest).where(ObservationRequest.status == "planejado")):
-        end = cop._aware(r.created_at) + timedelta(hours=r.window_hours + 48)
+        _, end = _window(r)
         aoi = db.get(AreaOfInterest, r.area_id)
-        if aoi is None or cop.now() > end:
+        if aoi is None or not aoi.active or cop.now() > end + timedelta(hours=48):
             continue
         try:
             total += check(db, None, r, aoi, client)["novas"]

@@ -147,12 +147,21 @@ export interface ObsPlan {
 export interface Scene {
   id: string; colecao: string | null; satelite: string; sensor?: string; tipo?: string; resolucao_m?: number | null;
   data: string; nuvens: number | null; util: boolean; miniatura: string | null; link: string | null; fonte: string;
+  cobertura?: number | null; recorte?: Area["geometry"] | null; tem_scl?: boolean;
+  scl?: { previa_png: string; pixels: number; pixels_nuvens: number; nuvens: number; sombra: number; dados_pct: number; sha256: string } | null;
+  triagem?: "revisar" | "incerta" | "nuvens" | "parcial"; motivo?: string;
   nota?: string; registrada_em?: string; por?: string;
+}
+
+export interface SceneOverlay {
+  geometry: Area["geometry"];
+  bbox: Area["bbox"];
+  scene: Scene;
 }
 
 export interface ObsRequest {
   id: number; area_id: number; area: string | null; pergunta: ObsQuestion; rotulo: string; prioridade: "rotina" | "urgente";
-  horas: number; nuvens_max: number; status: "planejado" | "atendido" | "encerrado" | "cancelado"; nota: string;
+  horas: number; nuvens_max: number; cobertura_min: number; status: "planejado" | "atendido" | "encerrado" | "cancelado"; nota: string;
   plano: ObsPlan; entregas: Scene[]; markings: string[]; history: { em: string; por: string; acao: string; nota?: string }[];
   created_by: string; created_at: string; checked_at: string | null; updated_at: string; version: number;
 }
@@ -217,14 +226,19 @@ export const cop = {
   stopExercise: () => api.del<Record<string, number>>("/cop/exercicio"),
   questions: () => api.get<Record<ObsQuestion, { rotulo: string; sensores: SensorKind[]; dica: string }>>("/cop/observacao/perguntas"),
   plan: (body: { area_id: number; pergunta: ObsQuestion; horas: number }) => api.post<ObsPlan>("/cop/observacao/planejar", body),
-  scenes: (area_id: number, pergunta: ObsQuestion, dias = 15, nuvens_max = 60) =>
-    api.get<{ cenas: Scene[]; encontradas: number }>("/cop/observacao/cenas", { area_id, pergunta, dias, nuvens_max }),
+  scenes: (area_id: number, pergunta: ObsQuestion, dias = 15, nuvens_max = 60, cobertura_min = 90, ate?: string) =>
+    api.get<{ cenas: Scene[]; encontradas: number; parcial: boolean }>("/cop/observacao/cenas",
+      { area_id, pergunta, dias, nuvens_max, cobertura_min, ate }),
+  measureScene: (area_id: number, item_id: string, cobertura_min: number, nuvens_max: number) =>
+    api.post<Scene>("/cop/observacao/medir", { area_id, item_id, cobertura_min, nuvens_max }),
+  measureDelivery: (id: number, item_id: string) =>
+    api.post<ObsRequest>(`/cop/pedidos/${id}/medir`, { item_id }),
   requests: (status?: string) => api.get<ObsRequest[]>("/cop/pedidos", { status }),
   request: (id: number) => api.get<ObsRequest>(`/cop/pedidos/${id}`),
-  createRequest: (body: { area_id: number; pergunta: ObsQuestion; horas: number; prioridade: string; nuvens_max: number; nota: string }) =>
+  createRequest: (body: { area_id: number; pergunta: ObsQuestion; horas: number; prioridade: string; nuvens_max: number; cobertura_min: number; nota: string }) =>
     api.post<ObsRequest>("/cop/pedidos", body),
   replan: (id: number) => api.post<ObsRequest>(`/cop/pedidos/${id}/replanejar`),
-  checkRequest: (id: number) => api.post<{ novas: number; encontradas: number; pedido: ObsRequest }>(`/cop/pedidos/${id}/conferir`),
+  checkRequest: (id: number) => api.post<{ novas: number; encontradas: number; parcial: boolean; pedido: ObsRequest }>(`/cop/pedidos/${id}/conferir`),
   deliver: (id: number, body: Record<string, unknown>) => api.post<ObsRequest>(`/cop/pedidos/${id}/entregas`, body),
   requestTransition: (id: number, body: { status: ObsRequest["status"]; version: number; note: string }) =>
     api.post<ObsRequest>(`/cop/pedidos/${id}/transicao`, body),
@@ -331,6 +345,12 @@ export function pathKm(points: [number, number][]): number {
   let total = 0;
   for (let i = 1; i < points.length; i++) total += haversine(points[i - 1], points[i]);
   return total;
+}
+
+export function sceneTime(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "Data indisponível"
+    : date.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
 }
 
 const TIME = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });

@@ -2,7 +2,7 @@
 
 import asyncio
 import json
-from datetime import datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -393,6 +393,7 @@ class PlanIn(BaseModel):
 
 class RequestIn(PlanIn):
     prioridade: Literal["rotina", "urgente"] = "rotina"
+    cobertura_min: float = Field(90, ge=0, le=100)
     nuvens_max: float = Field(60, ge=0, le=100)
     nota: str = Field("", max_length=1000)
 
@@ -444,14 +445,44 @@ def observation_plan(body: PlanIn, db: Session = Depends(get_db), user: User = D
 
 @router.get("/observacao/cenas")
 def observation_scenes(area_id: int, pergunta: str = "mudanca", dias: int = Query(15, ge=1, le=90),
-                       nuvens_max: float = Query(60, ge=0, le=100), db: Session = Depends(get_db),
+                       nuvens_max: float = Query(60, ge=0, le=100), cobertura_min: float = Query(90, ge=0, le=100),
+                       ate: date | None = None,
+                       db: Session = Depends(get_db),
                        user: User = Depends(current_user)):
     """Cenas já publicadas sobre a área (acervo recente), antes de abrir um pedido."""
     if pergunta not in coleta.QUESTIONS:
         raise HTTPException(422, "Pergunta desconhecida.")
     a = _aoi(db, user, area_id)
-    end = cop.now()
-    return coleta.search_scenes(a, coleta.QUESTIONS[pergunta]["colecoes"], end - timedelta(days=dias), end, nuvens_max)
+    if ate and ate.year < 1970:
+        raise HTTPException(422, "Informe uma data a partir de 1970.")
+    end = datetime.combine(ate, time.max, UTC) if ate else cop.now()
+    start = end - timedelta(days=dias)
+    if ate:
+        start = datetime.combine(ate - timedelta(days=dias - 1), time.min, UTC)
+    return coleta.search_scenes(a, coleta.QUESTIONS[pergunta]["colecoes"], start, end, nuvens_max,
+                                min_coverage=cobertura_min)
+
+
+class SceneIn(BaseModel):
+    item_id: str = Field(max_length=160, pattern=r"^S2[A-Z]_MSIL2A_[A-Za-z0-9_-]+$")
+
+
+class MeasureIn(SceneIn):
+    area_id: int
+    cobertura_min: float = Field(90, ge=0, le=100)
+    nuvens_max: float = Field(60, ge=0, le=100)
+
+
+@router.post("/observacao/medir")
+def measure_scene(body: MeasureIn, db: Session = Depends(get_db), user: User = Depends(require("analyst"))):
+    return coleta.measure_scene(_aoi(db, user, body.area_id), body.item_id, body.cobertura_min, body.nuvens_max)
+
+
+@router.post("/pedidos/{req_id}/medir")
+def measure_delivery(req_id: int, body: SceneIn, db: Session = Depends(get_db),
+                     user: User = Depends(require("analyst"))):
+    r, a = _request(db, user, req_id)
+    return coleta.measure_delivery(db, user, r, a, body.item_id)
 
 
 @router.get("/pedidos")
@@ -463,14 +494,23 @@ def observation_requests(status: str | None = None, db: Session = Depends(get_db
     rows = [r for r in db.scalars(stmt) if ok(r.markings)]
     names = {a.id: a.name for a in db.scalars(select(AreaOfInterest).where(
         AreaOfInterest.id.in_({r.area_id for r in rows})))} if rows else {}
-    return [coleta.request_dict(r, names.get(r.area_id)) for r in rows]
+    # A lista não precisa transferir as prévias PNG nem os polígonos de cada entrega.
+    results = []
+    for r in rows:
+        if r.area_id not in names:
+            continue
+        entry = coleta.request_dict(r, names[r.area_id])
+        entry["entregas"] = [{k: v for k, v in item.items() if k not in ("scl", "recorte")} for item in r.deliveries]
+        results.append(entry)
+    return results
 
 
 @router.post("/pedidos", status_code=201)
 def create_observation_request(body: RequestIn, db: Session = Depends(get_db),
                                user: User = Depends(require("analyst"))):
     a = _aoi(db, user, body.area_id)
-    r = coleta.create(db, user, a, body.pergunta, body.prioridade, body.horas, body.nuvens_max, body.nota)
+    r = coleta.create(db, user, a, body.pergunta, body.prioridade, body.horas, body.nuvens_max, body.nota,
+                      body.cobertura_min)
     return coleta.request_dict(r, a.name)
 
 

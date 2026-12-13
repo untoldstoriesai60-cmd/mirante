@@ -373,6 +373,7 @@ class ObservationRequest(Base):
     question: Mapped[str] = mapped_column(String(24))
     priority: Mapped[str] = mapped_column(String(10), default="rotina")  # rotina | urgente
     window_hours: Mapped[int] = mapped_column(default=72)
+    min_coverage: Mapped[float] = mapped_column(Float, default=90)
     max_cloud: Mapped[float] = mapped_column(Float, default=60)
     status: Mapped[str] = mapped_column(String(12), default="planejado")
     note: Mapped[str] = mapped_column(String(1000), default="")

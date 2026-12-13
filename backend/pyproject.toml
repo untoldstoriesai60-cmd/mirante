@@ -19,6 +19,9 @@ dependencies = [
   "langgraph>=0.2",
   "sqlglot>=27",
   "sgp4>=2.24",
+  "numpy>=2",
+  "shapely>=2.0",
+  "rasterio>=1.4",
 ]
 
 [project.optional-dependencies]

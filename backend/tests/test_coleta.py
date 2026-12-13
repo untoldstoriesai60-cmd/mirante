@@ -80,7 +80,8 @@ def _stac_item(item_id, collection, cloud=None):
 
 
 @respx.mock
-def test_request_lifecycle_with_stac_deliveries(client, db):
+def test_request_lifecycle_with_stac_deliveries(client, db, monkeypatch):
+    monkeypatch.setattr(cop, "now", lambda: datetime(2026, 12, 11, 12, tzinfo=UTC))
     _seed_satellites(db)
     area = _area(client, "Área do pedido")
     r = client.post("/api/cop/pedidos", json={"area_id": area, "pergunta": "desmatamento", "horas": 24,
@@ -93,12 +94,13 @@ def test_request_lifecycle_with_stac_deliveries(client, db):
         _stac_item("S2C_MSIL2A_20261211T135749_N0513_R067_T22MCB", "S2_L2A-1", cloud=91.5),
         _stac_item("S1D_IW_GRDH_1SDV_20261213T090606", "sentinel-1-grd-bundle-1"),
         _stac_item("CBERS_4A_WPM_20261207_216_117_L2", "CB4A-WPM-L2-DN-1")]}))
+    monkeypatch.setattr(cop, "now", lambda: datetime(2026, 12, 11, 14, tzinfo=UTC))
     c = client.post(f"/api/cop/pedidos/{req['id']}/conferir")
     assert c.status_code == 200, c.text
     out = c.json()
     sent = json.loads(route.calls.last.request.content)
     assert sent["intersects"] == BRASILIA and "sentinel-1-grd-bundle-1" in sent["collections"]
-    assert out["novas"] == 3 and out["pedido"]["status"] == "atendido"
+    assert out["novas"] == 3 and out["pedido"]["status"] == "planejado"
     by_id = {d["id"]: d for d in out["pedido"]["entregas"]}
     s2 = by_id["S2C_MSIL2A_20261211T135749_N0513_R067_T22MCB"]
     assert s2["satelite"] == "Sentinel-2C" and s2["nuvens"] == 91.5 and s2["util"] is False
@@ -114,7 +116,13 @@ def test_request_lifecycle_with_stac_deliveries(client, db):
                                "link": "https://exemplo.gov.br/relatorio", "nota": "Fotos do sobrevoo."}).json()
     assert manual["entregas"][-1]["fonte"] == "registro manual" and manual["entregas"][-1]["id"] == "manual:4"
 
-    v = manual["version"]
+    assert manual["status"] == "planejado"
+    review = {"status": "atendido", "version": manual["version"]}
+    url = f"/api/cop/pedidos/{req['id']}/transicao"
+    assert client.post(url, json=review).status_code == 422
+    reviewed = client.post(url, json={**review, "note": "Corte confirmado no sobrevoo."}).json()
+    assert reviewed["status"] == "atendido"
+    v = reviewed["version"]
     assert client.post(f"/api/cop/pedidos/{req['id']}/transicao",
                        json={"status": "encerrado", "version": v - 1}).status_code == 409
     assert client.post(f"/api/cop/pedidos/{req['id']}/transicao",

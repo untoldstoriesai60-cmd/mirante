@@ -106,7 +106,7 @@ Ao aprovar, o Mirante calcula a distância, o rumo, o tempo e a chegada de cada 
 
 ## Pedidos de observação por satélite
 
-Satélites públicos não aceitam pedidos, então o Mirante planeja com o que vai passar. Na ficha de uma área de interesse, escolha a pergunta:
+O Mirante estima passagens com dados orbitais. A previsão não garante uma aquisição. Na ficha de uma área de interesse, escolha a pergunta:
 
 - desmatamento;
 - fogo;
@@ -116,19 +116,40 @@ Satélites públicos não aceitam pedidos, então o Mirante planeja com o que va
 
 O **plano** lista as passagens dos próximos dias que servem para a pergunta:
 
-- **Passagens úteis:** satélite, sensor, horário e se é dia ou noite. Uma passagem óptica à noite só conta para fogo, pelas bandas térmicas.
+- **Passagens estimadas:** satélite, sensor, horário e se é dia ou noite. Uma passagem óptica à noite só conta para fogo, pelas bandas térmicas.
 - **Primeira passagem útil** de cada tipo de sensor e a revisita média.
 - **Evidências que já existem na área:** focos, alertas DETER e trilhas.
 - **Catálogos para baixar as imagens.**
 
 Clique no alvo de uma passagem para levar o globo àquele instante, com o satélite e a faixa imageada.
 
-Registre o pedido. Ele segue os estados planejado, atendido e encerrado, ou cancelado. **Conferir** busca as cenas no catálogo STAC do INPE, que reúne Sentinel-1 e 2, CBERS-4 e 4A, Amazonia-1 e Landsat:
+### Comparar o acervo
 
-- Uma cena óptica só conta como útil se a nuvem ficar abaixo do limite do pedido.
-- Uma cena de radar sempre conta como útil.
-- O servidor confere os pedidos abertos a cada 3 horas (`MIRANTE_OBSERVATION_CHECK_MINUTES`).
-- Imagens obtidas por outro meio entram como **entrega manual**.
+Escolha a **cobertura mínima** da área (padrão de 90%) e o máximo de **nuvens** (60%). A data opcional limita a pesquisa do acervo, sem mudar a janela futura do plano. **Buscar cenas** consulta os 15 dias que terminam na data indicada em UTC. Sem data, a busca termina no momento atual.
+
+O catálogo STAC do INPE reúne Sentinel-1 e 2, CBERS-4 e 4A, Amazônia-1 e Landsat. O Mirante consulta até dez páginas de 100 itens e avisa se o resultado ficou parcial. Cada combinação de coleção e identificador aparece uma vez.
+
+- **Ver no globo** destaca a interseção entre a cena e a área. A cobertura usa a área da interseção dividida pela área total, em projeção equivalente EPSG:6933. Um bloco parcial pode complementar outro.
+- **Medir nuvens** está disponível para analistas em imagens Sentinel-2 L2A com máscara SCL no INPE. O servidor baixa a máscara sob demanda, verifica o SHA-256 quando disponível e processa o recorte em memória. O download está limitado a 16 MiB e há até duas medições simultâneas por processo.
+- A medição conta nuvens e cirros (classes 8, 9 e 10) entre os pixels com dados no recorte. A classe 0 fica fora da conta. A sombra (3) aparece à parte. O percentual de área com dados estima a fração do polígono com pixels classificados. Uma pequena diferença em relação à cobertura geométrica é normal.
+- Após medir, **Ver no globo** exibe uma prévia da classificação. A medição usa a grade original de 20 m. A classe água inclui rios e lagos permanentes e não permite concluir, por si só, que houve inundação.
+- **Para revisão** indica que a cena passou pela triagem. Um bloco com máscara disponível aguarda a medição. Nas demais cenas ópticas, a triagem usa o percentual do bloco quando disponível. Sem geometria ou informação de nuvem, a qualidade fica pendente. O radar dispensa o critério de nuvem e ainda requer cobertura suficiente e interpretação humana.
+
+### Exemplo histórico do Guaíba
+
+Use um polígono retangular entre as longitudes −51,30 e −51,10 e as latitudes −30,10 e −29,90. Escolha **Áreas alagadas e cheias**, termine a busca em **15/05/2024** e compare os blocos de 08/05. No catálogo consultado em 13/12/2026, o bloco 22JDM cobria toda a área e tinha 72,34% de nuvens no bloco e 4,71% no recorte. O bloco 22JDN cobria apenas 8,82%. Reprocessamentos do catálogo podem mudar esses valores.
+
+Fontes e atribuição. [INPE, Brazil Data Cube](https://data.inpe.br/bdc/stac-spatiotemporal-asset-catalog/), [classificação Sentinel-2 SCL](https://custom-scripts.sentinel-hub.com/custom-scripts/sentinel-2/scene-classification/) e [termos Copernicus](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice). Contains modified Copernicus Sentinel data 2024.
+
+### Acompanhar o pedido
+
+Registre o pedido e abra a aba **Coleta**. O servidor confere os pedidos planejados a cada 3 horas por padrão. **Conferir catálogo** antecipa a consulta. A janela começa no planejamento mais recente. O servidor verifica publicações tardias por até 48 horas depois do fim da janela, mantendo o intervalo original das aquisições. **Replanejar** inicia nova janela e preserva as entregas anteriores. Imagens de outra origem entram como entrega manual.
+
+Nas entregas do pedido, o Mirante guarda o resultado de **Medir nuvens** e registra a análise no histórico. No acervo avulso, a medição vale só para a pesquisa aberta. A chegada de uma cena não muda mais o estado do pedido. O analista revisa as evidências, escreve uma conclusão e usa **Marcar atendido**. Para cancelar também é preciso justificar. Pedidos antigos mantêm o estado anterior.
+
+### Privacidade das consultas
+
+A busca e a conferência de pedidos enviam a geometria da área para o catálogo configurado em `MIRANTE_STAC_URL`. Para trabalhar sem essa transmissão, defina `MIRANTE_STAC_URL=` (vazio). Para usar um índice interno, indique a URL de um serviço compatível com as coleções e a paginação POST do INPE. A medição SCL fica disponível apenas na configuração do catálogo oficial. Use `MIRANTE_LOCAL_MAPS=true` para evitar as miniaturas externas do painel e os mapas externos. Essa opção isolada não bloqueia consultas STAC. Defina `MIRANTE_OBSERVATION_CHECK_MINUTES=0` para desativar somente a conferência periódica.
 
 ## Exercício
 
