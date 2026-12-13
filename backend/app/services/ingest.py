@@ -184,16 +184,23 @@ def worker(enabled: bool):
     stop = threading.Event()
 
     def consume():
+        from . import sources
         from .operations import resume_ready
         from .watch import sweep
 
-        next_check = 0.0
+        next_check = next_sources = 0.0
 
         while not stop.is_set():
             try:
                 resume_ready()
             except Exception:
                 log.exception("Falha na retomada dos pipelines")
+            if time.monotonic() >= next_sources:
+                next_sources = time.monotonic() + 60
+                try:
+                    sources.run_due()
+                except Exception:
+                    log.exception("Falha nas fontes agendadas")
             try:
                 finished = execute_run()
                 if finished or time.monotonic() >= next_check:

@@ -15,7 +15,7 @@ from ..db import capabilities, get_db
 from ..models import Entity, EntityType, Event, LinkType, Relation, Twin
 from ..seed.loader import relation_kinds
 from ..services import graph as graph_svc
-from ..services import incidents, llm, ontology
+from ..services import incidents, llm, ontology, security
 from ..services import search as search_svc
 from ..services.provenance import iso
 from ..services.store import normalize, upsert_entity, upsert_relation
@@ -210,9 +210,9 @@ class RelationIn(BaseModel):
 @router.get("/entities")
 def list_entities(
     type: str | None = None, q: str | None = None, limit: int = Query(50, le=500), offset: int = 0,
-    db: Session = Depends(get_db), _: User = Depends(current_user),
+    db: Session = Depends(get_db), user: User = Depends(current_user),
 ) -> dict[str, Any]:
-    stmt = select(Entity)
+    stmt = select(Entity).where(security.visible_filter(db, security.clearance(db, user)))
     if type:
         stmt = stmt.where(Entity.type_key == type)
     if q:
@@ -220,16 +220,23 @@ def list_entities(
             stmt = stmt.where(or_(Entity.search_text.like(f"%{t}%"), Entity.id.ilike(f"%{t}%")))
     total = db.scalar(select(func.count()).select_from(stmt.subquery()))
     items = db.scalars(stmt.order_by(Entity.name).limit(limit).offset(offset))
-    return {"total": total, "items": [
-        {"id": e.id, "type": e.type_key, "name": e.name, "description": e.description, "properties": e.properties,
-         "lat": e.lat, "lon": e.lon, "source": e.source, "tags": e.tags} for e in items]}
+    present = security.presenter(db, user)
+    out = [present(e, {"id": e.id, "type": e.type_key, "name": e.name, "description": e.description,
+                       "properties": security.redact_properties(db, user, e.type_key, e.properties),
+                       "lat": e.lat, "lon": e.lon, "source": e.source, "tags": e.tags}) for e in items]
+    present.flush()
+    return {"total": total, "items": out}
 
 
 @router.get("/entities/{entity_id}")
-def get_entity(entity_id: str, db: Session = Depends(get_db), _: User = Depends(current_user)):
-    d = ontology.entity_detail(db, entity_id)
-    if d is None:
+def get_entity(entity_id: str, db: Session = Depends(get_db), user: User = Depends(current_user)):
+    e = db.get(Entity, entity_id)
+    if e is None:
         raise HTTPException(404, "Entidade não encontrada")
+    security.guard_entity(db, user, e)
+    clr = security.clearance(db, user)
+    d = ontology.entity_detail(db, entity_id, security.allowed_keys(db, clr))
+    d["properties"] = security.redact_properties(db, user, e.type_key, d["properties"])
     return d
 
 
@@ -258,6 +265,7 @@ def patch_entity(entity_id: str, body: EntityPatch, db: Session = Depends(get_db
     e = db.get(Entity, entity_id)
     if e is None:
         raise HTTPException(404, "Entidade não encontrada")
+    security.guard_entity(db, user, e, "editar")
     props = None
     if body.properties is not None:
         try:
@@ -272,10 +280,11 @@ def patch_entity(entity_id: str, body: EntityPatch, db: Session = Depends(get_db
 
 
 @router.delete("/entities/{entity_id}")
-def delete_entity(entity_id: str, db: Session = Depends(get_db), _: User = Depends(require("analyst"))):
+def delete_entity(entity_id: str, db: Session = Depends(get_db), user: User = Depends(require("analyst"))):
     e = db.get(Entity, entity_id)
     if e is None:
         raise HTTPException(404, "Entidade não encontrada")
+    security.guard_entity(db, user, e, "excluir")
     if db.scalar(select(Twin.id).where(Twin.context["entity"].as_string() == entity_id)):
         raise HTTPException(409, "Entidade em uso por outro registro.")
     for r in db.scalars(
@@ -290,7 +299,9 @@ def delete_entity(entity_id: str, db: Session = Depends(get_db), _: User = Depen
 
 @router.post("/entities/{entity_id}/actions/{action}")
 def entity_action(entity_id: str, action: str, params: dict[str, Any] | None = None,
-                  db: Session = Depends(get_db), _: User = Depends(require("viewer"))):
+                  db: Session = Depends(get_db), user: User = Depends(require("viewer"))):
+    if (e := db.get(Entity, entity_id)) is not None:
+        security.guard_entity(db, user, e, f"acao:{action}")
     try:
         return ontology.run_action(db, entity_id, action, params or {})
     except KeyError as exc:
@@ -306,6 +317,7 @@ def create_relation(
     for eid in (body.source_id, body.target_id):
         if db.get(Entity, eid) is None:
             raise HTTPException(404, f"Entidade não encontrada: {eid}")
+        security.guard_entity(db, user, db.get(Entity, eid), "vincular")
     spec = db.get(LinkType, body.kind)
     if spec and (
         db.get(Entity, body.source_id).type_key != spec.start
@@ -335,14 +347,16 @@ def delete_relation(relation_id: int, db: Session = Depends(get_db), _: User = D
 
 # --------------------------------------------------------------------------- grafo
 @router.get("/graph/overview")
-def graph_overview(types: str | None = None, db: Session = Depends(get_db), _: User = Depends(current_user)):
-    return graph_svc.overview(db, [t for t in types.split(",") if t] if types else None)
+def graph_overview(types: str | None = None, db: Session = Depends(get_db), user: User = Depends(current_user)):
+    allowed = security.allowed_keys(db, security.clearance(db, user))
+    return graph_svc.overview(db, [t for t in types.split(",") if t] if types else None, allowed=allowed)
 
 
 @router.get("/graph/neighborhood/{entity_id}")
 def graph_neighborhood(entity_id: str, depth: int = 1, db: Session = Depends(get_db),
-                       _: User = Depends(current_user)):
-    return graph_svc.neighborhood(db, entity_id, depth)
+                       user: User = Depends(current_user)):
+    allowed = security.allowed_keys(db, security.clearance(db, user))
+    return graph_svc.neighborhood(db, entity_id, depth, allowed=allowed)
 
 
 @router.get("/graph/metrics")
@@ -385,14 +399,16 @@ def _feature(lon, lat, props) -> dict[str, Any]:
 
 @router.get("/geo/entities")
 def geo_entities(types: str = "uf,usina,porto,aeroporto", db: Session = Depends(get_db),
-                 _: User = Depends(current_user)):
+                 user: User = Depends(current_user)):
     tl = [t for t in types.split(",") if t]
+    visible = security.visible_filter(db, security.clearance(db, user))
     colors = {t.key: t.color for t in db.scalars(select(EntityType))}
     feats = [
         _feature(e.lon, e.lat, {"id": e.id, "name": e.name, "type": e.type_key, "color": colors.get(e.type_key),
                                 "potencia_mw": (e.properties or {}).get("potencia_mw"),
                                 "populacao": (e.properties or {}).get("populacao")})
-        for e in db.scalars(select(Entity).where(Entity.type_key.in_(tl), Entity.lat.is_not(None)))
+        for e in db.scalars(select(Entity).where(Entity.type_key.in_(tl), Entity.lat.is_not(None), visible))
+        if "DADOS_PESSOAIS" not in (e.markings or [])
     ]
     return {"type": "FeatureCollection", "features": feats}
 
@@ -446,7 +462,10 @@ def search(q: str = Query(min_length=1), semantic: bool = False, db: Session = D
            user: User = Depends(require("viewer")), project_id: int | None = None):
     if project_id is not None:
         incidents.access(db, project_id, user)
-    result = search_svc.universal(db, q, semantic=semantic)
+    present = security.presenter(db, user)
+    result = search_svc.universal(db, q, semantic=semantic, present=present,
+                                  allowed=security.allowed_keys(db, security.clearance(db, user)))
+    present.flush()
     result["cases"] = incidents.search(db, user, q, project_id)
     return result
 

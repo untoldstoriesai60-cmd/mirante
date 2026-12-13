@@ -38,6 +38,9 @@ class User:
     roles: list[str] = field(default_factory=list)
     email: str | None = None
     name: str | None = None
+    # Habilitações e marcações vindas do provedor de identidade (papéis "habilitacao:X" e "marcacao:X").
+    grants: list[str] = field(default_factory=list)
+    local: bool = False
 
     def has(self, role: str) -> bool:
         if "admin" in self.roles:
@@ -47,7 +50,7 @@ class User:
         return role in self.roles
 
 
-LOCAL_USER = User(username="local", roles=["admin"], name="Usuário local")
+LOCAL_USER = User(username="local", roles=["admin"], name="Usuário local", local=True)
 
 
 @lru_cache
@@ -62,9 +65,11 @@ def decode_token(token: str) -> User:
     key = _jwks_client().get_signing_key_from_jwt(token).key
     claims = jwt.decode(token, key, algorithms=["RS256"], options={"verify_aud": False},
                         issuer=f"{s.keycloak_public_url or s.keycloak_url}/realms/{s.keycloak_realm}")
-    roles = [r for r in claims.get("realm_access", {}).get("roles", []) if r in ROLES]
+    realm = claims.get("realm_access", {}).get("roles", [])
+    roles = [r for r in realm if r in ROLES]
+    grants = [r.split(":", 1)[1].upper() for r in realm if r.startswith(("habilitacao:", "marcacao:"))]
     return User(username=claims.get("preferred_username", claims.get("sub", "?")), roles=roles,
-                email=claims.get("email"), name=claims.get("name"))
+                email=claims.get("email"), name=claims.get("name"), grants=grants)
 
 
 def current_user(request: Request, cred: HTTPAuthorizationCredentials | None = Depends(bearer)) -> User:

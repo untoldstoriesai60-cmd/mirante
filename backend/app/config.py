@@ -56,6 +56,17 @@ class Settings(BaseSettings):
     # Endereços e credenciais ficam no servidor. A interface recebe apenas os nomes.
     import_apis: dict[str, str] = {}
     import_databases: dict[str, dict[str, str]] = {}
+    # Destinos de escrita das ações (nome -> URL HTTPS). A interface escolhe apenas pelo nome.
+    action_webhooks: dict[str, str] = {}
+    # Fontes de sistemas do cliente: credenciais por nome, nunca enviadas à interface.
+    source_secrets: dict[str, dict[str, str]] = {}
+    source_folder_root: str = "./data/entrada"
+    # Lake de dados em Parquet
+    lake_dir: str = "./data/lake"
+    # Chaves opcionais de fontes externas
+    transparencia_api_key: SecretStr = SecretStr("")
+    aisstream_key: SecretStr = SecretStr("")
+    firms_map_key: SecretStr = SecretStr("")
 
 
 @lru_cache

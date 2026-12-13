@@ -96,14 +96,16 @@ def _snapshot(db: Session) -> duckdb.DuckDBPyConnection:
                             "source": "VARCHAR", "uf": "VARCHAR", "potencia_mw": "DOUBLE"},
           ((e.id, e.type_key, e.name, e.lat, e.lon, e.source,
             (e.properties or {}).get("uf") or (e.properties or {}).get("sigla"), (e.properties or {}).get("potencia_mw"))
-           for e in db.scalars(select(Entity))))
+           for e in db.scalars(select(Entity).where(Entity.marking_key == ""))))
     _load(con, "events", {"id": "VARCHAR", "kind": "VARCHAR", "title": "VARCHAR", "lat": "DOUBLE", "lon": "DOUBLE",
                           "occurred_at": "TIMESTAMPTZ", "magnitude": "DOUBLE", "entity_id": "VARCHAR",
                           "source": "VARCHAR", "bioma": "VARCHAR"},
           ((e.id, e.kind, e.title, e.lat, e.lon, e.occurred_at, e.magnitude, e.entity_id, e.source,
             (e.properties or {}).get("bioma")) for e in db.scalars(select(Event))))
+    marked = select(Entity.id).where(Entity.marking_key != "")
     _load(con, "relations", {"source_id": "VARCHAR", "target_id": "VARCHAR", "kind": "VARCHAR"},
-          db.execute(select(Relation.source_id, Relation.target_id, Relation.kind)))
+          db.execute(select(Relation.source_id, Relation.target_id, Relation.kind).where(
+              Relation.source_id.not_in(marked), Relation.target_id.not_in(marked))))
     # Depois de carregado, bloqueia acesso a arquivos/rede a partir do SQL do usuário
     con.execute("SET enable_external_access = false")
     return con

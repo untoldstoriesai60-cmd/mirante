@@ -57,7 +57,7 @@ def type_stats(db: Session) -> dict[str, int]:
     return dict(db.execute(select(Entity.type_key, func.count()).group_by(Entity.type_key)).all())
 
 
-def entity_detail(db: Session, entity_id: str) -> dict[str, Any] | None:
+def entity_detail(db: Session, entity_id: str, allowed: list[str] | None = None) -> dict[str, Any] | None:
     e = db.get(Entity, entity_id)
     if e is None:
         return None
@@ -72,8 +72,10 @@ def entity_detail(db: Session, entity_id: str) -> dict[str, Any] | None:
             names.setdefault(other, None)
             rels.append({"id": r.id, "kind": r.kind, "direction": direction, "other_id": other,
                          "properties": r.properties})
-    for oid, nm in db.execute(select(Entity.id, Entity.name).where(Entity.id.in_(list(names)))).all():
+    for oid, nm in db.execute(select(Entity.id, Entity.name).where(
+            Entity.id.in_(list(names)), Entity.marking_key.in_(allowed or [""]))).all():
         names[oid] = nm
+    rels = [r for r in rels if names.get(r["other_id"]) is not None or not db.get(Entity, r["other_id"])]
     for r in rels:
         r["other_name"] = names.get(r["other_id"])
     indicators = sorted({i for (i,) in db.execute(select(Observation.indicator).where(
@@ -84,6 +86,7 @@ def entity_detail(db: Session, entity_id: str) -> dict[str, Any] | None:
         "id": e.id, "type": e.type_key, "type_label": et.label if et else e.type_key, "name": e.name,
         "description": e.description, "properties": e.properties, "tags": e.tags, "lat": e.lat, "lon": e.lon,
         "source": e.source, "updated_at": e.updated_at.isoformat() if e.updated_at else None,
+        "markings": e.markings or [],
         "actions": et.actions if et else [], "relations": rels, "indicators": indicators,
         "events": [{"id": ev.id, "kind": ev.kind, "title": ev.title, "occurred_at": ev.occurred_at.isoformat()}
                    for ev in recent_events],

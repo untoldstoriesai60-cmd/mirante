@@ -8,8 +8,9 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..models import Entity, Event, Indicator, Observation, Relation
+from ..models import Entity, EntityType, Event, Indicator, Observation, Relation
 from .provenance import iso, record
+from .security import apply_markings
 
 
 def normalize(text: str) -> str:
@@ -35,12 +36,18 @@ def upsert_entity(
     lon: float | None = None,
     source: str = "manual",
     merge_properties: bool = True,
+    markings: list[str] | None = None,
 ) -> Entity:
     ent = db.get(Entity, id)
     if ent is None:
         ent = Entity(id=id, type_key=type_key, name=name, description=description or "", properties={},
-                     tags=[], source=source)
+                     tags=[], source=source, markings=[], marking_key="")
         db.add(ent)
+        et = db.get(EntityType, type_key)
+        if et is not None and et.markings:
+            apply_markings(ent, et.markings)
+    if markings:
+        apply_markings(ent, markings)
     ent.type_key = type_key
     ent.name = name
     if description is not None:
@@ -61,7 +68,7 @@ def upsert_entity(
 
 def upsert_relation(
     db: Session, source_id: str, target_id: str, kind: str, *, properties: dict | None = None,
-    source: str = "manual",
+    source: str = "manual", valid_from: date | None = None, valid_to: date | None = None,
 ) -> Relation:
     rel = db.scalar(
         select(Relation).where(
@@ -70,10 +77,15 @@ def upsert_relation(
     )
     if rel is None:
         rel = Relation(source_id=source_id, target_id=target_id, kind=kind, properties=properties or {},
-                       source=source)
+                       source=source, valid_from=valid_from, valid_to=valid_to)
         db.add(rel)
-    elif properties:
-        rel.properties = {**(rel.properties or {}), **properties}
+    else:
+        if properties:
+            rel.properties = {**(rel.properties or {}), **properties}
+        if valid_from is not None:
+            rel.valid_from = valid_from
+        if valid_to is not None:
+            rel.valid_to = valid_to
     return rel
 
 

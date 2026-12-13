@@ -35,6 +35,7 @@ class EntityType(Base):
     color: Mapped[str] = mapped_column(String(16), default="#64748b")
     properties_schema: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     actions: Mapped[list[str]] = mapped_column(JSON, default=list)
+    markings: Mapped[list[str]] = mapped_column(JSON, default=list)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -49,6 +50,8 @@ class Entity(Base):
     lat: Mapped[float | None] = mapped_column(Float, nullable=True)
     lon: Mapped[float | None] = mapped_column(Float, nullable=True)
     source: Mapped[str] = mapped_column(String(80), default="manual")
+    markings: Mapped[list[str]] = mapped_column(JSON, default=list)
+    marking_key: Mapped[str] = mapped_column(String(200), default="", index=True)
     search_text: Mapped[str] = mapped_column(Text, default="", index=False)
     embedding: Mapped[list[float] | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
@@ -64,6 +67,8 @@ class Relation(Base):
     kind: Mapped[str] = mapped_column(String(64), index=True)
     properties: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     source: Mapped[str] = mapped_column(String(80), default="manual")
+    valid_from: Mapped[date | None] = mapped_column(Date, nullable=True)
+    valid_to: Mapped[date | None] = mapped_column(Date, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -480,3 +485,6 @@ class ReadinessRoom(Base):
     frames: Mapped[list] = mapped_column(JSON, deferred=True)
     journal: Mapped[list] = mapped_column(JSON, deferred=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+from .platform_models import *  # noqa: E402,F401,F403 - registra as tabelas da plataforma

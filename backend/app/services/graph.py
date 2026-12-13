@@ -27,7 +27,8 @@ def _colors(db: Session) -> dict[str, str]:
     return {t.key: t.color for t in db.scalars(select(EntityType))}
 
 
-def neighborhood(db: Session, entity_id: str, depth: int = 1, limit: int = 300) -> dict[str, Any]:
+def neighborhood(db: Session, entity_id: str, depth: int = 1, limit: int = 300,
+                 allowed: list[str] | None = None) -> dict[str, Any]:
     seen = {entity_id}
     frontier = {entity_id}
     rels: dict[int, Relation] = {}
@@ -43,7 +44,7 @@ def neighborhood(db: Session, entity_id: str, depth: int = 1, limit: int = 300) 
                     seen.add(nid)
                     nxt.add(nid)
         frontier = nxt
-    ents = list(db.scalars(select(Entity).where(Entity.id.in_(seen))))
+    ents = list(db.scalars(select(Entity).where(Entity.id.in_(seen), Entity.marking_key.in_(allowed or [""]))))
     ids = {e.id for e in ents}
     colors = _colors(db)
     return {
@@ -52,8 +53,9 @@ def neighborhood(db: Session, entity_id: str, depth: int = 1, limit: int = 300) 
     }
 
 
-def overview(db: Session, types: list[str] | None = None, limit: int = 600) -> dict[str, Any]:
-    q = select(Entity)
+def overview(db: Session, types: list[str] | None = None, limit: int = 600,
+             allowed: list[str] | None = None) -> dict[str, Any]:
+    q = select(Entity).where(Entity.marking_key.in_(allowed or [""]))
     q = q.where(Entity.type_key.in_(types)) if types else q.where(Entity.type_key != "municipio")
     ents = list(db.scalars(q.limit(limit)))
     ids = {e.id for e in ents}
@@ -65,13 +67,15 @@ def overview(db: Session, types: list[str] | None = None, limit: int = 600) -> d
 def build_nx(db: Session, kinds: set[str] | None = None, exclude_types: set[str] | None = None) -> nx.Graph:
     exclude_types = exclude_types if exclude_types is not None else {"municipio"}
     g = nx.Graph()
-    types = dict(db.execute(select(Entity.id, Entity.type_key)).all())
-    names = dict(db.execute(select(Entity.id, Entity.name)).all())
+    types = dict(db.execute(select(Entity.id, Entity.type_key).where(Entity.marking_key == "")).all())
+    names = dict(db.execute(select(Entity.id, Entity.name).where(Entity.marking_key == "")).all())
     q = select(Relation)
     if kinds:
         q = q.where(Relation.kind.in_(kinds))
     for r in db.scalars(q):
         if types.get(r.source_id) in exclude_types or types.get(r.target_id) in exclude_types:
+            continue
+        if r.source_id not in types or r.target_id not in types:
             continue
         for nid in (r.source_id, r.target_id):
             g.add_node(nid, type=types.get(nid), name=names.get(nid, nid))
@@ -140,7 +144,7 @@ def age_sync(db: Session) -> dict[str, Any]:
     """Espelha entidades e relações (exceto municípios) no grafo 'mirante' do Apache AGE, recriando-o."""
     if not capabilities.age:
         raise RuntimeError("Apache AGE não está disponível neste banco")
-    ents = list(db.scalars(select(Entity).where(Entity.type_key != "municipio")))
+    ents = list(db.scalars(select(Entity).where(Entity.type_key != "municipio", Entity.marking_key == "")))
     ids = {e.id for e in ents}
     rels = [r for r in db.scalars(select(Relation)) if r.source_id in ids and r.target_id in ids]
     cur = _age_cursor(db)

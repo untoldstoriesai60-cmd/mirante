@@ -17,6 +17,8 @@ dependencies = [
   "defusedxml>=0.7.1",
   "pyjwt[crypto]>=2.9",
   "langgraph>=0.2",
+  "sqlglot>=27",
+  "sgp4>=2.24",
 ]
 
 [project.optional-dependencies]

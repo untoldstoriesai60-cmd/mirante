@@ -19,11 +19,13 @@ def _entity_dict(e: Entity, score: float | None = None, type_labels: dict | None
             "lat": e.lat, "lon": e.lon, "source": e.source, "score": score}
 
 
-def text_search(db: Session, q: str, *, types: list[str] | None = None, limit: int = 20) -> list[Entity]:
+def text_search(db: Session, q: str, *, types: list[str] | None = None, limit: int = 20,
+                allowed: list[str] | None = None) -> list[Entity]:
+    """Sem `allowed`, só objetos sem marcação entram (uso por agentes e pelo assistente)."""
     terms = [t for t in normalize(q).split() if len(t) > 1]
     if not terms:
         return []
-    query = select(Entity)
+    query = select(Entity).where(Entity.marking_key.in_(allowed or [""]))
     for t in terms:
         query = query.where(Entity.search_text.like(f"%{t}%"))
     if types:
@@ -47,7 +49,13 @@ def _cos(a: list[float], b: list[float]) -> float:
     return dot / (na * nb) if na and nb else 0.0
 
 
-def semantic_search(db: Session, q: str, limit: int = 10) -> list[tuple[Entity, float]]:
+def semantic_search(db: Session, q: str, limit: int = 10,
+                    allowed: list[str] | None = None) -> list[tuple[Entity, float]]:
+    keys = set(allowed or [""])
+    return [(e, s) for e, s in _semantic(db, q, limit * 3) if e.marking_key in keys][:limit]
+
+
+def _semantic(db: Session, q: str, limit: int) -> list[tuple[Entity, float]]:
     vec = llm.embed([q])[0]
     if capabilities.pgvector:
         rows = db.execute(
@@ -63,7 +71,7 @@ def semantic_search(db: Session, q: str, limit: int = 10) -> list[tuple[Entity, 
 
 def index_embeddings(db: Session, batch: int = 32, only_missing: bool = True) -> dict[str, Any]:
     """Gera embeddings das entidades (exceto municípios) com o modelo local."""
-    q = select(Entity).where(Entity.type_key != "municipio")
+    q = select(Entity).where(Entity.type_key != "municipio", Entity.marking_key == "")
     if only_missing:
         q = q.where(Entity.embedding.is_(None))
     ents = list(db.scalars(q))
@@ -82,14 +90,17 @@ def index_embeddings(db: Session, batch: int = 32, only_missing: bool = True) ->
     return {"indexadas": n}
 
 
-def universal(db: Session, q: str, *, semantic: bool = False, limit: int = 20) -> dict[str, Any]:
+def universal(db: Session, q: str, *, semantic: bool = False, limit: int = 20,
+              allowed: list[str] | None = None, present=None) -> dict[str, Any]:
     labels = {t.key: t.label for t in db.scalars(select(EntityType))}
-    entities = [_entity_dict(e, None, labels) for e in text_search(db, q, limit=limit)]
+    present = present or (lambda e, d: d)
+    entities = [present(e, _entity_dict(e, None, labels)) for e in text_search(db, q, limit=limit, allowed=allowed)]
     sem: list[dict] = []
     sem_error = None
     if semantic:
         try:
-            sem = [_entity_dict(e, round(s, 3), labels) for e, s in semantic_search(db, q, limit=10)]
+            sem = [present(e, _entity_dict(e, round(s, 3), labels))
+                   for e, s in semantic_search(db, q, limit=10, allowed=allowed)]
         except llm.LLMUnavailable as exc:
             sem_error = str(exc)
     nq = f"%{q.strip()}%"

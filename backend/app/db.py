@@ -70,11 +70,33 @@ def _try(conn, sql: str) -> bool:
         return False
 
 
+# Colunas acrescentadas depois da primeira versão. Bases existentes recebem os valores padrão.
+ADDED_COLUMNS = {
+    "entity_types": {"markings": "JSON DEFAULT '[]'"},
+    "entities": {"markings": "JSON DEFAULT '[]'", "marking_key": "VARCHAR(200) DEFAULT ''"},
+    "relations": {"valid_from": "DATE", "valid_to": "DATE"},
+}
+
+
+def _add_columns() -> None:
+    from sqlalchemy import inspect
+
+    inspector = inspect(engine)
+    with engine.begin() as conn:
+        for table, columns in ADDED_COLUMNS.items():
+            existing = {c["name"] for c in inspector.get_columns(table)}
+            for name, ddl in columns.items():
+                if name not in existing:
+                    conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl}"))
+                    log.info("Coluna %s.%s adicionada", table, name)
+
+
 def init_db() -> Capabilities:
     from . import models  # noqa: F401 - registra as tabelas
 
     capabilities.postgres = engine.dialect.name == "postgresql"
     Base.metadata.create_all(engine)
+    _add_columns()
     # Migração aditiva: os dados antigos continuam válidos sem inventar execuções de origem.
     with engine.begin() as conn:
         conn.execute(text("INSERT INTO queue_state (id) VALUES (1) ON CONFLICT (id) DO NOTHING"))

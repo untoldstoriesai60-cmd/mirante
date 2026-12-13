@@ -1,90 +1,665 @@
 {
   "types": [
     {
-      "key": "pais", "label": "País", "icon": "flag", "color": "#22c55e",
+      "key": "pais",
+      "label": "País",
+      "icon": "flag",
+      "color": "#22c55e",
       "description": "Estado nacional.",
       "properties_schema": {
-        "iso3": {"type": "string", "label": "Código ISO3", "required": true},
-        "capital": {"type": "string", "label": "Capital"}
+        "iso3": {
+          "type": "string",
+          "label": "Código ISO3",
+          "required": true
+        },
+        "capital": {
+          "type": "string",
+          "label": "Capital"
+        }
       },
-      "actions": ["resumo_indicadores"]
+      "actions": [
+        "resumo_indicadores"
+      ]
     },
     {
-      "key": "regiao", "label": "Região", "icon": "layers", "color": "#14b8a6",
+      "key": "regiao",
+      "label": "Região",
+      "icon": "layers",
+      "color": "#14b8a6",
       "description": "Grande região do IBGE.",
-      "properties_schema": {"sigla": {"type": "string", "label": "Sigla", "required": true}},
+      "properties_schema": {
+        "sigla": {
+          "type": "string",
+          "label": "Sigla",
+          "required": true
+        }
+      },
       "actions": []
     },
     {
-      "key": "uf", "label": "Unidade da Federação", "icon": "map", "color": "#38bdf8",
+      "key": "uf",
+      "label": "Unidade da Federação",
+      "icon": "map",
+      "color": "#38bdf8",
       "description": "Estado ou Distrito Federal.",
       "properties_schema": {
-        "sigla": {"type": "string", "label": "Sigla", "required": true},
-        "codigo_ibge": {"type": "integer", "label": "Código IBGE", "required": true},
-        "capital": {"type": "string", "label": "Capital"},
-        "populacao": {"type": "number", "label": "População estimada", "unit": "pessoas"}
+        "sigla": {
+          "type": "string",
+          "label": "Sigla",
+          "required": true
+        },
+        "codigo_ibge": {
+          "type": "integer",
+          "label": "Código IBGE",
+          "required": true
+        },
+        "capital": {
+          "type": "string",
+          "label": "Capital"
+        },
+        "populacao": {
+          "type": "number",
+          "label": "População estimada",
+          "unit": "pessoas"
+        }
       },
-      "actions": ["resumo_indicadores", "calcular_risco"]
+      "actions": [
+        "resumo_indicadores",
+        "calcular_risco"
+      ]
     },
     {
-      "key": "municipio", "label": "Município", "icon": "building", "color": "#818cf8",
+      "key": "municipio",
+      "label": "Município",
+      "icon": "building",
+      "color": "#818cf8",
       "description": "Município brasileiro (malha IBGE).",
       "properties_schema": {
-        "codigo_ibge": {"type": "integer", "label": "Código IBGE", "required": true},
-        "uf": {"type": "string", "label": "UF"},
-        "microrregiao": {"type": "string", "label": "Microrregião"}
+        "codigo_ibge": {
+          "type": "integer",
+          "label": "Código IBGE",
+          "required": true
+        },
+        "uf": {
+          "type": "string",
+          "label": "UF"
+        },
+        "microrregiao": {
+          "type": "string",
+          "label": "Microrregião"
+        }
       },
       "actions": []
     },
     {
-      "key": "bioma", "label": "Bioma", "icon": "trees", "color": "#84cc16",
+      "key": "bioma",
+      "label": "Bioma",
+      "icon": "trees",
+      "color": "#84cc16",
       "description": "Bioma brasileiro.",
-      "properties_schema": {"area_km2": {"type": "number", "label": "Área aproximada", "unit": "km²"}},
+      "properties_schema": {
+        "area_km2": {
+          "type": "number",
+          "label": "Área aproximada",
+          "unit": "km²"
+        }
+      },
       "actions": []
     },
     {
-      "key": "usina", "label": "Usina de Energia", "icon": "zap", "color": "#facc15",
+      "key": "usina",
+      "label": "Usina de Energia",
+      "icon": "zap",
+      "color": "#facc15",
       "description": "Empreendimento de geração elétrica.",
       "properties_schema": {
-        "tipo": {"type": "string", "label": "Tipo de geração", "required": true},
-        "potencia_mw": {"type": "number", "label": "Potência", "unit": "MW"},
-        "fonte": {"type": "string", "label": "Fonte"},
-        "fase": {"type": "string", "label": "Fase"},
-        "uf": {"type": "string", "label": "UF"}
+        "tipo": {
+          "type": "string",
+          "label": "Tipo de geração",
+          "required": true
+        },
+        "potencia_mw": {
+          "type": "number",
+          "label": "Potência",
+          "unit": "MW"
+        },
+        "fonte": {
+          "type": "string",
+          "label": "Fonte"
+        },
+        "fase": {
+          "type": "string",
+          "label": "Fase"
+        },
+        "uf": {
+          "type": "string",
+          "label": "UF"
+        }
       },
-      "actions": ["calcular_risco", "ativos_proximos"]
+      "actions": [
+        "calcular_risco",
+        "ativos_proximos"
+      ]
     },
     {
-      "key": "porto", "label": "Porto", "icon": "anchor", "color": "#f97316",
+      "key": "porto",
+      "label": "Porto",
+      "icon": "anchor",
+      "color": "#f97316",
       "description": "Porto organizado ou terminal de uso privado relevante.",
       "properties_schema": {
-        "uf": {"type": "string", "label": "UF"},
-        "perfil": {"type": "string", "label": "Perfil de carga"}
+        "uf": {
+          "type": "string",
+          "label": "UF"
+        },
+        "perfil": {
+          "type": "string",
+          "label": "Perfil de carga"
+        }
       },
-      "actions": ["calcular_risco", "ativos_proximos"]
+      "actions": [
+        "calcular_risco",
+        "ativos_proximos"
+      ]
     },
     {
-      "key": "aeroporto", "label": "Aeroporto", "icon": "plane", "color": "#e879f9",
+      "key": "aeroporto",
+      "label": "Aeroporto",
+      "icon": "plane",
+      "color": "#e879f9",
       "description": "Aeródromo com código IATA (OpenStreetMap).",
       "properties_schema": {
-        "iata": {"type": "string", "label": "IATA"},
-        "icao": {"type": "string", "label": "ICAO"}
+        "iata": {
+          "type": "string",
+          "label": "IATA"
+        },
+        "icao": {
+          "type": "string",
+          "label": "ICAO"
+        }
       },
-      "actions": ["calcular_risco"]
+      "actions": [
+        "calcular_risco"
+      ]
     },
     {
-      "key": "corredor", "label": "Corredor Logístico", "icon": "route", "color": "#fb7185",
+      "key": "corredor",
+      "label": "Corredor Logístico",
+      "icon": "route",
+      "color": "#fb7185",
       "description": "Rodovia, ferrovia ou hidrovia estruturante.",
       "properties_schema": {
-        "modal": {"type": "string", "label": "Modal", "required": true},
-        "extensao_km": {"type": "number", "label": "Extensão aproximada", "unit": "km"}
+        "modal": {
+          "type": "string",
+          "label": "Modal",
+          "required": true
+        },
+        "extensao_km": {
+          "type": "number",
+          "label": "Extensão aproximada",
+          "unit": "km"
+        }
       },
-      "actions": ["impacto_interrupcao"]
+      "actions": [
+        "impacto_interrupcao"
+      ]
     },
     {
-      "key": "orgao", "label": "Órgão Público", "icon": "landmark", "color": "#a78bfa",
+      "key": "orgao",
+      "label": "Órgão Público",
+      "icon": "landmark",
+      "color": "#a78bfa",
       "description": "Órgão regulador, autarquia ou instituição pública.",
-      "properties_schema": {"sigla": {"type": "string", "label": "Sigla"}, "site": {"type": "string", "label": "Site"}},
+      "properties_schema": {
+        "sigla": {
+          "type": "string",
+          "label": "Sigla"
+        },
+        "site": {
+          "type": "string",
+          "label": "Site"
+        }
+      },
+      "actions": []
+    },
+    {
+      "key": "empresa",
+      "label": "Empresa",
+      "icon": "building-2",
+      "color": "#0284c7",
+      "description": "Pessoa jurídica identificada pelo CNPJ.",
+      "properties_schema": {
+        "cnpj": {
+          "type": "string",
+          "label": "CNPJ"
+        },
+        "razao_social": {
+          "type": "string",
+          "label": "Razão social"
+        },
+        "nome_fantasia": {
+          "type": "string",
+          "label": "Nome fantasia"
+        },
+        "situacao": {
+          "type": "string",
+          "label": "Situação cadastral"
+        },
+        "cnae": {
+          "type": "string",
+          "label": "CNAE principal"
+        },
+        "cnae_descricao": {
+          "type": "string",
+          "label": "Atividade principal"
+        },
+        "natureza_juridica": {
+          "type": "string",
+          "label": "Natureza jurídica"
+        },
+        "porte": {
+          "type": "string",
+          "label": "Porte"
+        },
+        "capital_social": {
+          "type": "number",
+          "label": "Capital social",
+          "unit": "R$"
+        },
+        "uf": {
+          "type": "string",
+          "label": "UF"
+        },
+        "municipio_ibge": {
+          "type": "string",
+          "label": "Município (IBGE)"
+        },
+        "data_abertura": {
+          "type": "string",
+          "label": "Início da atividade"
+        }
+      },
+      "actions": []
+    },
+    {
+      "key": "orgao_publico",
+      "label": "Órgão público",
+      "icon": "landmark",
+      "color": "#475569",
+      "description": "Órgão ou entidade contratante identificada pelo CNPJ.",
+      "properties_schema": {
+        "cnpj": {
+          "type": "string",
+          "label": "CNPJ"
+        },
+        "esfera": {
+          "type": "string",
+          "label": "Esfera"
+        },
+        "poder": {
+          "type": "string",
+          "label": "Poder"
+        },
+        "uf": {
+          "type": "string",
+          "label": "UF"
+        },
+        "municipio_ibge": {
+          "type": "string",
+          "label": "Município (IBGE)"
+        }
+      },
+      "actions": []
+    },
+    {
+      "key": "unidade_compradora",
+      "label": "Unidade compradora",
+      "icon": "warehouse",
+      "color": "#64748b",
+      "description": "Unidade administrativa que publica contratações.",
+      "properties_schema": {
+        "codigo": {
+          "type": "string",
+          "label": "Código da unidade"
+        },
+        "uf": {
+          "type": "string",
+          "label": "UF"
+        },
+        "municipio_ibge": {
+          "type": "string",
+          "label": "Município (IBGE)"
+        }
+      },
+      "actions": []
+    },
+    {
+      "key": "contrato",
+      "label": "Contrato",
+      "icon": "file-signature",
+      "color": "#0d9488",
+      "description": "Contrato ou empenho publicado no PNCP.",
+      "properties_schema": {
+        "numero_controle": {
+          "type": "string",
+          "label": "Número de controle PNCP"
+        },
+        "objeto": {
+          "type": "string",
+          "label": "Objeto"
+        },
+        "valor_global": {
+          "type": "number",
+          "label": "Valor global",
+          "unit": "R$"
+        },
+        "valor_inicial": {
+          "type": "number",
+          "label": "Valor inicial",
+          "unit": "R$"
+        },
+        "data_assinatura": {
+          "type": "string",
+          "label": "Assinatura"
+        },
+        "vigencia_inicio": {
+          "type": "string",
+          "label": "Início da vigência"
+        },
+        "vigencia_fim": {
+          "type": "string",
+          "label": "Fim da vigência"
+        },
+        "categoria": {
+          "type": "string",
+          "label": "Categoria"
+        },
+        "tipo": {
+          "type": "string",
+          "label": "Tipo"
+        },
+        "uf": {
+          "type": "string",
+          "label": "UF"
+        },
+        "municipio_ibge": {
+          "type": "string",
+          "label": "Município (IBGE)"
+        }
+      },
+      "actions": []
+    },
+    {
+      "key": "pessoa",
+      "label": "Pessoa física",
+      "icon": "user",
+      "color": "#7c3aed",
+      "markings": [
+        "DADOS_PESSOAIS"
+      ],
+      "description": "Pessoa natural citada em fonte oficial pública (sócio, sancionado, candidato). CPF sempre mascarado.",
+      "properties_schema": {
+        "cpf_mascarado": {
+          "type": "string",
+          "label": "CPF mascarado",
+          "marking": "DADOS_PESSOAIS"
+        },
+        "qualificacao": {
+          "type": "string",
+          "label": "Qualificação"
+        },
+        "faixa_etaria": {
+          "type": "string",
+          "label": "Faixa etária"
+        },
+        "uf": {
+          "type": "string",
+          "label": "UF"
+        }
+      },
+      "actions": []
+    },
+    {
+      "key": "sancao",
+      "label": "Sanção",
+      "icon": "ban",
+      "color": "#dc2626",
+      "description": "Registro no CEIS ou CNEP (CGU).",
+      "properties_schema": {
+        "cadastro": {
+          "type": "string",
+          "label": "Cadastro"
+        },
+        "categoria": {
+          "type": "string",
+          "label": "Categoria da sanção"
+        },
+        "inicio": {
+          "type": "string",
+          "label": "Início"
+        },
+        "fim": {
+          "type": "string",
+          "label": "Fim"
+        },
+        "orgao_sancionador": {
+          "type": "string",
+          "label": "Órgão sancionador"
+        },
+        "uf_orgao": {
+          "type": "string",
+          "label": "UF do órgão"
+        },
+        "processo": {
+          "type": "string",
+          "label": "Processo"
+        },
+        "fundamentacao": {
+          "type": "string",
+          "label": "Fundamentação legal"
+        }
+      },
+      "actions": []
+    },
+    {
+      "key": "candidatura",
+      "label": "Candidatura",
+      "icon": "vote",
+      "color": "#ca8a04",
+      "description": "Registro de candidatura publicado pelo TSE.",
+      "properties_schema": {
+        "ano": {
+          "type": "integer",
+          "label": "Ano"
+        },
+        "cargo": {
+          "type": "string",
+          "label": "Cargo"
+        },
+        "partido": {
+          "type": "string",
+          "label": "Partido"
+        },
+        "numero": {
+          "type": "string",
+          "label": "Número"
+        },
+        "uf": {
+          "type": "string",
+          "label": "UF"
+        },
+        "municipio_ibge": {
+          "type": "string",
+          "label": "Município"
+        },
+        "situacao": {
+          "type": "string",
+          "label": "Situação"
+        }
+      },
+      "actions": []
+    },
+    {
+      "key": "aeronave",
+      "label": "Aeronave",
+      "icon": "plane",
+      "color": "#2563eb",
+      "description": "Aeronave identificada por endereço ICAO de 24 bits.",
+      "properties_schema": {
+        "icao24": {
+          "type": "string",
+          "label": "ICAO24"
+        },
+        "matricula": {
+          "type": "string",
+          "label": "Matrícula"
+        },
+        "modelo": {
+          "type": "string",
+          "label": "Modelo"
+        },
+        "operador": {
+          "type": "string",
+          "label": "Operador"
+        }
+      },
+      "actions": []
+    },
+    {
+      "key": "embarcacao",
+      "label": "Embarcação",
+      "icon": "ship",
+      "color": "#0891b2",
+      "description": "Embarcação identificada por MMSI ou IMO.",
+      "properties_schema": {
+        "mmsi": {
+          "type": "string",
+          "label": "MMSI"
+        },
+        "imo": {
+          "type": "string",
+          "label": "IMO"
+        },
+        "bandeira": {
+          "type": "string",
+          "label": "Bandeira"
+        },
+        "tipo": {
+          "type": "string",
+          "label": "Tipo"
+        }
+      },
+      "actions": []
+    },
+    {
+      "key": "satelite",
+      "label": "Satélite",
+      "icon": "satellite",
+      "color": "#9333ea",
+      "description": "Objeto em órbita identificado pelo número NORAD.",
+      "properties_schema": {
+        "norad": {
+          "type": "string",
+          "label": "NORAD"
+        },
+        "operador": {
+          "type": "string",
+          "label": "Operador"
+        },
+        "sensor": {
+          "type": "string",
+          "label": "Sensor"
+        },
+        "faixa_km": {
+          "type": "number",
+          "label": "Faixa imageada",
+          "unit": "km"
+        }
+      },
+      "actions": []
+    },
+    {
+      "key": "unidade_operacional",
+      "label": "Unidade operacional",
+      "icon": "shield",
+      "color": "#15803d",
+      "description": "Equipe, viatura ou base de defesa civil, segurança ou forças armadas.",
+      "properties_schema": {
+        "organizacao": {
+          "type": "string",
+          "label": "Organização"
+        },
+        "capacidade": {
+          "type": "string",
+          "label": "Capacidade"
+        },
+        "contato": {
+          "type": "string",
+          "label": "Canal de contato"
+        }
+      },
+      "actions": []
+    },
+    {
+      "key": "terra_indigena",
+      "label": "Terra indígena",
+      "icon": "trees",
+      "color": "#b45309",
+      "description": "Polígono oficial da FUNAI.",
+      "properties_schema": {
+        "etnia": {
+          "type": "string",
+          "label": "Etnia"
+        },
+        "fase": {
+          "type": "string",
+          "label": "Fase"
+        },
+        "modalidade": {
+          "type": "string",
+          "label": "Modalidade"
+        },
+        "uf": {
+          "type": "string",
+          "label": "UF"
+        },
+        "area_ha": {
+          "type": "number",
+          "label": "Área",
+          "unit": "ha"
+        }
+      },
+      "actions": []
+    },
+    {
+      "key": "unidade_conservacao",
+      "label": "Unidade de conservação",
+      "icon": "trees",
+      "color": "#4d7c0f",
+      "description": "Polígono oficial de unidade de conservação.",
+      "properties_schema": {
+        "categoria": {
+          "type": "string",
+          "label": "Categoria"
+        },
+        "grupo": {
+          "type": "string",
+          "label": "Grupo"
+        },
+        "esfera": {
+          "type": "string",
+          "label": "Esfera"
+        },
+        "uf": {
+          "type": "string",
+          "label": "UF"
+        },
+        "area_ha": {
+          "type": "number",
+          "label": "Área",
+          "unit": "ha"
+        }
+      },
       "actions": []
     }
   ],
@@ -95,6 +670,20 @@
     "conecta": "Conecta (logística)",
     "regula": "Regula / fiscaliza",
     "abrange": "Abrange (bioma ⟶ UF)",
-    "fornece_dados": "Fornece dados sobre"
+    "fornece_dados": "Fornece dados sobre",
+    "contratou": "Contratou (órgão ⟶ contrato)",
+    "fornecido_por": "Fornecido por (contrato ⟶ empresa ou pessoa)",
+    "executado_em": "Executado em (contrato ⟶ município)",
+    "publicado_por": "Publicado por (contrato ⟶ unidade)",
+    "unidade_de": "Unidade de (unidade ⟶ órgão)",
+    "socio_de": "Sócio de (pessoa ou empresa ⟶ empresa)",
+    "sede_em": "Sede em (empresa ⟶ município)",
+    "sancionado_em": "Sancionado em (empresa ou pessoa ⟶ sanção)",
+    "aplicou": "Aplicou (órgão ⟶ sanção)",
+    "candidato_em": "Candidato em (pessoa ⟶ candidatura)",
+    "mesmo_que": "Mesmo que (resolução de entidades)",
+    "sobrepoe": "Sobrepõe (área ⟶ área)",
+    "rastreado_por": "Rastreado por (objeto ⟶ trilha)",
+    "opera": "Opera (empresa ⟶ ativo)"
   }
 }

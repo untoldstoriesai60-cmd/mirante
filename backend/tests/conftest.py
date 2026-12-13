@@ -6,6 +6,8 @@ os.environ.setdefault("MIRANTE_DATABASE_URL", f"sqlite:///{_tmp}/test.db")
 os.environ["MIRANTE_OLLAMA_URL"] = "http://ollama.test"
 os.environ["MIRANTE_AUTH_ENABLED"] = "false"
 os.environ["MIRANTE_INGEST_WORKER"] = "false"
+os.environ["MIRANTE_LAKE_DIR"] = f"{_tmp}/lake"
+os.environ["MIRANTE_SOURCE_FOLDER_ROOT"] = f"{_tmp}/entrada"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

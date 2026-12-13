@@ -46,7 +46,7 @@ def _buscar(db: Session, consulta: str, tipo: str | None = None) -> list[dict]:
 
 def _detalhes(db: Session, id: str) -> dict:
     e = db.get(Entity, id)
-    if not e:
+    if not e or e.marking_key:  # agentes não leem objetos marcados
         return {"erro": f"entidade {id} não encontrada"}
     return {"id": e.id, "nome": e.name, "tipo": e.type_key, "descricao": e.description, "propriedades": e.properties,
             "lat": e.lat, "lon": e.lon, "fonte": e.source}

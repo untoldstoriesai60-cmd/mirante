@@ -14,9 +14,12 @@ from .api import (
     cases,
     center,
     core,
+    data,
     defense,
+    governance,
     imports,
     intel,
+    investigation,
     operations,
     plans,
     readiness,
@@ -74,6 +77,9 @@ def create_app() -> FastAPI:
     app.include_router(solutions.router)
     app.include_router(sector_data.router)
     app.include_router(workspaces.router)
+    app.include_router(governance.router)
+    app.include_router(investigation.router)
+    app.include_router(data.router)
 
     # Serve o frontend compilado (modo "tudo em um" sem Node.js em produção)
     dist = (Path(os.environ["MIRANTE_STATIC_DIR"]) if os.environ.get("MIRANTE_STATIC_DIR")

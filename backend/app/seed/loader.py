@@ -24,6 +24,7 @@ def load_ontology(db: Session) -> int:
         et.label, et.description = t["label"], t.get("description", "")
         et.icon, et.color = t.get("icon", "circle"), t.get("color", "#64748b")
         et.properties_schema, et.actions = t.get("properties_schema", {}), t.get("actions", [])
+        et.markings = t.get("markings", [])
         db.add(et)
     db.flush()
     return len(data["types"])
@@ -118,7 +119,11 @@ DEFAULT_AGENTS = [
 
 
 def seed_all(db: Session) -> None:
+    from ..services import platform_seed, security
+
+    security.seed_markings(db)
     load_ontology(db)
+    platform_seed.seed(db)
     if (db.scalar(select(func.count()).select_from(Entity)) or 0) == 0:
         log.info("Banco vazio: carregando grafo de base")
         load_base_graph(db)
