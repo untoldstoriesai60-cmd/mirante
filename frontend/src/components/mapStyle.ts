@@ -26,9 +26,9 @@ export const darkOsmStyle: StyleSpecification = {
     },
   },
   layers: [
-    { id: "bg", type: "background", paint: { "background-color": "#070b10" } },
-    { id: "brasil", type: "fill", source: "estados", paint: { "fill-color": "#1d2b35" } },
-    { id: "divisas", type: "line", source: "estados", paint: { "line-color": "#506576", "line-width": 1.1 } },
+    { id: "bg", type: "background", paint: { "background-color": "#000000" } },
+    { id: "brasil", type: "fill", source: "estados", paint: { "fill-color": "#171717" } },
+    { id: "divisas", type: "line", source: "estados", paint: { "line-color": "#626262", "line-width": 1.1 } },
     {
       id: "osm",
       type: "raster",

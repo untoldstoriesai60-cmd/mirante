@@ -22,7 +22,7 @@ function Entry({ run, project, reload }: { run: Execution; project: number; relo
     finally { setBusy(false); reload(); }
   };
   const proposal = run.proposal;
-  const colors = { pending: "#fbbf24", success: "#22c55e", running: "#38bdf8", blocked: "#fbbf24", rejected: "#fb7185", error: "#ef4444" };
+  const colors = { pending: "#fbbf24", success: "#22c55e", running: "#000000", blocked: "#fbbf24", rejected: "#fb7185", error: "#ef4444" };
   return <Card title={`#${run.id} · ${run.name}`} extra={<Badge color={colors[run.status]}>{runLabels[run.status]}</Badge>}>
     <div className="stack">
       <span className="muted small">{run.actor} · {fmtDateTime(run.started_at)}</span>

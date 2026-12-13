@@ -14,7 +14,7 @@
   font-display:swap;
 }
 * { box-sizing:border-box }
-body { font:15px/1.5 "IBM Plex Sans",sans-serif; color:#152638; margin:0; font-variant-numeric:tabular-nums }
+body { font:15px/1.5 "IBM Plex Sans",sans-serif; color:#171717; margin:0; font-variant-numeric:tabular-nums }
 main,footer { width:min(94%,1520px); margin:auto }
 main {
   display:grid; grid-template-columns:minmax(300px, .75fr) minmax(0,2fr);
@@ -22,36 +22,37 @@ main {
 }
 header,footer,.actions,nav { display:flex; gap:10px; flex-wrap:wrap; align-items:center }
 header,footer { justify-content:space-between; padding-block:15px }
-header { background:#152b40; padding-inline:max(3%, (100% - 1520px) / 2); color:#d4e2ed }
+header { background:#000000; padding-inline:max(3%, (100% - 1520px) / 2); color:#e0e0e0 }
 header a { color:inherit; text-decoration:none }
 header b { font-size:20px; color:white; margin-right:10px; letter-spacing:-.5px; font-weight:600 }
-footer { border-top:1px solid #d4dde5; font-size:14px }
-a { color:#15578e; text-underline-offset:3px }
+footer { border-top:1px solid #d6d6d6; font-size:14px }
+a { color:#000000; text-underline-offset:3px }
 a:hover { text-decoration:underline }
-p,small,footer,figcaption { color:#485d70 }
+p,small,footer,figcaption { color:#565656 }
 small { display:block; font-size:13px }
 h1 { font-size:clamp(26px,2.15vw,36px); letter-spacing:-.025em; line-height:1.14; margin:10px 0; font-weight:550 }
 h2 { font-size:18px; font-weight:600; margin:0 }
 figure { margin:0 }
 figcaption { font-size:13px; margin-top:9px }
-img { display:block; width:100%; height:auto; border:1px solid #bccad6 }
-button,input { font:inherit; color:inherit; background:white; border:1px solid #a3b5c5; border-radius:3px; padding:8px 13px }
+img { display:block; width:100%; height:auto; border:1px solid #c8c8c8 }
+button,input { font:inherit; color:inherit; background:white; border:1px solid #a3a3a3; border-radius:3px; padding:8px 13px }
 button { cursor:pointer; font-weight:500; font-size:14px }
-button:enabled:hover { background:#edf4fb }
-button:disabled { color:#768390; cursor:default }
-:focus-visible { outline:2px solid #297cc2; outline-offset:2px }
-nav { gap:0 14px; margin:16px 0; border-bottom:1px solid #d4dde5 }
-nav button { font-size:13px; padding:10px 0 8px; border:0; border-radius:0; border-bottom:2px solid transparent; color:#43576c }
-nav button[aria-pressed=true] { border-color:#15578e; color:#15578e; font-weight:600 }
-.actions button:last-child { background:#15578e; color:white; border-color:#15578e }
-.actions button:last-child:hover { background:#103f6a }
-aside { padding:15px 17px; background:#f2f5f8; margin-bottom:18px }
+button:enabled:hover { background:#f0f0f0 }
+button:disabled { color:#818181; cursor:default }
+:focus-visible { outline:2px solid #000000; outline-offset:2px }
+header :focus-visible { outline-color:white }
+nav { gap:0 14px; margin:16px 0; border-bottom:1px solid #d6d6d6 }
+nav button { font-size:13px; padding:10px 0 8px; border:0; border-radius:0; border-bottom:2px solid transparent; color:#565656 }
+nav button[aria-pressed=true] { border-color:#000000; color:#000000; font-weight:600 }
+.actions button:last-child { background:#000000; color:white; border-color:#000000 }
+.actions button:last-child:hover { background:#333333 }
+aside { padding:15px 17px; background:#f6f6f6; margin-bottom:18px }
 aside p { margin:7px 0 0 }
 aside form { margin:16px 0 5px }
 label { display:block; margin-bottom:7px; font-weight:500 }
 input { width:90px; padding:7px }
 [hidden] { display:none }
-output { display:block; margin-top:7px; color:#15578e }
+output { display:block; margin-top:7px; color:#000000 }
 @media(max-width:860px) {
   main { grid-template-columns:minmax(0,1fr); gap:10px; margin-block:20px }
   header { padding-block:10px; font-size:13px; gap:5px }

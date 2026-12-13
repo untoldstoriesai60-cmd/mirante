@@ -13,9 +13,9 @@ const STYLE: cytoscape.StylesheetJson = [
   {
     selector: "node",
     style: {
-      "background-color": "data(color)", label: "data(label)", color: "#e6eef6", "font-family": "IBM Plex Sans", "font-size": 11,
-      "text-valign": "bottom", "text-margin-y": 4, width: 16, height: 16, "border-width": 1.5, "border-color": "#112336",
-      "text-outline-color": "#112336", "text-outline-width": 2, "min-zoomed-font-size": 9,
+      "background-color": "data(color)", label: "data(label)", color: "#f0f0f0", "font-family": "IBM Plex Sans", "font-size": 11,
+      "text-valign": "bottom", "text-margin-y": 4, width: 16, height: 16, "border-width": 1.5, "border-color": "#171717",
+      "text-outline-color": "#171717", "text-outline-width": 2, "min-zoomed-font-size": 9,
     },
   },
   { selector: "node[type = 'pais'], node[type = 'regiao']", style: { width: 26, height: 26, "font-size": 11 } },
@@ -25,8 +25,8 @@ const STYLE: cytoscape.StylesheetJson = [
   {
     selector: "edge",
     style: {
-      width: 1, "line-color": "#5c7891", "curve-style": "bezier", "target-arrow-shape": "triangle",
-      "target-arrow-color": "#5c7891", "arrow-scale": 0.6, label: "", "font-size": 7, color: "#d6e4f1",
+      width: 1, "line-color": "#747474", "curve-style": "bezier", "target-arrow-shape": "triangle",
+      "target-arrow-color": "#747474", "arrow-scale": 0.6, label: "", "font-size": 7, color: "#e2e2e2",
     },
   },
   { selector: "edge.path", style: { "line-color": "#f59e0b", "target-arrow-color": "#f59e0b", width: 3 } },

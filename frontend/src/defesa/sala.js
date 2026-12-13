@@ -534,7 +534,7 @@ class ShelterDesk extends HTMLElement {
       </div></div>
       <div class="row layerbar"><button data-act="layer-flood" aria-pressed="${this.layers.flood}">${icon("wave")} Cheia</button><button data-act="layer-labels" aria-pressed="${labels}">${icon("layers")} Nomes</button></div>
       <div class="zoombar">${button("plus", "Ampliar", "plus", tag("disabled", this.zoom === 3))}${button("minus", "Reduzir", "minus", tag("disabled", this.zoom === 1))}${button("reset", "Enquadrar mapa", "reset")}</div>
-      <div class="north" aria-hidden="true">N<svg viewBox="0 0 16 23"><path d="M8 0 15 22 8 17 1 22Z" fill="#f7fcff"/></svg></div>
+      <div class="north" aria-hidden="true">N<svg viewBox="0 0 16 23"><path d="M8 0 15 22 8 17 1 22Z" fill="#fbfbfb"/></svg></div>
       <span class="fiction">Carta fictícia · sem escala</span>
       <div class="key">${[
         ["safe", "Atendido"],

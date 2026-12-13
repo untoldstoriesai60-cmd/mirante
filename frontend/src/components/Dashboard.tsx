@@ -33,7 +33,7 @@ function Chart({ widget }: { widget: Widget }) {
       grid: { left: 58, right: 26, bottom: 30, top: 16 },
       xAxis: { type: "category", ...axisStyle, data: data.points.map(([day]) => fmtDate(day)) },
       yAxis: { type: "value", scale: true, ...axisStyle },
-      series: [{ type: "line", data: data.points.map(([, v]) => v), itemStyle: { color: "#1f6198" }, areaStyle: { opacity: 0.09 } }],
+      series: [{ type: "line", data: data.points.map(([, v]) => v), itemStyle: { color: "#000000" }, areaStyle: { opacity: 0.09 } }],
     }} />
     <div className="row gap wrap small">
       <span className="muted">{data.source} · {fmtDate(latest[0])}</span>

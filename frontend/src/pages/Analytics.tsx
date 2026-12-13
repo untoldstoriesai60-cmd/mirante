@@ -25,11 +25,11 @@ export default function Analytics() {
   const [busy, setBusy] = useState(false);
 
   const option = useMemo(() => ({
-    legend: { textStyle: { color: "#4a6073" }, top: 0 },
+    legend: { textStyle: { color: "#565656" }, top: 0 },
     tooltip: { trigger: "axis" },
     xAxis: { type: "time", ...axisStyle },
-    yAxis: series.data?.map((s, i) => ({ type: "value", name: s.unit, scale: true, position: i === 0 ? "left" : "right", offset: i === 2 ? 52 : 0, ...axisStyle, splitLine: { show: i === 0, lineStyle: { color: "#e2e9f0" } } })) ?? [{}],
-    dataZoom: [{ type: "inside" }, { type: "slider", height: 18, bottom: 4, textStyle: { color: "#526578" } }],
+    yAxis: series.data?.map((s, i) => ({ type: "value", name: s.unit, scale: true, position: i === 0 ? "left" : "right", offset: i === 2 ? 52 : 0, ...axisStyle, splitLine: { show: i === 0, lineStyle: { color: "#eaeaea" } } })) ?? [{}],
+    dataZoom: [{ type: "inside" }, { type: "slider", height: 18, bottom: 4, textStyle: { color: "#565656" } }],
     grid: { left: 56, right: picked.length > 2 ? 104 : 56, top: 40, bottom: 56 },
     series: series.data?.map((s, i) => ({ name: `${s.label} (${s.unit})`, type: "line", showSymbol: s.points.length === 1, yAxisIndex: i, data: s.points })) ?? [],
   }), [series.data]);

@@ -184,7 +184,7 @@
   top: 4px;
   bottom: 0;
   width: 2px;
-  background: #76a3c8;
+  background: #9c9c9c;
 }
 .rs-strip b {
   background: #b86412;
@@ -364,7 +364,7 @@
   background: #b86412;
 }
 .rs-scroll td i.out {
-  background: #849297;
+  background: #8f8f8f;
 }
 .rs-scroll > .btn {
   margin: 9px;

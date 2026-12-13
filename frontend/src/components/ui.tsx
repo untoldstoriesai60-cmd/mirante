@@ -32,7 +32,7 @@ export function Card({ title, extra, children, className = "", pad = true }: { t
 
 export function Stat({ label, value, hint, accent }: { label: string; value: ReactNode; hint?: ReactNode; accent?: string }) {
   return (
-    <div className="stat" style={accent ? { borderLeft: `3px solid color-mix(in srgb, ${accent} 65%, #263d52)` } : undefined}>
+    <div className="stat" style={accent ? { borderLeft: `3px solid color-mix(in srgb, ${accent} 65%, #333333)` } : undefined}>
       <span className="stat-label">{label}</span>
       <strong className="stat-value">{value}</strong>
       {hint && <span className="stat-hint">{hint}</span>}
@@ -55,8 +55,8 @@ export function Badge({ children, color }: { children: ReactNode; color?: string
   return (
     <span className="badge" style={color ? {
       background: `color-mix(in srgb, ${color} 12%, white)`,
-      color: `color-mix(in srgb, ${color} 38%, #0d1c2d)`,
-      borderColor: `color-mix(in srgb, ${color} 30%, #d9e1ea)`,
+      color: `color-mix(in srgb, ${color} 38%, #171717)`,
+      borderColor: `color-mix(in srgb, ${color} 30%, #e0e0e0)`,
     } : undefined}>
       {children}
     </span>

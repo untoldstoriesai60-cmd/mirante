@@ -12,7 +12,7 @@ export const LAYER_DEFS = {
   usina: { label: "Usinas", color: "#facc15" },
   porto: { label: "Portos", color: "#f97316" },
   aeroporto: { label: "Aeroportos", color: "#e879f9" },
-  uf: { label: "Capitais / UFs", color: "#38bdf8" },
+  uf: { label: "Capitais / UFs", color: "#e0e0e0" },
 } as const;
 export type LayerKey = keyof typeof LAYER_DEFS;
 

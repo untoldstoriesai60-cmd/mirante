@@ -41,7 +41,7 @@ function CurrentGlobe() {
       viewer.scene.globe.enableLighting = false;
       viewer.scene.skyAtmosphere!.show = false;
       viewer.scene.globe.showGroundAtmosphere = false;
-      viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString("#070b10");
+      viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString("#000000");
       viewer.scene.backgroundColor = Cesium.Color.BLACK;
       viewer.camera.flyTo({ destination: Cesium.Cartesian3.fromDegrees(-52, -15, 9_000_000), duration: 0 });
 
@@ -50,8 +50,8 @@ function CurrentGlobe() {
         api.get<FC>("/geo/events", { kind: "earthquake", days: 30 }),
         api.get<FC>("/geo/events", { kind: "fire", days: 2, limit: 4000 }),
         Cesium.GeoJsonDataSource.load("/br-ufs.geojson", {
-          stroke: Cesium.Color.fromCssColorString("#66849b"), strokeWidth: 1,
-          fill: Cesium.Color.fromCssColorString("#334d62").withAlpha(0.48),
+          stroke: Cesium.Color.fromCssColorString("#7f7f7f"), strokeWidth: 1,
+          fill: Cesium.Color.fromCssColorString("#494949").withAlpha(0.48),
         }),
       ]);
       if (cancelled || viewer.isDestroyed()) return;

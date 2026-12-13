@@ -41,7 +41,7 @@ export default function CaseMap({ evidence }: { evidence: Evidence }) {
       }));
       map.addSource("raios", { type: "geojson", data: { type: "FeatureCollection", features: rings } });
       map.addLayer({ id: "raios", source: "raios", type: "line", paint: {
-        "line-color": "#d1d5db", "line-dasharray": [3, 3], "line-opacity": 0.38,
+        "line-color": "#d5d5d5", "line-dasharray": [3, 3], "line-opacity": 0.38,
       } });
       const nearest = evidencias.focos[0];
       map.addSource("distancia", { type: "geojson", data: { type: "LineString",

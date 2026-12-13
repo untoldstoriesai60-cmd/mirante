@@ -20,7 +20,7 @@ const { years } = census;
 const states: Record<string, { name: string; values: number[] }> = census.states;
 const last = years.length - 1;
 const sums = years.map((_, i) => Object.values(states).reduce((n, s) => n + s.values[i], 0));
-const tones = ["#23506a", "#197e91", "#22ada9", "#94dbb6"];
+const tones = ["#353535", "#707070", "#b2b2b2", "#ffffff"];
 const labels = ["< 2 mi", "2 a < 5 mi", "5 a < 10 mi", "10 mi ou mais"];
 type Controller = { paint: (index: number, state: string, grid: boolean) => void; reset: () => void };
 
@@ -70,7 +70,7 @@ function Earth({
       }));
       v.scene.skyAtmosphere!.show = true;
       v.scene.globe.showGroundAtmosphere = false;
-      v.scene.globe.baseColor = C.Color.fromCssColorString("#16232c");
+      v.scene.globe.baseColor = C.Color.fromCssColorString("#171717");
       v.scene.backgroundColor = C.Color.BLACK;
       const lines = v.imageryLayers.addImageryProvider(
         new C.GridImageryProvider({
@@ -85,7 +85,7 @@ function Earth({
       const reset = () => v.camera.setView({ destination: C.Cartesian3.fromDegrees(-57, -17, 10700000) });
       reset();
       const layer = await C.GeoJsonDataSource.load("/br-ufs.geojson", {
-        stroke: C.Color.fromCssColorString("#abd7d7").withAlpha(0.85),
+        stroke: C.Color.fromCssColorString("#dddddd").withAlpha(0.85),
         strokeWidth: 1,
       });
       if (closed) return;

@@ -89,12 +89,12 @@ export function terrain(sites) {
         if (i * i + j * j * 1.24 + random() * 29 > 64) continue;
         const x = i * l,
           y = j * h;
-        g.fillStyle = "rgba(124,153,164,.14)";
+        g.fillStyle = "rgba(148,148,148,.14)";
         g.fillRect(x, y, l - 0.9, h - 0.9);
-        g.fillStyle = "#142128";
+        g.fillStyle = "#1f1f1f";
         g.fillRect(x + 1, y + 1, l - 3, h - 3);
         for (let k = 0; k < 5; k++) {
-          g.fillStyle = "rgba(122,147,157," + (0.12 + random() * 0.3) + ")";
+          g.fillStyle = "rgba(143,143,143," + (0.12 + random() * 0.3) + ")";
           g.fillRect(
             x + 1.5 + random() * (l - 7),
             y + 1 + random() * (h - 5),
@@ -108,11 +108,11 @@ export function terrain(sites) {
   for (let i = 0; i < 26; i++) {
     const x = random() * W,
       y = random() * H;
-    paint(g, "M" + x + " " + y + "q -30 20 -60 5 t -112 78 t -87 70 t -143 40", "#8198a04a", 0.8);
+    paint(g, "M" + x + " " + y + "q -30 20 -60 5 t -112 78 t -87 70 t -143 40", "#9494944a", 0.8);
   }
   for (const [i, d] of roads.entries()) {
-    paint(g, d, "#0e181e", i < 5 ? 5 : 3);
-    paint(g, d, i < 5 ? "#7b8f94" : "#536a74", i < 5 ? 2.5 : 1.4);
+    paint(g, d, "#161616", i < 5 ? 5 : 3);
+    paint(g, d, i < 5 ? "#8b8b8b" : "#666666", i < 5 ? 2.5 : 1.4);
   }
   for (let i = 0; i <= 10; i++) {
     paint(g, "M" + i * 100 + " 0v730 M0 " + i * 100 + "h1000", "#ffffff0c", 1);

@@ -32,7 +32,7 @@ export default function Monitoring() {
     {stats && <>
       <div className="grid g4">
         <Stat label="Na fila" value={fmtInt(stats.queued)} hint={<Link to="/data?view=runs&status=queued">Ver fila</Link>} />
-        <Stat label="Em execução" value={fmtInt(stats.running)} accent="#71b9ff" hint={<Link to="/data?view=runs&status=running">Acompanhar</Link>} />
+        <Stat label="Em execução" value={fmtInt(stats.running)} accent="#000000" hint={<Link to="/data?view=runs&status=running">Acompanhar</Link>} />
         <Stat label="Concluídas em 24 h" value={fmtInt(stats.success_24h)} accent="#55dcb8" hint="Coletas e importações" />
         <Stat label="Falhas em 24 h" value={fmtInt(stats.errors_24h)} accent={stats.errors_24h ? "#f87171" : undefined}
           hint={<Link to="/data?view=runs&status=error">Histórico de falhas</Link>} />

@@ -15,11 +15,11 @@
   font:
     15px/1.55 "IBM Plex Sans",
     sans-serif;
-  background: #f2f5f8;
-  color: #152638;
-  --accent: #15578e;
-  --line: #d4dde5;
-  --soft: #526578;
+  background: #f6f6f6;
+  color: #171717;
+  --accent: #000000;
+  --line: #d6d6d6;
+  --soft: #565656;
 }
 body {
   margin: auto;
@@ -101,10 +101,10 @@ select,
 button {
   padding: 10px 12px;
   background: #fff;
-  border: 1px solid #acbac7;
+  border: 1px solid #a3a3a3;
   border-radius: 3px;
   font: 14px "IBM Plex Sans";
-  color: #152638;
+  color: #171717;
   min-width: 0;
   width: 100%;
   height: 40px;
@@ -157,7 +157,7 @@ select {
   letter-spacing: -0.045em;
 }
 .summary div:first-child {
-  background: #e7f1fa;
+  background: #eaeaea;
   border-radius: 3px;
   color: var(--accent);
 }
@@ -175,9 +175,9 @@ h2 {
 }
 .strip {
   height: 37px;
-  background: #edf2f6;
+  background: #f0f0f0;
   position: relative;
-  border-bottom: 1px solid #95a8b8;
+  border-bottom: 1px solid #a5a5a5;
 }
 .strip i,
 .strip b {
@@ -185,7 +185,7 @@ h2 {
   width: 2px;
   bottom: 0;
   height: 70%;
-  background: #5797c5;
+  background: #8d8d8d;
 }
 .strip b {
   background: var(--accent);
@@ -217,7 +217,7 @@ table {
 th {
   position: sticky;
   top: 0;
-  background: #edf2f6;
+  background: #f0f0f0;
 }
 td,
 th {

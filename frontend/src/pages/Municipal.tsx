@@ -104,7 +104,7 @@ function Profile({
                   <i
                     style={{
                       width: (Math.abs(r.value) * 100) / max + "%",
-                      background: r.value < 0 ? "#d08a64" : i === 0 ? "#6fe4ce" : "#558e95",
+                      background: r.value < 0 ? "#d08a64" : i === 0 ? "#000000" : "#686868",
                     }}
                   />
                 </div>

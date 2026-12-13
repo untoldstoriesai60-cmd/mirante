@@ -54,9 +54,9 @@ function download(name, text, type) {
 }
 
 const css = `
-:host { display:block; width:100%; min-width:0; color:#152638; font:14px/1.5 "IBM Plex Sans",sans-serif; color-scheme:light; font-variant-numeric:tabular-nums; --gold:#88510e; --aqua:#15578e; --edge:#d4dde5; --soft:#526578; }
+:host { display:block; width:100%; min-width:0; color:#171717; font:14px/1.5 "IBM Plex Sans",sans-serif; color-scheme:light; font-variant-numeric:tabular-nums; --gold:#88510e; --aqua:#000000; --edge:#d6d6d6; --soft:#565656; }
 * {box-sizing:border-box}
-button,input,select,.file {border:1px solid #acbac7; color:inherit; background:#fff; font:inherit; border-radius: 3px; padding:8px 11px; min-width:0; }
+button,input,select,.file {border:1px solid #a3a3a3; color:inherit; background:#fff; font:inherit; border-radius: 3px; padding:8px 11px; min-width:0; }
 button,.file {cursor:pointer; font-size:13px; font-weight:550; white-space:normal; }
 button:hover,.file:hover {border-color:var(--aqua)}
 :focus-visible,.file:focus-within {outline:2px solid var(--aqua);outline-offset:2px}
@@ -74,28 +74,28 @@ p,small {color:var(--soft)} small {font-size:12px}
 .intro {max-width:620px; margin-top:4px}
 .tag {display:inline-block; color:var(--gold); letter-spacing:0; font:13px/1.6 "IBM Plex Sans",sans-serif}
 .inputs {display:flex; flex-direction:column; gap:15px; background:#fff}
-label.field {display:grid;gap:6px;color:#526578;font-size:13px}
-.field input,.field select {font-size:17px;color:#152638;width:100%;padding:9px 11px;background:#fff}
+label.field {display:grid;gap:6px;color:#565656;font-size:13px}
+.field input,.field select {font-size:17px;color:#171717;width:100%;padding:9px 11px;background:#fff}
 input:invalid {border-color:#aa342b}
 .stats {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; border-bottom:1px solid var(--edge);padding-bottom:14px;margin-bottom:18px;}
-.stats span {display:block;color:#526578;font-size:13px}
+.stats span {display:block;color:#565656;font-size:13px}
 strong {font-size:clamp(23px,2.4vw,33px);font-weight:550;letter-spacing:-.04em; line-height:1.35;overflow-wrap:anywhere}
 #peak {color:var(--gold)} #remaining {color:var(--aqua)}
-.legend {gap:16px; font-size:12px;color:#526578;margin:10px 0}
+.legend {gap:16px; font-size:12px;color:#565656;margin:10px 0}
 .legend span:before {content:"";display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--aqua);margin-right:5px}
 .legend span+span:before {background:var(--gold)}
 #chart {display:grid;grid-template-columns:repeat(7, minmax(0,1fr));gap:2%;text-align:center;font:12px "IBM Plex Sans",sans-serif;margin:12px 0;}
-.track {height:126px; position:relative;background:repeating-linear-gradient(transparent 0 30px,#d4dde5 30px 31px);margin-bottom:8px}
-.track i {position:absolute; bottom:0; background:#15578e; width:58%; left:21%; border-radius:4px 4px 0 0}
+.track {height:126px; position:relative;background:repeating-linear-gradient(transparent 0 30px,#d6d6d6 30px 31px);margin-bottom:8px}
+.track i {position:absolute; bottom:0; background:#000000; width:58%; left:21%; border-radius:4px 4px 0 0}
 .track i.gap {background:repeating-linear-gradient(135deg,#e5a349 0 4px,#bd6620 4px 8px)}
 .track span {position:absolute; width:100%; left:0; padding-bottom:4px; color:var(--aqua);font-weight:600}
 .track i.gap+span {color:var(--gold)}
-#conclusion {margin:14px 0 0; background:#e7f1fa; padding:11px 14px; border-radius: 3px; color:#152638;font-size:13px}
+#conclusion {margin:14px 0 0; background:#eaeaea; padding:11px 14px; border-radius: 3px; color:#171717;font-size:13px}
 #notice {margin:10px 0;color:var(--gold)}
 .scroll {overflow:auto}
 table {border-collapse:collapse; text-align:right; width:100%; margin:12px 0}
-th, td {padding:6px 9px; border-bottom:1px solid #d4dde5; font-size:13px}
-th {font-weight:500;color:#526578}
+th, td {padding:6px 9px; border-bottom:1px solid #d6d6d6; font-size:13px}
+th {font-weight:500;color:#565656}
 td input {width:88px;text-align:right; padding:5px;background:#fff}
 td:first-child,th:first-child {text-align:left}
 .gap {color:var(--gold)}
@@ -105,14 +105,14 @@ details p {margin-top:10px; font-size:13px}
 #timeline {margin:0 0 16px; background:#fff; padding:15px 19px}
 #timeline .bar {gap:8px}
 #timeline button {padding:5px 9px}
-#timeline #dayInfo {font-size:13px; color:#152638; margin:10px 0 0;}
-#timeline input {width:100%;accent-color:#15578e;cursor:ew-resize;margin:13px 0 0;padding:0;display:block}
+#timeline #dayInfo {font-size:13px; color:#171717; margin:10px 0 0;}
+#timeline input {width:100%;accent-color:#000000;cursor:ew-resize;margin:13px 0 0;padding:0;display:block}
 #timeline strong {font:600 14px "IBM Plex Sans",sans-serif; letter-spacing:0}
-#timeline .ticks {display:flex;justify-content:space-between;color:#526578;font:12px "IBM Plex Sans",sans-serif;margin-top:5px}
-#chart .active .track {background-color:#e7f1fa;outline:1px solid #15578e;border-radius:4px}
+#timeline .ticks {display:flex;justify-content:space-between;color:#565656;font:12px "IBM Plex Sans",sans-serif;margin-top:5px}
+#chart .active .track {background-color:#eaeaea;outline:1px solid #000000;border-radius:4px}
 #chart>div {cursor:pointer}
 #chart .active {color:var(--aqua)}
-tr.current {background:#e7f1fa}
+tr.current {background:#eaeaea}
 @container box (max-width:720px) {
  .stage {grid-template-columns:minmax(0,1fr)} .box {padding:15px}
  .inputs {display:grid; grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}

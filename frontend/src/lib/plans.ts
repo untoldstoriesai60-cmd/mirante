@@ -2,7 +2,7 @@ import type { City, Summary } from "./municipal";
 import type { Entry } from "./studio";
 
 export const stages = { open: "A fazer", doing: "Em andamento", review: "Em revisão", done: "Concluídas" };
-export const colors = { open: "#83b4fc", doing: "#dfb869", review: "#bc99f4", done: "#59d6b7" };
+export const colors = { open: "#000000", doing: "#dfb869", review: "#bc99f4", done: "#59d6b7" };
 export const priorities = { normal: "Normal", high: "Alta", urgent: "Urgente" };
 export const origins = {
   municipality: "Atlas municipal",

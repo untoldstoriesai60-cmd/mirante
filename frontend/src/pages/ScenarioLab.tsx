@@ -40,11 +40,11 @@ function bandOption(title: string, meses: number[], b: Band, unit: string, color
   const lower = b.p10;
   const width = b.p90.map((v, i) => v - lower[i]);
   return {
-    title: { text: title, textStyle: { color: "#293d51", fontSize: 13 }, left: 0 },
+    title: { text: title, textStyle: { color: "#171717", fontSize: 13 }, left: 0 },
     tooltip: { trigger: "axis" },
     grid: { left: 44, right: 16, top: 40, bottom: 30 },
     xAxis: { type: "category", data: meses.map((m) => `m${m}`), ...axisStyle },
-    yAxis: { type: "value", scale: true, axisLabel: { color: "#526578", formatter: `{value}${unit}` }, axisLine: axisStyle.axisLine, splitLine: axisStyle.splitLine },
+    yAxis: { type: "value", scale: true, axisLabel: { color: "#565656", formatter: `{value}${unit}` }, axisLine: axisStyle.axisLine, splitLine: axisStyle.splitLine },
     series: [
       { type: "line", data: lower, stack: "band", lineStyle: { opacity: 0 }, symbol: "none", name: "p10" },
       { type: "line", data: width, stack: "band", lineStyle: { opacity: 0 }, symbol: "none", areaStyle: { color, opacity: 0.18 }, name: "faixa p10–p90", tooltip: { show: false } },

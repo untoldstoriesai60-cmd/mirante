@@ -141,7 +141,7 @@
 .cr-note {
   padding: 9px 12px;
   background: var(--accent-soft);
-  border-inline-start: 3px solid #618aa6;
+  border-inline-start: 3px solid var(--accent);
   white-space: pre-wrap;
 }
 .cr-alert {

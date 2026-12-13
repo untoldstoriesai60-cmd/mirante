@@ -1,7 +1,7 @@
 {
   "format": "mirante.continuidade/v1",
   "project": 1,
-  "id": 5,
+  "id": 7,
   "title": "Continuidade da rede hospitalar",
   "mode": "health",
   "status": "closed",
@@ -9,7 +9,7 @@
   "frames": [
     {
       "number": 1,
-      "at": "2026-12-12T20:34:52.017844+00:00",
+      "at": "2026-12-13T00:28:18.940976+00:00",
       "label": "06h",
       "message": "Três hospitais da rede militar comunicam indisponibilidade dos prontuários digitais. O arquivo ainda não confirmou o volume pendente.",
       "rows": [
@@ -61,7 +61,7 @@
     },
     {
       "number": 2,
-      "at": "2026-12-12T20:35:28.421711+00:00",
+      "at": "2026-12-13T00:28:48.374480+00:00",
       "label": "09h",
       "message": "O arquivo consolidou as pendências. A coordenação clínica retirou uma contagem duplicada e a farmácia não confirmou sua capacidade.",
       "rows": [
@@ -113,7 +113,7 @@
     },
     {
       "number": 3,
-      "at": "2026-12-12T20:35:35.028347+00:00",
+      "at": "2026-12-13T00:28:56.237955+00:00",
       "label": "12h",
       "message": "O atendimento foi parcialmente retomado. A fila de prontuários segue alta, mesmo com aumento da capacidade de conferência.",
       "rows": [
@@ -165,7 +165,7 @@
     },
     {
       "number": 4,
-      "at": "2026-12-12T20:35:37.075698+00:00",
+      "at": "2026-12-13T00:28:58.234837+00:00",
       "label": "18h",
       "message": "A rede voltou a registrar atendimentos. Verifique qual pendência continua aberta antes de encerrar o exercício.",
       "rows": [
@@ -222,14 +222,14 @@
       "kind": "open",
       "frame": 1,
       "author": "local",
-      "at": "2026-12-12T20:34:52.017881+00:00"
+      "at": "2026-12-13T00:28:18.940995+00:00"
     },
     {
       "id": 2,
       "kind": "note",
       "frame": 1,
       "author": "local",
-      "at": "2026-12-12T20:34:54.363004+00:00",
+      "at": "2026-12-13T00:28:20.752501+00:00",
       "ref": "C1.1",
       "text": "A central confirmou 104 solicitações. Aguardamos a contagem do arquivo clínico."
     },
@@ -238,14 +238,14 @@
       "kind": "ack",
       "frame": 1,
       "author": "local",
-      "at": "2026-12-12T20:34:58.760842+00:00"
+      "at": "2026-12-13T00:28:23.625582+00:00"
     },
     {
       "id": 4,
       "kind": "report",
       "frame": 1,
       "author": "local",
-      "at": "2026-12-12T20:35:15.354171+00:00",
+      "at": "2026-12-13T00:28:35.824329+00:00",
       "rows": [
         {
           "key": "s0",
@@ -302,7 +302,7 @@
       "kind": "review",
       "frame": 1,
       "author": "local",
-      "at": "2026-12-12T20:35:16.983586+00:00",
+      "at": "2026-12-13T00:28:37.846447+00:00",
       "report": 4,
       "decision": "accepted",
       "text": "Conferidas as quatro referências e a lacuna do arquivo.",
@@ -313,42 +313,42 @@
       "kind": "pause",
       "frame": 1,
       "author": "local",
-      "at": "2026-12-12T20:35:23.151529+00:00"
+      "at": "2026-12-13T00:28:43.969623+00:00"
     },
     {
       "id": 7,
       "kind": "resume",
       "frame": 1,
       "author": "local",
-      "at": "2026-12-12T20:35:26.393359+00:00"
+      "at": "2026-12-13T00:28:47.447079+00:00"
     },
     {
       "id": 8,
       "kind": "advance",
       "frame": 2,
       "author": "local",
-      "at": "2026-12-12T20:35:28.420401+00:00"
+      "at": "2026-12-13T00:28:48.373337+00:00"
     },
     {
       "id": 9,
       "kind": "advance",
       "frame": 3,
       "author": "local",
-      "at": "2026-12-12T20:35:35.024823+00:00"
+      "at": "2026-12-13T00:28:56.236486+00:00"
     },
     {
       "id": 10,
       "kind": "advance",
       "frame": 4,
       "author": "local",
-      "at": "2026-12-12T20:35:37.069805+00:00"
+      "at": "2026-12-13T00:28:58.232974+00:00"
     },
     {
       "id": 11,
       "kind": "close",
       "frame": 4,
       "author": "local",
-      "at": "2026-12-12T20:35:40.397334+00:00"
+      "at": "2026-12-13T00:29:01.535054+00:00"
     }
   ],
   "graphs": [

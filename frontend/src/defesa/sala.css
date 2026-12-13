@@ -4,15 +4,15 @@
   min-width: 0;
   container-type: inline-size;
   color-scheme: light;
-  --bg: #f2f5f8;
+  --bg: #f6f6f6;
   --panel: #fff;
-  --line: #d4dde5;
-  --soft: #526578;
-  --mint: #15578e;
-  --sky: #15578e;
+  --line: #d6d6d6;
+  --soft: #565656;
+  --mint: #000000;
+  --sky: var(--mint);
   --hot: #aa342b;
   --amber: #88510e;
-  --ink: #152638;
+  --ink: #171717;
   font:
     13px/1.45 "IBM Plex Sans",
     system-ui,
@@ -83,7 +83,7 @@ small {
 button,
 select {
   appearance: none;
-  border: 1px solid #acbac7;
+  border: 1px solid #a3a3a3;
   background: #fff;
   color: var(--ink);
   border-radius: 3px;
@@ -103,8 +103,8 @@ button {
   padding: 6px 10px;
 }
 button:hover:not(:disabled) {
-  background: #e7f1fa;
-  border-color: #acbac7;
+  background: #eaeaea;
+  border-color: #a3a3a3;
 }
 button:disabled {
   opacity: 0.53;
@@ -121,11 +121,11 @@ button.primary {
   font-weight: 650;
 }
 button.primary:hover:not(:disabled) {
-  background: #103f6a;
+  background: #333333;
 }
 .primary:disabled {
-  background: #e7f1fa;
-  color: #152638;
+  background: #eaeaea;
+  color: #171717;
 }
 .row,
 .actions,
@@ -222,7 +222,7 @@ nav button:hover:not(:disabled) {
 }
 .toggle button[aria-pressed="true"] {
   color: var(--mint);
-  background: #e7f1fa;
+  background: #eaeaea;
 }
 .stats,
 .compare {
@@ -318,19 +318,19 @@ em,
 .code {
   color: var(--tone);
   margin-right: 4px;
-  background: #f2f5f8;
+  background: #f6f6f6;
   border-radius: 3px;
   padding: 2px 5px;
   border: 1px solid var(--tone);
 }
 .shelter[aria-pressed="true"] {
   border-color: var(--mint);
-  background: #e7f1fa;
+  background: #eaeaea;
 }
 .meter {
   display: block;
   position: relative;
-  background: #d4dde5;
+  background: #d6d6d6;
   border-radius: 2px;
   overflow: hidden;
   height: 3px;
@@ -347,11 +347,11 @@ em,
 }
 .chart {
   --mint: #7bd4bf;
-  --sky: #85c9f3;
+  --sky: #ffffff;
   --hot: #ff996e;
   --amber: #ffda8d;
   --ink: #fff;
-  --soft: #c8d8e6;
+  --soft: #d6d6d6;
   color: var(--ink);
 }
 .chart,
@@ -369,7 +369,7 @@ em,
   height: 100%;
 }
 .scene {
-  background: #1f323e;
+  background: #171717;
   user-select: none;
 }
 .scene.zoomed {
@@ -383,7 +383,7 @@ em,
   content: "";
   position: absolute;
   inset: 0;
-  box-shadow: inset 0 0 60px #08121988;
+  box-shadow: inset 0 0 60px #10101088;
   pointer-events: none;
 }
 .marker,
@@ -403,22 +403,22 @@ em,
   place-items: center;
   position: absolute;
   inset: 2px;
-  background: #101a22;
+  background: #181818;
   border: 2px solid;
   border-radius: 100%;
   box-shadow:
-    0 0 0 5px #101c2370,
+    0 0 0 5px #1a1a1a70,
     0 2px 8px #0009;
 }
 .marker[aria-pressed="true"] {
   z-index: 2;
 }
 .marker[aria-pressed="true"] span {
-  color: #131d22;
+  color: #171717;
   background: var(--tone);
   border-color: #fff;
   box-shadow:
-    0 0 0 5px #172128,
+    0 0 0 5px #1f1f1f,
     0 0 0 6px var(--tone),
     0 0 0 16px #ffffff17;
 }
@@ -426,9 +426,9 @@ em,
   position: absolute;
   top: calc(100% + 6px);
   white-space: nowrap;
-  color: #edf6ff;
-  background: #09121be8;
-  border: 1px solid #536b79;
+  color: #f6f6f6;
+  background: #111111e8;
+  border: 1px solid #676767;
   border-radius: 4px;
   padding: 3px 6px;
   box-shadow: 0 1px 7px #0006;
@@ -444,7 +444,7 @@ em,
   white-space: nowrap;
   text-transform: uppercase;
   letter-spacing: 0.17em;
-  color: #d1e5f384;
+  color: #e2e2e284;
   font-size: 10px;
   text-shadow: 0 1px 4px #111;
 }
@@ -452,7 +452,7 @@ em,
   left: 52%;
   top: 61%;
   transform: rotate(22deg);
-  color: #bceaff;
+  color: #e2e2e2;
 }
 .hill {
   top: 57%;
@@ -478,14 +478,14 @@ em,
 }
 .layerbar button,
 .zoombar button {
-  background: #0d1a22ed;
-  border-color: #456072;
-  box-shadow: 0 2px 5px #09121966;
+  background: #181818ed;
+  border-color: #5c5c5c;
+  box-shadow: 0 2px 5px #11111166;
 }
 .layerbar button[aria-pressed="true"] {
-  background: #15384b;
-  color: #98dfff;
-  border-color: #15578e;
+  background: #2b2b2b;
+  color: #ffffff;
+  border-color: #000000;
 }
 .north {
   right: 20px;
@@ -507,18 +507,18 @@ em,
   bottom: 48px;
   left: 12px;
   text-shadow: 0 1px 3px #000;
-  color: #c9d9e2;
+  color: #d6d6d6;
   letter-spacing: 0;
   pointer-events: none;
 }
 .key {
   inset: auto 0 0;
-  background: #0c161fe8;
+  background: #151515e8;
   padding: 10px 6px;
   justify-content: center;
   gap: 18px;
   font-size: 11.5px;
-  border-top: 1px solid #344959;
+  border-top: 1px solid #464646;
 }
 .key span {
   gap: 6px;
@@ -572,14 +572,14 @@ select {
   appearance: auto;
   width: 100%;
   padding: 6px 4px;
-  background: #f2f5f8;
+  background: #f6f6f6;
 }
 .preview {
   font-size: 11.5px;
 }
 summary {
   font-size: 12px;
-  color: #526578;
+  color: #565656;
   cursor: pointer;
 }
 details {
@@ -593,9 +593,9 @@ details {
 .incident,
 .error,
 .success {
-  background: #e7f1fa;
-  border-block: 1px solid #acbac7;
-  color: #152638;
+  background: #eaeaea;
+  border-block: 1px solid #a3a3a3;
+  color: #171717;
   gap: 10px;
   padding: 11px 16px;
   font-size: 12.5px;
@@ -621,7 +621,7 @@ details {
 }
 
 .clock {
-  background: #f2f5f8;
+  background: #f6f6f6;
   padding: 12px 15px;
 }
 .controls {
@@ -646,13 +646,13 @@ input[type="range"] {
   display: grid;
   grid-template-columns: 110px repeat(9, minmax(62px, 1fr));
   min-width: 668px;
-  border-top: 1px solid #d4dde5;
+  border-top: 1px solid #d6d6d6;
   align-items: stretch;
 }
 .track > span {
   position: sticky;
   left: 0;
-  background: #f2f5f8;
+  background: #f6f6f6;
   z-index: 2;
   padding: 6px 0;
   font-size: 12px;
@@ -662,7 +662,7 @@ input[type="range"] {
 .track button:hover:not(:disabled) {
   position: relative;
   border: 0;
-  border-left: 1px solid #d4dde5;
+  border-left: 1px solid #d6d6d6;
   background: transparent;
   isolation: isolate;
   padding: 3px;
@@ -671,14 +671,14 @@ input[type="range"] {
   font-size: 11.5px;
 }
 .track button[aria-pressed="true"] {
-  background: #e7f1fa;
+  background: #eaeaea;
   box-shadow:
     inset 1px 0 var(--mint),
     inset -1px 0 var(--mint);
   color: var(--mint);
 }
 .track button:hover:not(:disabled) {
-  background: #e7f1fa;
+  background: #eaeaea;
 }
 .times button {
   letter-spacing: 0;
@@ -707,7 +707,7 @@ input[type="range"] {
 }
 .sheet p,
 .report span {
-  color: #526578;
+  color: #565656;
 }
 .sheet p {
   margin: 10px 0 15px;

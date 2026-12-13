@@ -29,15 +29,15 @@ def build():
 @font-face{font-family:"IBM Plex Sans";font-weight:100 700;src:url(data:font/woff2;base64,"""
         + font
         + """) format("woff2")}
-body { background:#f2f5f8; color:#152638; font:15px/1.5 "IBM Plex Sans",sans-serif; margin:0 auto; width:min(1120px,93%); }
+body { background:#f6f6f6; color:#171717; font:15px/1.5 "IBM Plex Sans",sans-serif; margin:0 auto; width:min(1120px,93%); }
 header,nav { display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap; }
-header { border-bottom:1px solid #d4dde5; padding:21px 0; margin-bottom:28px; }
+header { border-bottom:1px solid #d6d6d6; padding:21px 0; margin-bottom:28px; }
 header a { text-decoration:none; }
 .brand { font-weight:600;font-size:21px;letter-spacing:-.04em; }
-.brand span { color:#15578e; }
+.brand span { color:#000000; }
 nav { font-size:14px; } a { color:inherit; }
-footer {border-top:1px solid #d4dde5; margin-top:20px; padding:20px 0 40px; font-size:14px; color:#526578}
-button { cursor:pointer; border:1px solid #acbac7; padding:7px 13px; border-radius: 3px; background:#e7f1fa; color:#15578e; font:inherit;}
+footer {border-top:1px solid #d6d6d6; margin-top:20px; padding:20px 0 40px; font-size:14px; color:#565656}
+button { cursor:pointer; border:1px solid #a3a3a3; padding:7px 13px; border-radius: 3px; background:#eaeaea; color:#000000; font:inherit;}
 @media(max-width:540px){header{gap:9px;margin-bottom:18px;padding:14px 0} nav{font-size:13px;gap:10px}}
 </style>
 </head>

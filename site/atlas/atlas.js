@@ -10,7 +10,7 @@
     metric = el("medida"),
     rule = el("regra");
   const params = new URLSearchParams(location.search);
-  const tones = ["#bdd5e8", "#82afcf", "#548ebd", "#23618f", "#173e61"];
+  const tones = ["#cfcfcf", "#a3a3a3", "#707070", "#333333", "#000000"];
   const area = el("malha");
   let data, states, paths, rows;
   const integer = (n) => n.toLocaleString("pt-BR");
@@ -101,7 +101,7 @@
       .filter((v) => v > 0)
       .sort((a, b) => a - b);
     const cuts = [0.2, 0.4, 0.6, 0.8].map((p) => positive[Math.floor((positive.length - 1) * p)]);
-    const color = (n) => (n === 0 ? "#a29d91" : n < 0 ? "#be775b" : tones[cuts.filter((x) => n > x).length]);
+    const color = (n) => (n === 0 ? "#94ad9d" : n < 0 ? "#be775b" : tones[cuts.filter((x) => n > x).length]);
     for (const r of data.rows) {
       const path = paths.get(r.id).path;
       path.classList.toggle("out", !ids.has(r.id));
@@ -123,7 +123,7 @@
       tones.forEach((c) => tile(c, ""));
       legend.append(number(positive.at(-1)));
     }
-    if (ids.size !== data.rows.length) tile("#d2d9d0", "Fora do recorte");
+    if (ids.size !== data.rows.length) tile("#eeeeee", "Fora do recorte");
     set("dica", "Nenhum município na seleção");
     show();
   }

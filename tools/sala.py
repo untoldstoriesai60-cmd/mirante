@@ -37,7 +37,7 @@ def build():
 <link rel="icon" href="data:,">
 <title>Sala de situação · Mirante Defesa</title>
 <meta name="description" content="Simule as 48 horas de uma cheia fictícia. Compare o atendimento em cinco abrigos e prepare a passagem de turno.">
-<meta name="theme-color" content="#f2f5f8">
+<meta name="theme-color" content="#f6f6f6">
 <style>
 /* """
         + license_text.strip()
@@ -45,14 +45,14 @@ def build():
 @font-face{font-family:"IBM Plex Sans";font-weight:100 700;src:url(data:font/woff2;base64,"""
         + font
         + """) format("woff2")}
-body{color:#152638;background:#f2f5f8;font:14px/1.5 "IBM Plex Sans",sans-serif;margin:auto;width:min(96%,1620px)}
+body{color:#171717;background:#f6f6f6;font:14px/1.5 "IBM Plex Sans",sans-serif;margin:auto;width:min(96%,1620px)}
 header,nav,footer{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 header,footer{justify-content:space-between;padding:16px 0}
 a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
-strong{font-size:19px;letter-spacing:-.04em}strong span,button{color:#15578e}
-h1{font-size:16px;font-weight:500;color:#526578;border-left:1px solid #d4dde5;padding-left:16px;margin:0}
-button{cursor:pointer;font:inherit;background:#e7f1fa;border:1px solid #acbac7;padding:6px 13px;border-radius: 3px}
-footer,nav{color:#526578;font-size:13px}footer a{text-decoration:underline}
+strong{font-size:19px;letter-spacing:-.04em}strong span,button{color:#000000}
+h1{font-size:16px;font-weight:500;color:#565656;border-left:1px solid #d6d6d6;padding-left:16px;margin:0}
+button{cursor:pointer;font:inherit;background:#eaeaea;border:1px solid #a3a3a3;padding:6px 13px;border-radius: 3px}
+footer,nav{color:#565656;font-size:13px}footer a{text-decoration:underline}
 @media(max-width:690px){header{gap:8px}nav,footer{font-size:12px;gap:8px}h1{font-size:14px;padding-left:9px}header div{gap:8px}}
 </style>
 </head>

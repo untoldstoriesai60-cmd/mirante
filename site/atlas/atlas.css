@@ -169,7 +169,7 @@
   pointer-events: none;
 }
 #malha path.out {
-  fill: var(--rule);
+  fill: #eee;
   cursor: default;
 }
 #legenda {
