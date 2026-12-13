@@ -270,7 +270,7 @@ def guard_entity(db: Session, user: User, entity: Entity, action: str = "ler", d
         raise checkpoint_required(missing, cat)
     for m in needed:
         db.add(PersonalDataAccess(username=user.username, entity_id=entity.id, checkpoint_id=active[m].id,
-                                  action=action, detail=detail[:500]))
+                                  action=action[:24], detail=detail[:500]))
     db.commit()
 
 

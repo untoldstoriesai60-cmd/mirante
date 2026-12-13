@@ -41,6 +41,9 @@ const Lake = lazy(() => import("./pages/Lake"));
 const Sources = lazy(() => import("./pages/Sources"));
 const ActionTypes = lazy(() => import("./pages/ActionTypes"));
 const Privacy = lazy(() => import("./pages/Privacy"));
+const AIGovernance = lazy(() => import("./pages/AIGovernance"));
+const EdgeSync = lazy(() => import("./pages/EdgeSync"));
+const CommandPost = lazy(() => import("./pages/CommandPost"));
 const HospitalCentral = lazy(() => import("./pages/saude/Central"));
 const HospitalBeds = lazy(() => import("./pages/saude/Beds"));
 const HospitalAllocation = lazy(() => import("./pages/saude/Allocation"));
@@ -77,6 +80,9 @@ export default function App() {
             <Route path="nucleo/fontes" element={<Sources />} />
             <Route path="nucleo/tipos-de-acao" element={<ActionTypes />} />
             <Route path="infra/privacidade" element={<Privacy />} />
+            <Route path="infra/borda" element={<EdgeSync />} />
+            <Route path="ia/governanca" element={<AIGovernance />} />
+            <Route path="defesa/posto" element={<CommandPost />} />
             <Route path="defesa/turnos" element={<Situation history />} />
             <Route path="defesa" element={<Defense />} />
             <Route path="saude" element={<HospitalCentral />} />

@@ -16,6 +16,10 @@ frontend/dist/
 # Build da imagem / execução local
 backend/static/
 
+# Dados locais: chaves das instalações, atualizações preparadas e o banco do cenário do posto
+/data/
+/backend/data/
+
 # Segredos e ambiente
 .env
 .env.*

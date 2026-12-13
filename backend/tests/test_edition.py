@@ -34,6 +34,7 @@ def test_companies_edition_blocks_government_modules_and_bases(client, setup):
     assert r.status_code == 403 and "Quadro operacional" in r.json()["detail"]
     assert client.get("/api/projects/1/research").status_code == 403
     assert client.get("/api/projects/1/relief-exercises").status_code == 403
+    assert client.get("/api/posto-demo").status_code == 403
 
     gov = client.get("/api/governanca/marcacoes").json()
     assert "integridade_terceiros" in gov["purposes"] and "seguranca_publica" not in gov["purposes"]
@@ -67,8 +68,9 @@ def test_defense_edition_with_a_module_switched_off(client, setup):
     data = client.get("/api/instalacao").json()
     on = {m["chave"]: m["ligado"] for m in data["modulos"]}
     assert on == {"cop": False, "abrigos": True, "exercicios": True, "prontidao": True, "precos": True,
-                  "hospital": False, "rede_saude": False}
+                  "posto": True, "hospital": False, "rede_saude": False}
     assert client.get("/api/cop/camadas").status_code == 403
+    assert client.get("/api/posto-demo").status_code != 403
     assert client.get("/api/projects/1/relief-exercises").status_code != 403
 
 

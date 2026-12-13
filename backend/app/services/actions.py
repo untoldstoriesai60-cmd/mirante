@@ -26,7 +26,7 @@ from .store import normalize, upsert_entity, upsert_relation
 
 PARAM_TYPES = {"string", "number", "integer", "boolean", "date", "enum", "object"}
 RULE_OPS = {"create_object", "modify_object", "delete_object", "create_link", "delete_link", "add_markings",
-            "function"}
+            "adjust_number", "function"}
 OPERATORS = {"eq", "neq", "gt", "gte", "lt", "lte", "in", "matches", "not_empty"}
 
 DEFAULTS = [
@@ -196,7 +196,9 @@ def _render(value: Any, ctx: dict[str, Any]) -> Any:
     return value
 
 
-def submit(db: Session, key: str, user: User, raw: dict[str, Any], justification: str = "") -> dict[str, Any]:
+def prepare(db: Session, key: str, user: User, raw: dict[str, Any], justification: str = "", *,
+            access: str = "") -> tuple[ActionType, dict[str, Any]]:
+    """Valida parâmetros, objetos e critérios sem gravar nada. Usado no envio e nas propostas da IA."""
     action = db.get(ActionType, key)
     if action is None:
         raise HTTPException(404, "Tipo de ação não encontrado")
@@ -217,9 +219,14 @@ def submit(db: Session, key: str, user: User, raw: dict[str, Any], justification
                 raise HTTPException(422, f"Objeto não encontrado para {p.get('label', p['key'])}.")
             if p.get("object_type") and obj.type_key != p["object_type"]:
                 raise HTTPException(422, f"{p.get('label', p['key'])} deve ser do tipo {p['object_type']}.")
-            security.guard_entity(db, user, obj, f"acao:{key}")
+            security.guard_entity(db, user, obj, access or f"acao:{key}")
     if failures := evaluate(db, action, user, params):
         raise HTTPException(422, {"criteria": failures})
+    return action, params
+
+
+def submit(db: Session, key: str, user: User, raw: dict[str, Any], justification: str = "") -> dict[str, Any]:
+    action, params = prepare(db, key, user, raw, justification)
     now = datetime.now(UTC)
     ctx = {**params, "user": user.username, "now": now.isoformat(), "today": now.date().isoformat(),
            "uuid": uuid.uuid4().hex[:12]}
@@ -274,6 +281,24 @@ def submit(db: Session, key: str, user: User, raw: dict[str, Any], justification
                                                                  | (Relation.target_id == obj.id))):
                         db.delete(rel)
                     db.delete(obj)
+                edited.append(obj.id)
+            elif op == "adjust_number":
+                obj = db.get(Entity, str(r["target"]))
+                if obj is None:
+                    raise HTTPException(422, "Objeto alvo não encontrado.")
+                props = dict(obj.properties or {})
+                try:
+                    current = float(props.get(r["property"]) or 0)
+                    new = current + float(r.get("by") or 0) * (-1 if (r.get("sign") or 1) < 0 else 1)
+                except (TypeError, ValueError):
+                    raise HTTPException(422, f"{r['property']} de {obj.name} não é numérico.") from None
+                if new < float(r.get("floor", 0)):
+                    raise HTTPException(422, f"{obj.name} ficaria com {r['property']} abaixo de {r.get('floor', 0)}.")
+                ceiling = props.get(r["ceiling_property"]) if r.get("ceiling_property") else None
+                if ceiling is not None and new > float(ceiling):
+                    raise HTTPException(422, f"{obj.name} passaria de {r['ceiling_property']} ({float(ceiling):g}).")
+                props[r["property"]] = int(new) if float(new).is_integer() else new
+                obj.properties = props
                 edited.append(obj.id)
             elif op == "create_link":
                 for eid in (r["source"], r["target"]):

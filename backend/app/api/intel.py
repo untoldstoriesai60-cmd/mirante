@@ -1,6 +1,8 @@
 """Rotas: IA (copiloto e agentes), Data Hub, analytics, cenários, riscos, governança e automações."""
 
 import json
+import logging
+import time
 from typing import Any, Literal
 
 import httpx
@@ -14,10 +16,10 @@ from sqlalchemy.orm import Session
 from ..auth import POLICIES, ROLES, User, current_user, require
 from ..config import get_settings
 from ..connectors import CONNECTORS, DEFAULT_PIPELINE
-from ..db import get_db
+from ..db import SessionLocal, get_db
 from ..models import Agent, AuditLog, Entity, Indicator, IngestionRun, Observation, Scenario, SourceRecord
 from ..services import agents as agents_svc
-from ..services import analytics, copilot, incidents, ingest, llm, risk, scenarios
+from ..services import ai_governance, analytics, copilot, incidents, ingest, llm, risk, scenarios
 from ..services.provenance import describe, iso
 from ..services.risk import RiskParams
 
@@ -49,15 +51,33 @@ def ai_chat(body: ChatIn, db: Session = Depends(get_db), user: User = Depends(re
         stream, refs = copilot.answer_stream(db, body.question, body.history, body.model,
                                               indicator=body.indicator, entity=body.entity)
 
+    username = user.username
+
     def sse():
+        started, parts, status, error = time.perf_counter(), [], "ok", ""
         yield f"event: refs\ndata: {json.dumps(refs, ensure_ascii=False)}\n\n"
         try:
             for piece in stream:
+                parts.append(piece)
                 yield f"event: token\ndata: {json.dumps(piece, ensure_ascii=False)}\n\n"
         except llm.LLMUnavailable as exc:
+            status, error = "erro", str(exc)
             msg = (f"{exc}. Instale o Ollama (https://ollama.com) e rode `ollama pull "
                    f"{get_settings().ollama_model}`.")
             yield f"event: error\ndata: {json.dumps(msg, ensure_ascii=False)}\n\n"
+        finally:
+            # Registro do assistente: pergunta, fontes entregues ao modelo e resposta.
+            try:
+                with SessionLocal() as log_db:
+                    ai_governance.record_simple(
+                        log_db, User(username=username), kind="copiloto",
+                        agent="Assistente" + (f" · caso {body.case_id}" if body.case_id is not None else ""),
+                        model=body.model or get_settings().ollama_model, task=body.question, answer="".join(parts),
+                        steps=[{"tool": "contexto", "args": None, "lidos": [], "protegidos": [],
+                                "result_preview": "; ".join(f"{r.get('type')}:{r.get('id')}" for r in refs)[:600]}],
+                        status=status, error=error, duration_ms=round((time.perf_counter() - started) * 1000, 1))
+            except Exception:  # o registro nunca derruba a resposta
+                logging.getLogger(__name__).exception("Falha ao registrar a execução do assistente")
         yield "event: done\ndata: {}\n\n"
 
     return StreamingResponse(sse(), media_type="text/event-stream",
@@ -135,12 +155,13 @@ def delete_agent(agent_id: int, db: Session = Depends(get_db), _: User = Depends
 
 
 @router.post("/agents/{agent_id}/run")
-def run_agent(agent_id: int, body: AgentRunIn, db: Session = Depends(get_db), _: User = Depends(require("analyst"))):
+def run_agent(agent_id: int, body: AgentRunIn, db: Session = Depends(get_db),
+              user: User = Depends(require("analyst"))):
     a = db.get(Agent, agent_id)
     if a is None:
         raise HTTPException(404, "Agente não encontrado")
     try:
-        return agents_svc.run_agent(db, a, body.task, body.max_steps)
+        return agents_svc.run_agent(db, a, body.task, body.max_steps, user=user)
     except llm.LLMUnavailable as exc:
         raise HTTPException(503, str(exc)) from exc
 

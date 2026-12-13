@@ -8,6 +8,8 @@ os.environ["MIRANTE_AUTH_ENABLED"] = "false"
 os.environ["MIRANTE_INGEST_WORKER"] = "false"
 os.environ["MIRANTE_LAKE_DIR"] = f"{_tmp}/lake"
 os.environ["MIRANTE_SOURCE_FOLDER_ROOT"] = f"{_tmp}/entrada"
+os.environ["MIRANTE_CHAVES_DIR"] = f"{_tmp}/chaves"
+os.environ["MIRANTE_ATUALIZACOES_DIR"] = f"{_tmp}/atualizacoes"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

@@ -90,6 +90,16 @@ class Settings(BaseSettings):
     cop_refresh_seconds: int = 0
     cop_live_connectors: list[str] = ["opensky_estados"]
     cop_keep_days: int = 7
+    # IA governada: exige que outra pessoa aprove a proposta feita a pedido de alguém.
+    ia_revisao_outra_pessoa: bool = False
+    # Borda e pacotes: pasta das chaves de assinatura e das atualizações preparadas.
+    chaves_dir: str = "./data/chaves"
+    atualizacoes_dir: str = "./data/atualizacoes"
+    # Comandos que instalam e revertem uma atualização preparada (recebem a pasta do pacote).
+    comando_atualizacao: str = ""
+    comando_reversao: str = ""
+    # Endereço consultado depois de instalar uma atualização; vazio usa a verificação interna.
+    saude_url: str = ""
 
 
 @lru_cache

@@ -2,7 +2,7 @@ import {
   ReceiptText, TestTubes, ClipboardList, PackageOpen, ListChecks, MapPinned, Boxes, AppWindow, BellRing, Building2, FileSearch, Activity, BarChart3, Bot, BrainCircuit, ChartNoAxesGantt, CircleCheckBig, Compass, Cpu, Database,
   FlaskConical, Globe, Globe2, Landmark, LayoutDashboard, LibraryBig, Network, PanelsTopLeft, Search,
   Shapes, ShieldCheck, MessagesSquare, Split, Workflow, Radar, GitMerge, HardDrive, Cable, Zap, Lock, ScanSearch,
-  HeartPulse, BedDouble, ArrowRightLeft, DoorOpen, Scissors, CalendarClock, Hospital, type LucideIcon,
+  HeartPulse, BedDouble, Scale, Unplug, Tent, ArrowRightLeft, DoorOpen, Scissors, CalendarClock, Hospital, type LucideIcon,
 } from "lucide-react";
 
 export interface Product {
@@ -52,26 +52,29 @@ export const products: Product[] = [
       { path: "/dashboards", name: "Painéis", icon: PanelsTopLeft },
     ] },
   { id: "ia", name: "IA", category: "Inteligência artificial", icon: MessagesSquare,
-    description: "Consulta a documentos, análise de evidências e avaliação de relatórios.",
+    description: "Consulta a documentos, agentes que propõem ações para aprovação humana, registro e avaliação de cada execução.",
     items: [
       { path: "/ia", name: "Assistente de pesquisa", icon: BrainCircuit, aliases: ["/copilot"] },
       { path: "/ia/relatorios", name: "Avaliar relatórios", icon: ClipboardList },
       { path: "/ia/laboratorio", name: "Laboratório de IA", icon: TestTubes },
       { path: "/ia/documentos", name: "Leitor de PDF", icon: FileSearch },
       { path: "/agents", name: "Agentes", icon: Bot },
+      { path: "/ia/governanca", name: "IA governada", icon: Scale },
       { path: "/ia/avaliacoes", name: "Avaliações", icon: CircleCheckBig },
     ] },
   { id: "infra", name: "Infra", category: "Infraestrutura", icon: Cpu,
-    description: "Serviços, usuários, permissões e histórico de auditoria.",
+    description: "Serviços, permissões, auditoria e instalações na borda que sincronizam com a central.",
     items: [
       { path: "/infra", name: "Monitoramento", icon: Activity },
       { path: "/governance", name: "Governança", icon: ShieldCheck },
       { path: "/infra/privacidade", name: "Privacidade e acesso", icon: Lock },
+      { path: "/infra/borda", name: "Borda e sincronização", icon: Unplug },
     ] },
   { id: "defesa", name: "Defesa", category: "Prontidão e continuidade", icon: ShieldCheck,
     description: "Quadro operacional em tempo real, continuidade de serviços, exercícios de crise e passagem de turno.",
     items: [
       { path: "/defesa/cop", name: "Quadro operacional", icon: Radar },
+      { path: "/defesa/posto", name: "Posto de comando na borda", icon: Tent },
       { path: "/defesa/prontidao", name: "Prontidão institucional", icon: Activity },
       { path: "/defesa/sala", name: "Sala de situação", icon: MapPinned },
       { path: "/defesa/turnos", name: "Planos e turnos", icon: ListChecks },

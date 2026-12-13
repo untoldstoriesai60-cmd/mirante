@@ -43,6 +43,8 @@ Veja o [guia dos seis produtos e a pesquisa de funcionalidades](docs/produtos.md
 
 **Quadro operacional.** Em **Defesa → Quadro operacional** (`/defesa/cop`), acompanhe aeronaves, embarcações, satélites, focos de calor e alertas DETER no globo 3D, ao vivo ou em qualquer instante passado. Desenhe áreas e rotas com aprovação por outra pessoa e planeje que satélite vai passar sobre uma área. O quadro não designa alvos nem comanda sensores. Veja o [guia do quadro operacional](docs/quadro-operacional.md).
 
+**Posto de comando sem internet.** Em **Defesa → Posto de comando na borda** (`/defesa/posto`), monte uma enchente simulada em Canoas (RS). Corte a conexão do posto: a IA local propõe realocar famílias, a coordenação aprova, a central recebe outras famílias no mesmo abrigo e, ao reconectar, o conflito aparece para decisão humana. Depois, leve a fila num pacote assinado por pendrive. O cadastro de famílias, marcado como dado pessoal, não sai da central. Veja [Borda e sincronização](docs/borda.md) e [IA governada](docs/ia-governada.md).
+
 **Investigue um fornecedor.** Em **Atlas → Investigação** (`/atlas/investigacao`), abra o dossiê de um CNPJ com cadastro, sócios, contratos no PNCP, sanções do CEIS e CNEP e caminhos no grafo. Dados de pessoas físicas pedem finalidade e base legal e ficam no registro de acessos. Veja [LGPD e segurança da informação](docs/lgpd.md).
 
 **Prontidão institucional.** [Veja cinco telas do Mirante](https://mirante-gilt.vercel.app/defesa/prontidao/) e consulte o [guia de coordenação](docs/prontidao.md). Defesa, Núcleo e IA usam o mesmo registro de medições, comentários, relatórios e pareceres por projeto. Há modos separados de acompanhamento de unidades e de exercícios com instrutor.
@@ -91,6 +93,8 @@ Veja o [guia dos seis produtos e a pesquisa de funcionalidades](docs/produtos.md
 | **Lake e transformações** | Datasets em Parquet, transformações SQL incrementais, linhagem por coluna e consulta somente leitura | DuckDB, Parquet, sqlglot |
 | **Quadro operacional** | Trilhas ao vivo e históricas, alertas, áreas, rotas com quatro olhos, satélites e pedidos de observação | CesiumJS, SGP4, OpenSky, AISStream, CelesTrak, INPE STAC |
 | **Edições** | Produtos e módulos por instalação, finalidades da LGPD por segmento | FastAPI, React |
+| **IA governada** | A IA lê com as permissões de quem pediu, propõe ações que uma pessoa aprova, registra cada execução e é testada por avaliações | FastAPI, LangGraph, Ollama |
+| **Borda e sincronização** | Instalações desconectadas com parte da ontologia, sincronização por campo com conflitos para decisão humana, modo só de metadados e pacotes assinados de dados e atualização | SQLAlchemy, relógio lógico híbrido, Ed25519 |
 
 ## Arquitetura
 
@@ -273,9 +277,10 @@ Princípios: respeitar os termos e limites de requisição de cada fonte e ident
 
 O que está verificado:
 
-- A suíte de 209 testes passou em SQLite em 13/12/2026. A última execução em PostgreSQL 16 com pgvector foi feita com 104 testes, antes das novidades de investigação, lake, quadro operacional e edições. Os conectores usam respostas HTTP simuladas nos testes.
+- A suíte de 227 testes passou em SQLite em 13/12/2026. A última execução em PostgreSQL 16 com pgvector foi feita com 104 testes, antes das novidades de investigação, lake, quadro operacional e edições. Os conectores usam respostas HTTP simuladas nos testes.
 - Em 13/12/2026, o catálogo STAC do INPE devolveu 17 cenas para uma área no Pará em 10 dias: Sentinel-1 e 2, CBERS-4A e Amazonia-1. As cenas ópticas com 80% a 96% de nuvens ficaram marcadas como não úteis.
 - O Chromium validou o quadro operacional (camadas, alertas, áreas, rotas, histórico, celular), o planejador de observação, o dossiê de investigação com o registro de finalidade, a resolução de entidades, o lake, as fontes, os tipos de ação, a página de privacidade e a edição `empresas`.
+- O Chromium validou o cenário do posto de comando de ponta a ponta: o corte da conexão, a proposta da IA (pela regra sem modelo), a aprovação, o conflito somado nos dois lados (198 famílias), o pacote por pendrive e as telas de IA governada e de borda no celular.
 - O Chromium validou as oito telas da Saúde na edição `hospitais`: o checkpoint de dados de saúde, o painel do paciente, as sugestões de leito, o centro cirúrgico, a escala, o envio de uma mensagem HL7 com ACK `AA`, a rede e o celular sem rolagem horizontal. Os dados são sintéticos; nenhum prontuário real foi conectado.
 - Os mapas das 27 UFs foram verificados no Chromium. O recorte de 26 municípios do Pará sem hospitais gerais ou especializados na base foi exportado do site e reproduzido na aplicação local. Os dados do site e os dados distribuídos na instalação são comparados nos testes.
 - Na consulta de 12/12/2026, o Compras.gov.br retornou 853 UASGs ativas no Pará em duas páginas. O Mirante gravou uma observação estadual.
@@ -283,7 +288,7 @@ O que está verificado:
 - O Chromium validou a criação de tipos, relações e extensões, o mapa do Pará, o histórico de uma ação e a simulação guardada em um aplicativo de teste.
 - Em uma coleta real de 10/09/2026, o PNCP devolveu 8.375 publicações em 17 páginas. A classificação resultou em 8.296 despesas e 79 receitas. Para 15/06/2026, o arquivo mensal do INPE forneceu 3.473 focos. Dados públicos podem receber retificações.
 - Em dezembro de 2026, a fila consultou as APIs reais do IBGE/SIDRA, Siconfi e BrasilAPI. Foram registradas 12 observações de IPCA, 5.570 códigos municipais distintos no Siconfi e 14 feriados nacionais para 2026.
-- O teste no Chromium (`make test-ui`) passou em 13/12/2026. Ele passa pelo seletor, pelas seis áreas, pelo hospital de demonstração da Saúde, pela linhagem, pelo teste de busca do Assistente, pelos cadastros, monitores, aplicativos e leitor de PDF e pela navegação móvel.
+- O teste no Chromium (`make test-ui`) passou em 13/12/2026. Ele passa pelo seletor, pelas seis áreas, pelo hospital de demonstração da Saúde, pelo posto de comando na borda, pela linhagem, pelo teste de busca do Assistente, pelos cadastros, monitores, aplicativos e leitor de PDF e pela navegação móvel.
 - A importação consultou uma tabela de teste real do PostgreSQL em modo de leitura. A suíte cobre CSV, Excel, SQLite, API JSON simulada, controle de acesso, versões e retomada de pipelines.
 - Em validações anteriores do projeto, foram consultadas as APIs reais de IBGE (municípios e população), Banco Central, INPE, ANEEL, USGS, NASA EONET e Banco Mundial.
 - A imagem da aplicação foi compilada com Docker e executada com SQLite. A triagem foi exercitada no Chromium, da abertura ao encerramento e à exportação. Os fluxos de simulações, SQL, grafo/Cypher, ações da ontologia e Assistente também têm verificações anteriores no navegador.
@@ -296,7 +301,8 @@ O que ainda **não** foi verificado ou não existe:
 - **GDELT, Open-Meteo e Overpass** limitam requisições por IP; os conectores têm retentativas, mas podem falhar temporariamente.
 - **IA**: o fluxo (streaming, tool calling, embeddings) foi testado contra um servidor que imita a API do Ollama; a qualidade das respostas depende do modelo que você baixar.
 - **dados.gov.br, Copernicus, DataSUS e ANP** estão apenas catalogados. Os conectores de CEIS e CNEP, TSE, Receita Federal, OpenSky, AISStream e CelesTrak foram testados com respostas simuladas. A busca de satélites por nome no CelesTrak não respondeu deste ambiente.
-- O quadro operacional não designa alvos nem comanda sensores, e IA embarcada em campo não existe.
+- O quadro operacional não designa alvos nem comanda sensores, e não há IA embarcada em drones ou sensores.
+- **Borda e sincronização**: testadas entre dois bancos SQLite no mesmo processo e pelas rotas HTTP com o token da borda, não entre duas máquinas ligadas por rede real nem em PostgreSQL. A instalação de uma atualização com comando real e reversão em contêiner não foi testada. No cenário do posto, o caminho com modelo de linguagem não foi testado; os testes usam a regra sem modelo.
 - **Saúde**: a integração HL7 v2 e FHIR foi testada só com mensagens sintéticas, por HTTP. Nenhum prontuário real (Tasy, MV, Soul MV, Epic e outros) foi conectado, e não há receptor MLLP por TCP: use o motor de integração do hospital para repassar as mensagens por HTTP. Os testes do produto rodaram em SQLite, não em PostgreSQL. O produto não tem alertas clínicos nem faturamento.
 - Os modelos de simulação em **Cenários** são **didáticos** (elasticidades explícitas), não previsões oficiais — veja [docs/cenarios.md](docs/cenarios.md).
 

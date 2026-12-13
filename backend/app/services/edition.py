@@ -58,6 +58,8 @@ MODULES: tuple[Module, ...] = (
            (r"^/api/projects/[^/]+/shelter-plans(/|$)",), GOV, "Planos de abrigo e passagem de turno."),
     Module("exercicios", "Oficina humanitária", "defesa", ("/defesa", "/defesa/rodadas"),
            (r"^/api/projects/[^/]+/relief-exercises(/|$)",), GOV, "Exercícios de resposta e rodadas de revisão."),
+    Module("posto", "Posto de comando na borda", "defesa", ("/defesa/posto",), (r"^/api/posto-demo(/|$)",), GOV,
+           "Cenário de posto de comando sem internet: IA local governada, fila de mudanças e sincronização."),
     Module("prontidao", "Prontidão institucional", "defesa", ("/defesa/prontidao",), (), GOV,
            "Quadro de prontidão. A ontologia de continuidade, no Núcleo, continua disponível."),
     Module("precos", "Pesquisa de preços", "nucleo", ("/nucleo/precos", "/ia/laboratorio"),

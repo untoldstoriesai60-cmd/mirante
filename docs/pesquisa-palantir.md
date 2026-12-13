@@ -95,13 +95,25 @@ Páginas lidas: [Gotham](https://www.palantir.com/platforms/gotham/), [Defense](
 | Gotham: sensores e efetores | Comando autônomo ou manual de sensores, de drones a satélites, por regras de IA ou com humano no circuito. | Só a parte de observação: o pedido de observação calcula quais satélites públicos passam sobre uma área e quando. Nada é comandado. |
 | Gotham: "Ops Center anywhere" | Centro de operações em qualquer posto, inclusive com realidade mista. | O quadro operacional roda no navegador e numa instalação local. Não há realidade mista. |
 | MetaConstellation | A pessoa faz uma pergunta sobre um lugar. O sistema escolhe sensores orbitais, terrestres e aéreos, agenda a cobertura e devolve detecções em vez de imagem bruta. | Pedido de observação: pergunta (desmatamento, fogo, alagamento, embarcações sem AIS, mudança), passagens úteis por tipo de sensor, evidências já no banco e conferência das cenas publicadas no STAC do INPE. Não há detecção automática na imagem. |
-| Edge AI | Modelos pequenos ("Micro Models") rodando em drones, navios e satélites, com fluxos só de metadados quando a banda é pouca. | Não implementado. A instalação local e o modo offline atendem parte do cenário sem rede. |
+| Edge AI | Modelos pequenos ("Micro Models") rodando em drones, navios e satélites, com fluxos só de metadados quando a banda é pouca. | Borda e sincronização: uma instalação opera sem rede com a parte da ontologia que sua habilitação e sua área permitem. Ela sincroniza com a central (com modo só de metadados), registra conflitos para decisão humana e troca pacotes assinados por pendrive. A IA local roda pelo Ollama. Não há modelos embarcados em drones ou sensores. Veja [Borda e sincronização](borda.md). |
 | Navy: quadro único | Quadro operacional comum com alertas, automação, simulação de cursos de ação e visão de sustentação (peças, estoques, disponibilidade). | Quadro operacional com camadas, alertas e rotas com revisão por outra pessoa. A sustentação aparece nos gêmeos e cenários do Núcleo. |
 | Air & Space: Maven e Mission Manager | Maven Smart System para comando e controle conjunto (CJADC2). Mission Manager hospeda aplicações de terceiros em ambientes IL5 e IL6. | Fora de escopo. O equivalente civil é o catálogo de aplicativos e conectores do Núcleo. |
 | Intelligence | Controles por papel, classificação e finalidade, limites temporais e registro de toda atividade para órgãos de supervisão. | Marcações LAI e LGPD, habilitações, finalidade e base legal com prazo de até 12 horas e registro de acessos. Veja [LGPD e segurança](lgpd.md). |
 | Readiness | Módulos de ativos, pessoal e finanças com controles finos de acesso. | Prontidão institucional, Sala de situação e Plano de ação. Não há módulo de pessoal. |
 | Secure Collaboration | Compartilhamento entre aliados e entre níveis de classificação, com planos em tempo real. | Projetos, marcações e revisão independente. Não há federação entre instalações. |
 | Credenciamento | Implantações em NIPR, SIPR e JWICS, com credenciamento IL2, IL5, IL6 e TS/SCI. | Sem credenciamento. Para uso no governo brasileiro, a instalação segue as normas do órgão e do GSI/PR. O Mirante não afirma conformidade. |
+
+## IA governada e operação desconectada
+
+**O que a Palantir publica.** No AIP, agentes usam ferramentas sobre a ontologia com as permissões de quem os chama. Ações passam por tipos de ação com revisão humana, e há avaliações para testar agentes ([AIP Logic](https://www.palantir.com/docs/foundry/logic/overview), [ferramentas do Agent Studio](https://www.palantir.com/docs/foundry/agent-studio/tools), [ética e governança](https://www.palantir.com/docs/foundry/aip/ethics-governance), [modelos hospedados localmente](https://www.palantir.com/docs/foundry/aip/self-host-models)). O Apollo entrega e atualiza software em ambientes desconectados ([Apollo](https://www.palantir.com/docs/apollo/core/introduction)). O PFCS Forward mantém um subconjunto da ontologia num posto avançado ([blog](https://blog.palantir.com/introducing-pfcs-forward-d8755d34c429)).
+
+**No Mirante.**
+- A IA lê com a habilitação e as finalidades de quem pediu, propõe ações que uma pessoa aprova e registra cada execução.
+- Avaliações rodam o agente como um analista sem habilitação, para provar que ele não vaza dado protegido.
+- Uma instalação de borda opera sem rede e sincroniza por campo, com relógio híbrido e conflitos para decisão humana.
+- Pacotes Ed25519 levam dados e atualizações, com reversão.
+
+Veja [IA governada](ia-governada.md) e [Borda e sincronização](borda.md). Não há frota de nós, canais de lançamento nem distribuição de modelos.
 
 ## Segurança e governança
 

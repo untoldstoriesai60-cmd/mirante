@@ -757,6 +757,60 @@ def exercise_health(page: Page):
     page.set_viewport_size({"width": 1440, "height": 960})
 
 
+def exercise_command_post(page: Page):
+    """Posto de comando sem internet: IA local propõe, coordenação aprova, conflito somado, pendrive."""
+    def button(name):
+        return page.get_by_role("button", name=name, exact=True)
+
+    def shelter(side, name):
+        return page.locator(".posto-side" if side == "Posto de comando" else ".central-side").get_by_role(
+            "img", name=re.compile(name))
+
+    page.set_viewport_size({"width": 1440, "height": 960})
+    page.goto("/defesa/posto")
+    expect(page.locator("main h1")).to_have_text("Posto de comando na borda")
+    button("Criar cenário").click()
+    expect(shelter("Posto de comando", "Ulbra")).to_have_attribute("aria-label", re.compile("98%"))
+    expect(page.locator("main")).to_contain_text("não foi replicado para o posto")
+    button("1. Cortar a conexão").click()
+    expect(page.locator("main")).to_contain_text("sem conexão")
+    button("2. IA local propõe").click()
+    expect(page.locator("main")).to_contain_text("familias: 72")
+    button("Aprovar e executar").click()
+    expect(page.locator("main")).to_contain_text("ação executada no posto")
+    expect(shelter("Posto de comando", "Sesi")).to_have_attribute("aria-label", re.compile("67%"))
+    button("4. Enquanto isso, na central").click()
+    expect(shelter("Central", "Sesi")).to_have_attribute("aria-label", re.compile("50%"))
+    button("5. Reconectar").click()
+    button("6. Sincronizar").click()
+    expect(page.locator("main")).to_contain_text("1 conflito(s)")
+    page.get_by_role("button", name=re.compile("^Somar as duas chegadas")).click()
+    expect(page.locator("main")).to_contain_text("decisão sincronizada")
+    expect(shelter("Central", "Sesi")).to_have_attribute("aria-label", re.compile("79%"))
+    expect(shelter("Posto de comando", "Sesi")).to_have_attribute("aria-label", re.compile("79%"))
+    button("8. Levar por pendrive").click()
+    expect(page.locator("main")).to_contain_text("importado na central: aplicado")
+    page.goto("/ia/governanca")
+    expect(page.locator("main h1")).to_have_text("IA governada")
+    page.get_by_role("tab", name="Registro de execuções").click()
+    page.locator("table tbody tr").first.click()
+    expect(page.locator("main")).to_contain_text("Pedido:")
+    page.get_by_role("tab", name="Avaliações de agentes").click()
+    expect(page.locator("main")).to_contain_text("Planejador não lê dados pessoais")
+    page.goto("/infra/borda")
+    expect(page.locator("main")).to_contain_text("posto-canoas")
+    page.set_viewport_size({"width": 390, "height": 844})
+    for path in ["/defesa/posto", "/ia/governanca", "/infra/borda"]:
+        page.goto(path)
+        expect(page.locator("main h1")).to_be_visible()
+        page.wait_for_timeout(300)
+        assert page.locator("main").evaluate("e => e.scrollWidth <= e.clientWidth"), path
+    page.set_viewport_size({"width": 1440, "height": 960})
+    page.goto("/defesa/posto")
+    button("Recomeçar").click()
+    expect(button("Criar cenário")).to_be_visible()
+
+
 def exercise_research(page):
     def button(label):
         return page.get_by_role("button", name=label, exact=True)
@@ -819,6 +873,7 @@ def main():
             MIRANTE_INGEST_WORKER="false", MIRANTE_SEED_ON_STARTUP="true", MIRANTE_LOCAL_MAPS="true",
             MIRANTE_OLLAMA_URL="http://127.0.0.1:1", MIRANTE_NODERED_URL="http://127.0.0.1:1",
             MIRANTE_STATIC_DIR=str(Path(__file__).resolve().parents[2] / "frontend/dist"),
+            MIRANTE_CHAVES_DIR=f"{tmp}/chaves", MIRANTE_ATUALIZACOES_DIR=f"{tmp}/atualizacoes",
         )
         sock.bind(("127.0.0.1", 0))
         base = f"http://127.0.0.1:{sock.getsockname()[1]}"
@@ -855,6 +910,7 @@ def main():
                 exercise_municipal(page)
                 exercise_research(page)
                 exercise_health(page)
+                exercise_command_post(page)
                 assert not errors, errors
                 browser.close()
             print("Fluxos do Mirante validados no Chromium.")

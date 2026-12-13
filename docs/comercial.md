@@ -87,7 +87,7 @@ A edição é definida na configuração do servidor:
 MIRANTE_EDICAO=empresas              # completa, governo, defesa, empresas, saude_publica ou hospitais
 MIRANTE_CLIENTE="Distribuidora Exemplo S.A."
 MIRANTE_PRODUTOS=atlas,nucleo,ia     # opcional: substitui os produtos da edição
-MIRANTE_MODULOS_DESLIGADOS=precos    # opcional: cop, abrigos, exercicios, prontidao, precos, hospital, rede_saude
+MIRANTE_MODULOS_DESLIGADOS=precos    # opcional: cop, abrigos, exercicios, prontidao, posto, precos, hospital, rede_saude
 ```
 
 | Edição | Segmento | Produtos | Para quem |
@@ -115,6 +115,7 @@ Módulos que podem ser desligados um a um:
 | `abrigos` | Defesa | Sala de situação, Planos e turnos | só governo |
 | `exercicios` | Defesa | Oficina humanitária, Rodadas e revisões | só governo |
 | `prontidao` | Defesa | Prontidão institucional | só governo |
+| `posto` | Defesa | Posto de comando na borda (cenário simulado) | só governo |
 | `precos` | Núcleo | Pesquisa de preços, Laboratório de IA | só governo |
 | `hospital` | Saúde | Central, leitos, alocação, altas, centro cirúrgico, escala, integração | governo e empresas |
 | `rede_saude` | Saúde | Rede de saúde | governo e empresas |

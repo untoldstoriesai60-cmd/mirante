@@ -11,12 +11,14 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .api import (
+    ai_gov,
     cases,
     center,
     cop,
     core,
     data,
     defense,
+    edge,
     governance,
     hospital,
     imports,
@@ -36,7 +38,7 @@ from .auth import AuditMiddleware
 from .config import get_settings
 from .db import SessionLocal, init_db
 from .seed.loader import seed_all
-from .services import edition, ingest
+from .services import edition, ingest, sync
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -47,6 +49,9 @@ async def lifespan(app: FastAPI):
     if get_settings().seed_on_startup:
         with SessionLocal() as db:
             seed_all(db)
+    sync.install()
+    with SessionLocal() as db:
+        sync.refresh_state(db)
     with ingest.worker(get_settings().ingest_worker) as worker:
         app.state.ingest_worker = worker
         yield
@@ -79,6 +84,10 @@ def create_app() -> FastAPI:
                        allow_methods=["*"], allow_headers=["*"])
     app.include_router(core.router)
     app.include_router(intel.router)
+    app.include_router(ai_gov.router)
+    app.include_router(edge.router)
+    app.include_router(edge.sync_router)
+    app.include_router(edge.posto_router)
     app.include_router(cases.router)
     app.include_router(center.router)
     app.include_router(defense.router)

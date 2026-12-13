@@ -487,5 +487,6 @@ class ReadinessRoom(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+from .edge_models import *  # noqa: E402,F401,F403 - registra as tabelas de IA governada, borda e pacotes
 from .hospital_models import *  # noqa: E402,F401,F403 - registra as tabelas do produto Saúde
 from .platform_models import *  # noqa: E402,F401,F403 - registra as tabelas da plataforma
