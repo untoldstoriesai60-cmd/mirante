@@ -1,0 +1,145 @@
+@font-face {
+  font-family: Plex;
+  src: url(../../frontend/public/fonts/plex-sans.woff2) format("woff2");
+  font-weight: 100 700;
+  font-display: swap;
+}
+:root {
+  --linha: #d5d5d5;
+  --cinza: #555;
+  --mono: ui-monospace, "Liberation Mono", monospace;
+  --verde: #08634a;
+  --ambar: #814600;
+  --vermelho: #a32921;
+  accent-color: black;
+  font: 15px/1.45 Plex, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #171717;
+  background: #f6f6f6;
+}
+* { box-sizing: border-box }
+body, h1, h2, p, dl, dd { margin: 0 }
+h1 { font-size: clamp(26px, 3vw, 32px); font-weight: 550; letter-spacing: -.03em; line-height: 1.2 }
+h2 { font-size: 16px; font-weight: 600 }
+p, footer { color: var(--cinza) }
+.largura { width: min(1200px, 93%); margin: auto }
+header { background: black; color: white }
+.barra, .marca, .titulo, .linha, .legenda, .leitura, .botoes, .boia div, .horas,
+button, .historico label, .legenda span { display: flex; align-items: center; gap: 10px }
+.linha, .titulo, .boia div, .horas { justify-content: space-between }
+.titulo, .botoes, .linha, .legenda, .leitura { flex-wrap: wrap }
+.barra { height: 55px; gap: 19px }
+.marca { font-size: 20px; font-weight: 600; letter-spacing: -.55px; gap: 5px; margin-left: -3px }
+.secao { border-left: 1px solid #555; padding-left: 19px; color: #ddd; font-size: 14px }
+.tag { margin-left: auto; font-size: 13px; color: #ddd }
+.titulo { margin: 29px 0 23px }
+.titulo p { margin-top: 6px }
+button, select {
+  color: black; font: 500 14px/1.3 Plex, sans-serif; background: #fff; cursor: pointer;
+  border-radius: 3px; border: 1px solid #aaa; min-height: 37px; padding: 8px 13px;
+}
+button { justify-content: center }
+select { max-width: 100%; padding-left: 9px }
+button:enabled:hover, select:hover { background: #eee; border-color: #555 }
+button:disabled { color: #767676; cursor: default; border-color: var(--linha) }
+.preto { background: black; border-color: black; color: white; min-width: 108px }
+.preto:enabled:hover { background: #323232 }
+:focus-visible { outline: 2px solid black; outline-offset: 3px }
+.grade { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 20px }
+aside, .principal, .historico { background: white; border: 1px solid var(--linha); min-width: 0 }
+.boia { background: #090909; color: white; padding-top: 17px; margin: -1px -1px 0 }
+.boia strong { font-weight: 550; font-size: 18px }
+.mono { font: 12px var(--mono) }
+.boia .mono { color: #bdbdbd; letter-spacing: .05em }
+.boia div { padding-inline: 20px }
+.boia svg { width: 100%; display: block }
+.boia .estado { border-top: 1px solid #444; padding-block: 13px; font-size: 13px; color: #ddd }
+#sinal { color: #78deba; font-weight: 500 }
+#luz { fill: #78deba }
+.falha #luz { fill: #ffc876 }
+.falha #sinal { color: #ffc876 }
+.config { padding: 20px }
+.config label { display: block; margin: 16px 0 6px; font-size: 14px }
+.config select, .config button { width: 100% }
+.config p, .historico p { font-size: 13px; margin-block: 14px 20px }
+.principal { display: flex; flex-direction: column }
+.principal section { padding: 18px 24px }
+.principal section + section { border-top: 1px solid var(--linha) }
+.botoes time { font-size: 24px; font-weight: 550; margin-right: 7px }
+#volta { margin-left: auto }
+#tempo { display: block; width: 100%; margin: 17px 0 7px; cursor: pointer }
+.horas { color: var(--cinza) }
+.serie { flex: 1 }
+.serie h2 { font-size: 14px; font-weight: 450; color: var(--cinza) }
+.leitura strong { font-size: 29px; font-weight: 550; letter-spacing: -.02em; line-height: 1.3 }
+.leitura span { font-size: 14px; color: var(--cinza) }
+#grafico { display: block; width: 100%; margin: 12px 0; overflow: visible; font-size: 12px }
+.legenda { font-size: 13px; color: #454545; gap: 8px 20px }
+.legenda span { gap: 7px }
+.legenda i { display: inline-block; height: 10px; width: 10px }
+.direto { background: #111; border-radius: 50% }
+.recuperado { background: var(--verde) }
+.pendente { border: 2px solid var(--ambar); border-radius: 50% }
+.perdido { color: var(--vermelho); font: 600 18px/8px Plex, sans-serif }
+dl { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 13px }
+dl > div + div { border-left: 1px solid var(--linha); padding-left: min(2vw, 25px) }
+dt { color: var(--cinza); font-size: 13px }
+dd { font-size: 24px; font-weight: 550 }
+#resumo { font-size: 14px; color: #333; background: #f3f3f3; padding: 11px 14px; border-left: 3px solid #333 }
+.falha #resumo { background: #fff5e6; color: #613500; border-color: #b06400 }
+.historico { margin-top: 20px }
+.historico .linha { padding: 16px 21px }
+.historico label { font-size: 14px; cursor: pointer; gap: 6px }
+.historico p { padding-inline: 20px; margin-bottom: 15px }
+.tabela { max-height: 306px; overflow: auto }
+table { width: 100%; border-spacing: 0; font-size: 14px }
+td, th { padding: 8px 20px; border-bottom: 1px solid #e5e5e5; text-align: left; white-space: nowrap }
+th { position: sticky; top: 0; font-size: 13px; background: #eee; font-weight: 500 }
+td:nth-child(n + 6), th:nth-child(n + 6) { text-align: right }
+tr:hover { background: #f6f6f6 }
+[data-estado="Perdido"] td:nth-child(5) { color: var(--vermelho) }
+[data-estado="Pendente"] td:nth-child(5) { color: var(--ambar) }
+[data-estado="Recuperado"] td:nth-child(5) { color: var(--verde) }
+footer { font-size: 13px; padding: 18px 0 32px }
+@media (max-width: 960px) {
+  .grade { grid-template-columns: 245px minmax(0, 1fr); gap: 12px }
+  .principal section, .config { padding: 15px }
+  .boia div { padding-inline: 13px }
+  .botoes { gap: 6px }
+  .botoes button { padding-inline: 9px }
+}
+@media (max-width: 780px) {
+  .grade { display: flex; flex-direction: column }
+  aside { display: grid; grid-template-columns: minmax(225px, 1fr) 1.6fr }
+  .boia { display: flex; flex-direction: column; justify-content: space-between; margin: -1px 0 -1px -1px }
+  .config label { margin-top: 9px }
+  .config p { margin-block: 10px }
+}
+@media (max-width: 580px) {
+  .titulo { margin-block: 20px 16px }
+  .titulo p { font-size: 14px }
+  .secao { display: none }
+  aside { display: block }
+  .boia { margin: -1px -1px 0; display: grid; grid-template-columns: 1fr 100px; padding: 8px 0 }
+  .boia svg { grid-column: 2; grid-row: 1 / 3 }
+  .boia div, .boia .estado { padding-block: 0; justify-content: start; border: none; flex-wrap: wrap; gap: 2px 8px }
+  .boia .mono { display: none }
+  .config { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; padding: 12px }
+  .config h2, .config p, .config button { grid-column: 1 / -1 }
+  .config label { grid-row: 2; font-size: 13px }
+  .config select { min-width: 0; font-size: 13px; padding-inline: 4px }
+  .config button { font-size: 13px; min-height: 30px; padding: 5px }
+  .principal section { padding: 14px 12px }
+  #volta { width: 100%; margin-top: 4px }
+  .botoes { justify-content: space-between }
+  .botoes time { font-size: 22px; margin: 0 }
+  dt { font-size: 12px }
+  dd { font-size: 20px }
+  .historico .linha, .historico p, td, th { padding-inline: 12px }
+}
+@media (max-width: 370px) {
+  .config { display: block }
+  .config select { font-size: 14px }
+  dl { grid-template-columns: repeat(2, 1fr); row-gap: 10px }
+  dl > div:nth-child(3) { border: 0; padding: 0 }
+}

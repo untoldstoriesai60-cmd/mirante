@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Telemetria marítima · Laboratório Mirante</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="painel.css">
+</head>
+<body>
+  <header><div class="largura barra">
+    <div class="marca"><img src="../../frontend/public/mirante.svg" width="35" height="35" alt="">Mirante</div>
+    <span class="secao">Laboratório</span>
+    <span class="tag">Dados fictícios</span>
+  </div></header>
+  <main class="largura">
+    <div class="titulo">
+      <div>
+        <h1>Telemetria marítima</h1>
+        <p>Teste a entrega de medições de uma boia durante uma falha de comunicação via satélite.</p>
+      </div>
+      <button id="csv"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1v9m-4-4 4 4 4-4M2 10v4h12v-4"/></svg>Exportar CSV</button>
+    </div>
+    <div class="grade">
+      <aside>
+        <div class="boia">
+          <div><strong>Maré 01</strong><span class="mono">BOIA &nbsp;/&nbsp; 01</span></div>
+          <svg viewBox="0 0 272 148" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.3" stroke-linejoin="round">
+            <defs>
+              <pattern id="onda" width="58" height="8" patternUnits="userSpaceOnUse"><path d="M0 4Q14.5 0 29 4T58 4" stroke="#777" stroke-width=".8"/></pattern>
+            </defs>
+            <path d="M21 8v126m230-126v126M10 36h252M10 78h252M10 120h252M136 8v126" stroke="#565656" stroke-dasharray="1 4"/>
+            <path d="M0 106q20-9 40-4t32 0t39 0t32 0t41 0t38 0t50 0v46H0Z" fill="url(#onda)" stroke="none"/>
+            <path d="M138 118v17l-5 9M129 29h14l16 59h-46Z" fill="#090909"/>
+            <path d="M129 29l19 19h-24l29 21h-34l34 18M143 29l-19 19m24 0-29 21m34 0-34 18M116 79h40M136 29V11M125 29h22M110 88V75h52v13M117 75v13m38-13v13" />
+            <path d="M125 50h22l4 17h-30Z" fill="#3c3c3c"/><path d="M123 56h26m-27 5h28m-14-11v17m-6-17-2 17m14-17 2 17" stroke="#a2a2a2" stroke-width=".8"/>
+            <path d="M85 97l12-9h78l12 9-10 16H95Z" fill="#0a0a0a"/><path d="M85 97h102l-4 6H89Z" fill="white"/>
+            <path d="M0 105q17-6 34-3t34 1t34 1t34 0t34 0t34-1t34 0t34 0M93 109h86"/>
+            <path d="M127 89h18v6h-18zM119 112l6 7h22l6-7M136 16h54l13 13h27" stroke="#aaa" stroke-width="1"/>
+            <circle id="luz" cx="136" cy="14" r="3.5" stroke="none"/>
+            <path d="M21 30v12m-6-6h12m224 36v12m-6-6h12" stroke="#ccc" stroke-width=".9"/>
+          </svg>
+          <div class="estado"><b id="sinal"></b><span id="idade"></span></div>
+        </div>
+        <div class="config">
+          <h2>Condições do teste</h2>
+          <label for="duracao">Falha a partir das 10h</label>
+          <select id="duracao">
+            <option value="0">Sem interrupção</option>
+            <option value="2">20 minutos</option>
+            <option value="6" selected>1 hora</option>
+            <option value="12">2 horas</option>
+          </select>
+          <label for="memoria">Memória da boia</label>
+          <select id="memoria">
+            <option value="0">Sem armazenamento</option>
+            <option value="2">2 pacotes · 20 min</option>
+            <option value="4" selected>4 pacotes · 40 min</option>
+            <option value="6">6 pacotes · 1 h</option>
+            <option value="12">12 pacotes · 2 h</option>
+          </select>
+          <p>A boia mede a cada 10 min. Se a memória estiver cheia, a nova leitura substitui a mais antiga.</p>
+          <p>Alterar a falha ou a memória recalcula toda a sessão.</p>
+          <button id="reset">Restaurar cenário inicial</button>
+        </div>
+      </aside>
+      <div class="principal">
+        <section class="tempo" aria-label="Controle da sessão">
+          <div class="botoes">
+            <time id="relogio">10:50</time>
+            <button id="play" class="preto">Reproduzir</button>
+            <button id="step">+10 min</button>
+            <button id="volta"></button>
+          </div>
+          <input type="range" aria-label="Horário simulado" id="tempo" min="0" max="72" value="29">
+          <div class="horas mono"><span>06h</span><span>09h</span><span>12h</span><span>15h</span><span>18h</span></div>
+        </section>
+        <section class="serie" aria-label="Série temporal">
+          <div class="linha">
+            <div>
+              <h2>Última leitura recebida</h2>
+              <div class="leitura"><strong id="valor"></strong><span id="ultima"></span></div>
+            </div>
+            <select id="metrica" aria-label="Medição">
+              <option value="onda">Altura das ondas</option>
+              <option value="vento">Velocidade do vento</option>
+              <option value="agua">Temperatura da água</option>
+            </select>
+          </div>
+          <svg id="grafico" role="img" aria-label="Medições por hora de coleta" height="210"></svg>
+          <div class="legenda">
+            <span><i class="direto"></i>Recebido na hora</span>
+            <span><i class="recuperado"></i>Recuperado</span>
+            <span><i class="pendente"></i>Na fila</span>
+            <span><i class="perdido">×</i>Perdido</span>
+          </div>
+        </section>
+        <section aria-label="Entrega dos pacotes">
+          <dl>
+            <div><dt>Coletados</dt><dd id="total"></dd></div>
+            <div><dt>Recebidos</dt><dd id="recebidos"></dd></div>
+            <div><dt>Na fila</dt><dd id="pendentes"></dd></div>
+            <div><dt>Perdidos</dt><dd id="perdidos"></dd></div>
+          </dl>
+          <p id="resumo" role="status"></p>
+        </section>
+      </div>
+    </div>
+    <section class="historico">
+      <div class="linha">
+        <h2>Registro de transmissão</h2>
+        <label><input type="checkbox" id="filtrar"> Só pacotes afetados</label>
+      </div>
+      <div class="tabela" tabindex="0" role="region" aria-label="Registro de pacotes por ordem de coleta">
+        <table>
+          <thead><tr><th>Pacote</th><th>Coleta</th><th>Recepção</th><th>Atraso</th><th>Estado</th><th>Onda (m)</th><th>Vento (m/s)</th><th>Água (°C)</th></tr></thead>
+          <tbody id="registro"></tbody>
+        </table>
+      </div>
+      <p>Visão do simulador. Inclui medições que só existem na boia. O receptor só conhece os pacotes recebidos.</p>
+    </section>
+    <footer>Ensaio local com dados sintéticos. A reconexão entrega toda a fila no mesmo instante. Sem conexão com equipamentos ou serviços externos.</footer>
+  </main>
+  <script src="modelo.js"></script>
+  <script src="painel.js"></script>
+</body>
+</html>
