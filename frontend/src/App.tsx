@@ -34,6 +34,7 @@ const Operations = lazy(() => import("./pages/Operations"));
 const Analytics = lazy(() => import("./pages/Analytics"));
 const ScenarioLab = lazy(() => import("./pages/ScenarioLab"));
 const Governance = lazy(() => import("./pages/Governance"));
+const Cop = lazy(() => import("./pages/Cop"));
 
 function Start() {
   const { search, hash } = useLocation();
@@ -55,6 +56,7 @@ export default function App() {
             <Route path="nucleo/continuidade" element={<Continuity view="graph" />} />
             <Route path="ia/relatorios" element={<Continuity view="report" />} />
             <Route path="defesa/sala" element={<Situation />} />
+            <Route path="defesa/cop" element={<Cop />} />
             <Route path="defesa/turnos" element={<Situation history />} />
             <Route path="defesa" element={<Defense />} />
             <Route path="defesa/rodadas" element={<Defense history />} />

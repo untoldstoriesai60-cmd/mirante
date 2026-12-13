@@ -1,7 +1,7 @@
 import {
   ReceiptText, TestTubes, ClipboardList, PackageOpen, ListChecks, MapPinned, Boxes, AppWindow, BellRing, Building2, FileSearch, Activity, BarChart3, Bot, BrainCircuit, ChartNoAxesGantt, CircleCheckBig, Compass, Cpu, Database,
   FlaskConical, Globe, Globe2, Landmark, LayoutDashboard, LibraryBig, Network, PanelsTopLeft, Search,
-  Shapes, ShieldCheck, MessagesSquare, Split, Workflow, type LucideIcon,
+  Shapes, ShieldCheck, MessagesSquare, Split, Workflow, Radar, type LucideIcon,
 } from "lucide-react";
 
 export interface Product {
@@ -62,8 +62,9 @@ export const products: Product[] = [
       { path: "/governance", name: "Governança", icon: ShieldCheck },
     ] },
   { id: "defesa", name: "Defesa", category: "Prontidão e continuidade", icon: ShieldCheck,
-    description: "Continuidade de serviços, exercícios de crise e passagem de turno.",
+    description: "Quadro operacional em tempo real, continuidade de serviços, exercícios de crise e passagem de turno.",
     items: [
+      { path: "/defesa/cop", name: "Quadro operacional", icon: Radar },
       { path: "/defesa/prontidao", name: "Prontidão institucional", icon: Activity },
       { path: "/defesa/sala", name: "Sala de situação", icon: MapPinned },
       { path: "/defesa/turnos", name: "Planos e turnos", icon: ListChecks },
