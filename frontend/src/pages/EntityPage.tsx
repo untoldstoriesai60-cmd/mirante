@@ -63,7 +63,10 @@ export default function EntityPage() {
     <Page
       title={d.name}
       subtitle={`${d.type_label} · ${d.id} · fonte: ${d.source}`}
-      actions={<Link className="btn" to={`/graph?focus=${encodeURIComponent(d.id)}`}><Network size={15} /> Ver no grafo</Link>}
+      actions={<>
+        <Link className="btn" to={`/atlas/investigacao?id=${encodeURIComponent(d.id)}`}>Dossiê e vínculos</Link>
+        <Link className="btn" to={`/graph?focus=${encodeURIComponent(d.id)}`}><Network size={15} /> Ver no grafo</Link>
+      </>}
     >
       <ErrorBox error={error} />
       <div className="grid g-main">

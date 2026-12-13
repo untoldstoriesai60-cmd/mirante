@@ -28,6 +28,39 @@ async function handle<T>(r: Response): Promise<T> {
   return r.json() as Promise<T>;
 }
 
+/** Pedido de checkpoint (HTTP 428): dados com controle sensível exigem finalidade e base legal registradas. */
+export interface CheckpointRequest {
+  checkpoint: string;
+  label: string;
+  message: string;
+  purposes: Record<string, string>;
+  legal_bases: Record<string, string>;
+}
+
+let checkpointHandler: ((req: CheckpointRequest) => Promise<boolean>) | undefined;
+
+/** A interface registra aqui o diálogo que pede a finalidade. Sem ele, o 428 volta como erro comum. */
+export function onCheckpointRequired(handler?: (req: CheckpointRequest) => Promise<boolean>) {
+  checkpointHandler = handler;
+}
+
+async function send<T>(make: () => Promise<Response>): Promise<T> {
+  const r = await make();
+  if (r.status === 428 && checkpointHandler) {
+    let detail: unknown;
+    try {
+      detail = (await r.clone().json()).detail;
+    } catch {
+      /* corpo não-JSON */
+    }
+    if (detail && typeof detail === "object" && "checkpoint" in detail &&
+        await checkpointHandler(detail as CheckpointRequest)) {
+      return handle<T>(await make());
+    }
+  }
+  return handle<T>(r);
+}
+
 export const api = {
   get: async <T,>(path: string, params?: Record<string, string | number | boolean | undefined>) => {
     const qs = params
@@ -38,15 +71,15 @@ export const api = {
             .map(([k, v]) => [k, String(v)]),
         ).toString()
       : "";
-    return handle<T>(await fetch(`/api${path}${qs}`, { headers: await headers(false) }));
+    return send<T>(async () => fetch(`/api${path}${qs}`, { headers: await headers(false) }));
   },
   post: async <T,>(path: string, body?: unknown) =>
-    handle<T>(await fetch(`/api${path}`, { method: "POST", headers: await headers(), body: JSON.stringify(body ?? {}) })),
+    send<T>(async () => fetch(`/api${path}`, { method: "POST", headers: await headers(), body: JSON.stringify(body ?? {}) })),
   put: async <T,>(path: string, body?: unknown) =>
-    handle<T>(await fetch(`/api${path}`, { method: "PUT", headers: await headers(), body: JSON.stringify(body ?? {}) })),
+    send<T>(async () => fetch(`/api${path}`, { method: "PUT", headers: await headers(), body: JSON.stringify(body ?? {}) })),
   patch: async <T,>(path: string, body?: unknown) =>
-    handle<T>(await fetch(`/api${path}`, { method: "PATCH", headers: await headers(), body: JSON.stringify(body ?? {}) })),
-  del: async <T,>(path: string) => handle<T>(await fetch(`/api${path}`, { method: "DELETE", headers: await headers(false) })),
+    send<T>(async () => fetch(`/api${path}`, { method: "PATCH", headers: await headers(), body: JSON.stringify(body ?? {}) })),
+  del: async <T,>(path: string) => send<T>(async () => fetch(`/api${path}`, { method: "DELETE", headers: await headers(false) })),
 
   /** POST com resposta Server-Sent Events (usado pelo Copiloto). */
   stream: async (path: string, body: unknown, onEvent: (event: string, data: unknown) => void, signal?: AbortSignal) => {

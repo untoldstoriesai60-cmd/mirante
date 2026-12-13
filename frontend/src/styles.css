@@ -73,7 +73,7 @@ label.inline { flex-direction: row; align-items: center; gap: 6px; color: var(--
 .spread { justify-content: space-between; }
 .stack { display: flex; flex-direction: column; gap: 12px; }
 .grid { display: grid; gap: 16px; }
-.grid > *, .row > input, .card-head > * { min-width: 0; }
+.grid > *, .row > input, .row > label, .card-head > * { min-width: 0; }
 input, select { max-width: 100%; }
 .editor-grid { grid-template-columns: 260px minmax(0, 1fr); }
 .scenario-grid { grid-template-columns: 300px minmax(0, 1fr); }
@@ -314,3 +314,31 @@ iframe.embed { width: 100%; height: calc(100vh - 220px); border: 1px solid var(-
   .card-head { flex-wrap: wrap; }
   .flow-block { padding: 12px; }
 }
+
+/* ---------- checkpoint de finalidade (LGPD) ---------- */
+.checkpoint-dialog { width: min(560px, 95vw); border: 1px solid var(--border); border-radius: var(--radius); padding: 0; }
+.checkpoint-dialog::backdrop { background: #1f1f1f99; }
+.checkpoint-dialog form { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+.checkpoint-dialog h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; }
+.checkpoint-dialog p { margin: 0; }
+
+/* ---------- busca de objetos e investigação ---------- */
+.entity-picker { position: relative; min-width: 0; }
+.entity-picker-list { position: absolute; z-index: 20; left: 0; right: 0; top: 100%; margin-top: 2px; background: var(--panel);
+  border: 1px solid var(--border); border-radius: var(--radius); max-height: 320px; overflow-y: auto; box-shadow: 0 6px 18px #0002; }
+.entity-picker-list button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 8px 10px;
+  border: 0; border-bottom: 1px solid var(--border); background: none; text-align: left; cursor: pointer; font: inherit; color: var(--text); }
+.entity-picker-list button:hover { background: var(--panel-2); }
+.flag { border-left: 3px solid var(--status-warn); padding: 8px 10px; background: var(--panel-2); border-radius: var(--radius); }
+.flag.alta { border-left-color: var(--danger); }
+.flag.baixa { border-left-color: var(--control); }
+.graph-box { height: 460px; background: #171717; border-radius: var(--radius); }
+.around-groups { display: flex; flex-direction: column; gap: 4px; }
+.around-groups button { display: flex; justify-content: space-between; gap: 8px; padding: 6px 8px; border: 1px solid var(--border);
+  border-radius: var(--radius); background: var(--panel); cursor: pointer; font: inherit; color: var(--text); text-align: left; }
+.around-groups button:hover { border-color: var(--accent); }
+.compare { display: grid; grid-template-columns: max-content minmax(0, 1fr) minmax(0, 1fr); gap: 4px 12px; font-size: 13px; }
+.compare .diff { background: #fff4d6; }
+.compare > .head { font-weight: 600; }
+@media print { .sidebar, .topbar, .no-print { display: none !important; } .content { overflow: visible; } }
+.field { display: flex; flex-direction: column; gap: 5px; }

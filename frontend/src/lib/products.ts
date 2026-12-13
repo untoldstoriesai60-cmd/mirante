@@ -1,7 +1,7 @@
 import {
   ReceiptText, TestTubes, ClipboardList, PackageOpen, ListChecks, MapPinned, Boxes, AppWindow, BellRing, Building2, FileSearch, Activity, BarChart3, Bot, BrainCircuit, ChartNoAxesGantt, CircleCheckBig, Compass, Cpu, Database,
   FlaskConical, Globe, Globe2, Landmark, LayoutDashboard, LibraryBig, Network, PanelsTopLeft, Search,
-  Shapes, ShieldCheck, MessagesSquare, Split, Workflow, Radar, type LucideIcon,
+  Shapes, ShieldCheck, MessagesSquare, Split, Workflow, Radar, GitMerge, HardDrive, Cable, Zap, Lock, ScanSearch, type LucideIcon,
 } from "lucide-react";
 
 export interface Product {
@@ -23,6 +23,7 @@ export const products: Product[] = [
       { path: "/geo/3d", name: "Globo 3D", icon: Globe },
       { path: "/atlas/linha-do-tempo", name: "Linha do tempo", icon: ChartNoAxesGantt },
       { path: "/atlas/cadastros", name: "Empresas e ativos", icon: Building2 },
+      { path: "/atlas/investigacao", name: "Investigação", icon: ScanSearch },
       { path: "/graph", name: "Grafo de relações", icon: Network, aliases: ["/entity"] },
       { path: "/scenarios", name: "Cenários", icon: FlaskConical },
       { path: "/search", name: "Busca universal", icon: Search },
@@ -31,6 +32,10 @@ export const products: Product[] = [
     description: "Fontes de dados, contratos, planos de ação e fluxos de aprovação.",
     items: [
       { path: "/nucleo", name: "Catálogo de dados", icon: Database, aliases: ["/data"] },
+      { path: "/nucleo/lake", name: "Lake e transformações", icon: HardDrive },
+      { path: "/nucleo/fontes", name: "Fontes conectadas", icon: Cable },
+      { path: "/nucleo/resolucao", name: "Resolução de entidades", icon: GitMerge },
+      { path: "/nucleo/tipos-de-acao", name: "Tipos de ação", icon: Zap },
       { path: "/nucleo/continuidade", name: "Ontologia de continuidade", icon: Network },
       { path: "/nucleo/operacoes", name: "Centro de operações", icon: Activity },
       { path: "/nucleo/acoes", name: "Plano de ação", icon: ListChecks },
@@ -60,6 +65,7 @@ export const products: Product[] = [
     items: [
       { path: "/infra", name: "Monitoramento", icon: Activity },
       { path: "/governance", name: "Governança", icon: ShieldCheck },
+      { path: "/infra/privacidade", name: "Privacidade e acesso", icon: Lock },
     ] },
   { id: "defesa", name: "Defesa", category: "Prontidão e continuidade", icon: ShieldCheck,
     description: "Quadro operacional em tempo real, continuidade de serviços, exercícios de crise e passagem de turno.",

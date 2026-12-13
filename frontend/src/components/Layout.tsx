@@ -7,6 +7,7 @@ import { useAsync } from "../lib/hooks";
 import { activeItem, products, type Product } from "../lib/products";
 import type { Status } from "../lib/types";
 import { ErrorBox } from "./ui";
+import CheckpointDialog from "./CheckpointDialog";
 
 const roleNames: Record<string, string> = { admin: "Administrador", analyst: "Analista", viewer: "Leitor" };
 const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
@@ -194,6 +195,7 @@ export default function Layout() {
           <ErrorBox error={me.error} />
           <Outlet context={me.data?.roles ?? []} />
         </main>
+        <CheckpointDialog />
       </div>
     </div>
   );

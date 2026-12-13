@@ -35,6 +35,12 @@ const Analytics = lazy(() => import("./pages/Analytics"));
 const ScenarioLab = lazy(() => import("./pages/ScenarioLab"));
 const Governance = lazy(() => import("./pages/Governance"));
 const Cop = lazy(() => import("./pages/Cop"));
+const Investigation = lazy(() => import("./pages/Investigation"));
+const Resolution = lazy(() => import("./pages/Resolution"));
+const Lake = lazy(() => import("./pages/Lake"));
+const Sources = lazy(() => import("./pages/Sources"));
+const ActionTypes = lazy(() => import("./pages/ActionTypes"));
+const Privacy = lazy(() => import("./pages/Privacy"));
 
 function Start() {
   const { search, hash } = useLocation();
@@ -57,6 +63,12 @@ export default function App() {
             <Route path="ia/relatorios" element={<Continuity view="report" />} />
             <Route path="defesa/sala" element={<Situation />} />
             <Route path="defesa/cop" element={<Cop />} />
+            <Route path="atlas/investigacao" element={<Investigation />} />
+            <Route path="nucleo/resolucao" element={<Resolution />} />
+            <Route path="nucleo/lake" element={<Lake />} />
+            <Route path="nucleo/fontes" element={<Sources />} />
+            <Route path="nucleo/tipos-de-acao" element={<ActionTypes />} />
+            <Route path="infra/privacidade" element={<Privacy />} />
             <Route path="defesa/turnos" element={<Situation history />} />
             <Route path="defesa" element={<Defense />} />
             <Route path="defesa/rodadas" element={<Defense history />} />
