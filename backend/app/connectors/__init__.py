@@ -1,7 +1,7 @@
 """Catálogo de conectores do Data Hub."""
 
 from ..config import get_settings
-from . import compras, investigacao, pncp, publicos, sectors
+from . import compras, investigacao, pncp, publicos, sectors, tempo_real
 from .base import Connector, ConnectorInfo
 from .brasil import aneel_usinas, bcb_sgs, ibge_municipios, ibge_populacao, inpe_queimadas
 from .globais import gdelt_noticias, nasa_eonet, open_meteo, osm_aeroportos, usgs_terremotos, worldbank
@@ -178,7 +178,7 @@ _reg(ConnectorInfo(
     "sancoes", "CGU — CEIS e CNEP", "Controladoria-Geral da União",
     "Empresas e pessoas impedidas de contratar (CEIS) e punidas pela Lei Anticorrupção (CNEP), com vigência.",
     "https://portaldatransparencia.gov.br/sancoes", "Dados abertos (CGU)", "compras",
-    status="ready" if get_settings().transparencia_api_key else "requires_key",
+    status="ready" if get_settings().transparencia_api_key.get_secret_value() else "requires_key",
     params={"cadastro": "ceis ou cnep", "cnpj": "CNPJ do sancionado (opcional)", "paginas": "1–50",
             "dataset": "Ou: dataset do lake com o CSV de download"}, schedule_hint="semanal"), investigacao.sancoes)
 _reg(ConnectorInfo(
@@ -187,6 +187,39 @@ _reg(ConnectorInfo(
     "https://dadosabertos.tse.jus.br", "Dados abertos (TSE)", "compras",
     params={"tipo": "candidatos ou receitas", "dataset": "Dataset do lake", "uf": "UF (opcional)"},
     schedule_hint="por eleição"), investigacao.tse)
+
+_reg(ConnectorInfo(
+    "opensky_estados", "OpenSky — Tráfego aéreo ao vivo", "OpenSky Network",
+    "Posições ADS-B e Mode S de aeronaves sobre o Brasil (ou bbox), com código transponder.",
+    "https://openskynetwork.github.io/opensky-api/rest.html", "Uso não comercial e pesquisa (OpenSky)", "tempo_real",
+    params={"bbox": "oeste,sul,leste,norte (padrão: Brasil)"}, schedule_hint="a cada 1 minuto"),
+    tempo_real.opensky_estados)
+_reg(ConnectorInfo(
+    "aisstream", "AISStream — Navios ao vivo", "AISStream.io",
+    "Posições e dados estáticos AIS na costa brasileira por alguns segundos de escuta.",
+    "https://aisstream.io/documentation", "Chave gratuita (AISStream)", "tempo_real",
+    status="ready" if get_settings().aisstream_key.get_secret_value() else "requires_key",
+    params={"segundos": "Tempo de escuta (5–120)", "bbox": "oeste,sul,leste,norte"}, schedule_hint="a cada 5 minutos"),
+    tempo_real.aisstream)
+_reg(ConnectorInfo(
+    "celestrak_satelites", "CelesTrak — Órbitas de satélites", "CelesTrak",
+    "Elementos orbitais (GP/OMM) de Amazonia-1, CBERS, SGDC, Landsat, Sentinel, Terra, Aqua, VIIRS e ISS.",
+    "https://celestrak.org/NORAD/documentation/gp-data-formats.php", "Dados públicos (CelesTrak)", "tempo_real",
+    params={"catnr": "Números NORAD separados por vírgula (opcional)"}, schedule_hint="a cada 6 horas"),
+    tempo_real.celestrak_satelites)
+_reg(ConnectorInfo(
+    "deter", "INPE — Alertas DETER", "INPE / TerraBrasilis",
+    "Alertas de desmatamento e degradação com polígono, cruzados com terras indígenas, UCs e áreas monitoradas.",
+    "https://terrabrasilis.dpi.inpe.br", "Dados abertos (INPE)", "ambiente",
+    params={"bioma": "amazonia ou cerrado", "dias": "1–60 (padrão 7)", "uf": "UF (opcional)"},
+    schedule_hint="diário"), tempo_real.deter)
+_reg(ConnectorInfo(
+    "camadas_referencia", "Terras indígenas e unidades de conservação", "FUNAI e CNUC via TerraBrasilis",
+    "Polígonos oficiais para cruzamento com alertas, focos, trilhas e rotas.",
+    "https://terrabrasilis.dpi.inpe.br", "Dados abertos", "ambiente",
+    params={"camada": "terras_indigenas ou unidades_conservacao",
+            "regiao": "amazonia_legal, cerrado, mata_atlantica, caatinga, pantanal ou pampa"},
+    schedule_hint="mensal"), tempo_real.camadas_referencia)
 
 # Fontes catalogadas para próximas versões (contribuições são bem-vindas — veja docs/conectores.md)
 for key, name, provider, desc, url, lic, cat, status in [

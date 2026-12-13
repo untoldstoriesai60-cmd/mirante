@@ -144,7 +144,7 @@ def sancoes(ctx: IngestContext, params: dict[str, Any]) -> dict[str, Any]:
             linked += bool(out and out["sancionado"])
         return {"cadastro": cadastro, "origem": f"lake:{dataset}", "sancoes": count, "vinculadas": linked}
     key = get_settings().transparencia_api_key
-    if key is None or not key.get_secret_value():
+    if not key.get_secret_value():
         raise ValueError("Configure MIRANTE_TRANSPARENCIA_API_KEY ou carregue o arquivo de download no lake.")
     headers = {"chave-api-dados": key.get_secret_value(), "Accept": "application/json"}
     query: dict[str, Any] = {}

@@ -67,6 +67,12 @@ class Settings(BaseSettings):
     transparencia_api_key: SecretStr = SecretStr("")
     aisstream_key: SecretStr = SecretStr("")
     firms_map_key: SecretStr = SecretStr("")
+    opensky_client_id: str = ""
+    opensky_client_secret: SecretStr = SecretStr("")
+    # Quadro operacional: coletas ao vivo enfileiradas pelo worker (0 desliga) e retenção das trilhas.
+    cop_refresh_seconds: int = 0
+    cop_live_connectors: list[str] = ["opensky_estados"]
+    cop_keep_days: int = 7
 
 
 @lru_cache

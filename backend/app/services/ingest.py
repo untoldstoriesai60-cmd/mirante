@@ -184,7 +184,7 @@ def worker(enabled: bool):
     stop = threading.Event()
 
     def consume():
-        from . import sources
+        from . import cop_jobs, sources
         from .operations import resume_ready
         from .watch import sweep
 
@@ -195,6 +195,10 @@ def worker(enabled: bool):
                 resume_ready()
             except Exception:
                 log.exception("Falha na retomada dos pipelines")
+            try:
+                cop_jobs.step()
+            except Exception:
+                log.exception("Falha nas tarefas do quadro operacional")
             if time.monotonic() >= next_sources:
                 next_sources = time.monotonic() + 60
                 try:
