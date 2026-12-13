@@ -1,7 +1,7 @@
 import {
   ReceiptText, TestTubes, ClipboardList, PackageOpen, ListChecks, MapPinned, Boxes, AppWindow, BellRing, Building2, FileSearch, Activity, BarChart3, Bot, BrainCircuit, ChartNoAxesGantt, CircleCheckBig, Compass, Cpu, Database,
   FlaskConical, Globe, Globe2, Landmark, LayoutDashboard, LibraryBig, Network, PanelsTopLeft, Search,
-  Shapes, ShieldCheck, MessagesSquare, Split, Workflow, type LucideIcon,
+  Shapes, ShieldCheck, Waves, MessagesSquare, Split, Workflow, type LucideIcon,
 } from "lucide-react";
 
 export interface Product {
@@ -19,6 +19,7 @@ export const products: Product[] = [
     items: [
       { path: "/atlas", name: "Visão nacional", icon: LayoutDashboard, aliases: ["/cases"] },
       { path: "/atlas/municipios", name: "Atlas municipal", icon: MapPinned },
+      { path: "/atlas/monitor-ambiental", name: "Monitor ambiental", icon: Waves },
       { path: "/geo", name: "Mapa de eventos", icon: Globe2 },
       { path: "/geo/3d", name: "Globo 3D", icon: Globe },
       { path: "/atlas/linha-do-tempo", name: "Linha do tempo", icon: ChartNoAxesGantt },

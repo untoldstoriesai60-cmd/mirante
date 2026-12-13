@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { LOCAL_MAPS } from "./lib/auth";
 import Layout from "./components/Layout";
 import { Loading } from "./components/ui";
 
@@ -8,6 +9,7 @@ const Research = lazy(() => import("./pages/Research"));
 const Situation = lazy(() => import("./pages/Situation"));
 const Defense = lazy(() => import("./pages/Defense"));
 const Municipal = lazy(() => import("./pages/Municipal"));
+const Coastal = lazy(() => import("./pages/Coastal"));
 const Plans = lazy(() => import("./pages/Plans"));
 const Center = lazy(() => import("./pages/Center"));
 const Solutions = lazy(() => import("./pages/Solutions"));
@@ -49,6 +51,7 @@ export default function App() {
           <Route element={<Layout />}>
             <Route index element={<Start />} />
             <Route path="atlas/municipios" element={<Municipal />} />
+            <Route path="atlas/monitor-ambiental" element={<Coastal start={!LOCAL_MAPS} />} />
             <Route path="atlas" element={<CommandCenter />} />
             <Route path="atlas/linha-do-tempo" element={<Timeline />} />
             <Route path="defesa/prontidao" element={<Continuity view="board" />} />

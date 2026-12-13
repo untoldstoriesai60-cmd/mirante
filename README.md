@@ -34,6 +34,8 @@ Veja o [guia dos cinco produtos e a pesquisa de funcionalidades](docs/produtos.m
 
 **Experimente sem instalar.** Abra o [Atlas municipal de saúde](https://mirante-gilt.vercel.app/atlas/). Compare os municípios brasileiros com suas regiões em um mapa interativo. Baixe um recorte para repetir a análise no Mirante local, conferir entradas, saídas e mudanças nas contagens e atribuir a revisão a um responsável. O [guia de metodologia](docs/municipios.md) cobre as fontes, limitações e o fluxo de trabalho.
 
+**Monitor ambiental.** Em Atlas → Monitor ambiental, confira a atualização das boias do PNBOIA e REMObs, o tempo em três cidades brasileiras e as séries de nível do mar da NOAA no Caribe e na Flórida. [Fontes e instruções para gerar o HTML independente](docs/monitor-ambiental.md).
+
 **Brasil em 3D.** Em Atlas → Globo 3D, explore as 22 edições da série de estimativas do IBGE de 2001 a 2026. Escolha uma UF, reproduza a linha do tempo e baixe a série. [Ver demonstração](https://mirante-gilt.vercel.app/assets/video/atlas-populacao.mp4) · [Fontes e limites](docs/produtos.md#população-no-globo-3d).
 
 **Prontidão institucional.** [Veja cinco telas do Mirante](https://mirante-gilt.vercel.app/defesa/prontidao/) e consulte o [guia de coordenação](docs/prontidao.md). Defesa, Núcleo e IA usam o mesmo registro de medições, comentários, relatórios e pareceres por projeto. Há modos separados de acompanhamento de unidades e de exercícios com instrutor.

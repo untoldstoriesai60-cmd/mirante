@@ -790,6 +790,55 @@ def exercise_research(page):
     expect(page.get_by_label("Título da ação")).to_have_value("Revisar pesquisa de preços · CATMAT 461889")
 
 
+def exercise_coastal(page: Page):
+    """Dados fixos somente no teste. Nenhuma chamada externa no modo local."""
+    calls = []
+    failure = False
+    headers = {"Access-Control-Allow-Origin": "*"}
+
+    def feed(route):
+        url = route.request.url
+        calls.append(url)
+        assert "authorization" not in route.request.headers
+        if "api-boias." in url:
+            data = [{"id": 1, "name": "Estação teste", "project": "Teste", "mode": "FUNDEADA",
+                     "local": "SP", "last_date_time": "2024-10-10T12:00:00Z"}]
+        elif "iastate.edu" in url:
+            if failure:
+                route.fulfill(status=503, headers=headers)
+                return
+            data = {"network": "BR__ASOS", "id": "SBKP",
+                    "last_ob": {"utc_valid": "2024-10-10T12:00:00Z", "airtemp[F]": 77}}
+        elif "product=predictions" in url:
+            data = {"predictions": [{"t": "2024-10-10 12:00", "v": "0.3"}]}
+        else:
+            data = {"metadata": {"id": "9755371"}, "data": [{"t": "2024-10-10 12:00", "v": "0.4", "q": "p"}]}
+        route.fulfill(json=data, headers=headers)
+
+    for domain in ("api-boias.remobs.com.br", "api.tidesandcurrents.noaa.gov", "mesonet.agron.iastate.edu"):
+        page.route(f"https://{domain}/**", feed)
+    page.goto("/atlas/monitor-ambiental")
+    expect(page.get_by_text("As consultas externas estão pausadas", exact=False)).to_be_visible()
+    assert not calls
+    page.get_by_role("button", name="Atualizar", exact=True).click()
+    expect(page.get_by_text("+10,0 cm")).to_be_visible()
+    expect(page.get_by_text("25,0 °C", exact=True)).to_be_visible()
+    page.get_by_role("button", name="Conferir Estação teste").click()
+    page.get_by_label("Nota de conferência").fill("Verificar com a fonte")
+    page.get_by_role("button", name="Registrar", exact=True).click()
+    with page.expect_download() as exported:
+        page.get_by_role("button", name="CSV da rede").click()
+    assert "Verificar com a fonte" in exported.value.path().read_text()
+    failure = True
+    page.get_by_role("button", name="Atualizar", exact=True).click()
+    expect(page.locator(".co-weather").get_by_text("HTTP 503", exact=False)).to_be_visible()
+    expect(page.get_by_text("25,0 °C", exact=True)).to_be_visible()
+    page.get_by_label("Estação meteorológica", exact=True).select_option("SBFL")
+    expect(page.get_by_text("25,0 °C", exact=True)).not_to_be_visible()
+    expect(page.get_by_text("Sem observações disponíveis.")).to_be_visible()
+    assert page.locator("main").evaluate("e => e.scrollWidth <= e.clientWidth")
+
+
 def main():
     with TemporaryDirectory() as tmp, socket.socket() as sock:
         os.environ.update(
@@ -832,6 +881,7 @@ def main():
                 exercise_center(page)
                 exercise_municipal(page)
                 exercise_research(page)
+                exercise_coastal(page)
                 assert not errors, errors
                 browser.close()
             print("Fluxos do Mirante validados no Chromium.")
