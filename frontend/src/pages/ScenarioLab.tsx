@@ -281,6 +281,7 @@ export default function ScenarioLab() {
 
   return (
     <Page title="Cenários" subtitle="Simulação de cenários macroeconômicos, logísticos e ambientais com premissas explícitas e reprodutíveis.">
+      <Link to="/atlas/distribuicao">Simular a interrupção de um centro de distribuição no RS →</Link>
       <ErrorBox error={saved.error ?? previous.error} />
       <div className="tabs">
         {(Object.keys(labels) as Kind[]).map((key) => (

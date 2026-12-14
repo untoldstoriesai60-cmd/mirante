@@ -389,6 +389,18 @@ class ObservationRequest(Base):
     __mapper_args__ = {"version_id_col": version}
 
 
+class DistributionReview(Base):
+    """Escolha humana no exercício, sem efeito sobre encomendas ou estoque reais."""
+
+    __tablename__ = "distribution_reviews"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    created_by: Mapped[str] = mapped_column(String(120), index=True)
+    plan: Mapped[str] = mapped_column(String(20))
+    reason: Mapped[str] = mapped_column(String(700))
+    snapshot: Mapped[dict] = mapped_column(JSON)
+
+
 class ObservationBrief(Base):
     """Cenas verificadas para passagem de plantão. As notas não alteram as evidências."""
 
@@ -408,7 +420,7 @@ class ObservationBrief(Base):
 
 
 __all__ = [
-    "ObservationBrief",
+    "ObservationBrief", "DistributionReview",
     "Marking", "MarkingGrant", "Checkpoint", "PersonalDataAccess", "RetentionPolicy", "Identifier",
     "ResolutionCandidate", "Dataset", "DatasetTransaction", "Transform", "ColumnLineage", "ObjectBinding",
     "LinkBinding", "ActionType", "ActionLog", "Source", "AreaOfInterest", "Track", "TrackPoint", "CopAlert",

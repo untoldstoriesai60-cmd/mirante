@@ -867,6 +867,39 @@ def exercise_observation(page: Page):
         expect(page.locator(".obs-studio[open]")).to_have_count(0)
 
 
+def exercise_distribution(page: Page):
+    def button(name):
+        return page.get_by_role("button", name=name, exact=True)
+
+    page.goto("/atlas/distribuicao")
+    expect(page.locator(".dc-summary")).to_contain_text("440 pendentes")
+    button("Perguntar").click()
+    expect(page.locator(".dc-answer")).to_contain_text("193")
+    page.get_by_title("Voltar às perguntas").click()
+    button("E se o apoio de Caxias ficar indisponível?").click()
+    expect(page.locator(".dc-answer")).to_contain_text("Regras locais")
+    button("Simular sem Caxias").click()
+    expect(page.locator(".dc-summary")).to_contain_text("2.240 pendentes")
+    button("Registrar escolha").click()
+    page.locator("dialog textarea").fill("Validar acesso e estoque no apoio")
+    button("Confirmar registro").click()
+    expect(page.locator(".dc-receipt")).to_contain_text("Validar acesso")
+    button("Restaurar exemplo").click()
+    button("Histórico").click()
+    page.get_by_role("dialog").get_by_role("button", name=re.compile("Apoio de Santa Cruz")).click()
+    expect(page.locator(".dc-receipt")).to_contain_text("Validar acesso")
+    button("Restaurar exemplo").click()
+    button("Testar atrasos").click()
+    page.locator(".dc-matrix tbody tr").nth(1).get_by_role("button").nth(1).click()
+    expect(page.locator(".dc-summary")).to_contain_text("880 pendentes")
+    button("+0 h").click()
+    expect(page.get_by_label("Hora da simulação")).to_have_value("0")
+    page.get_by_label("Caxias do Sul", exact=True).uncheck()
+    expect(button("Registrar escolha")).to_be_disabled()
+    button("Recalcular cenário").click()
+    expect(page.locator(".dc-summary")).to_contain_text("2.560 pendentes")
+
+
 def main():
     with TemporaryDirectory() as tmp, socket.socket() as sock:
         os.environ.update(
@@ -909,6 +942,7 @@ def main():
                 exercise_solutions(page)
                 exercise_center(page)
                 exercise_municipal(page)
+                exercise_distribution(page)
                 exercise_research(page)
                 exercise_observation(page)
                 exercise_health(page)

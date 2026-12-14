@@ -1,5 +1,7 @@
 # Cenários e premissas dos modelos
 
+Veja também o [exercício de continuidade logística no RS](continuidade-logistica.md), com histórico por usuário e consulta local opcional.
+
 Os três simuladores são **didáticos e transparentes**: servem para explorar sensibilidades e fazer perguntas do tipo "e se…?", não para produzir previsões oficiais. Todas as premissas estão em `backend/app/services/scenarios.py` e são devolvidas na resposta da API (`premissas`), para que cada resultado seja reprodutível.
 
 Em **Cenários salvos**, use **Abrir cenário** para ver os parâmetros e o resultado armazenado sem executar novamente. A opção **Voltar ao simulador** abre o formulário para uma nova execução. Os cenários são globais na instância do Mirante.

@@ -32,6 +32,7 @@ from .api import (
     studio,
     workspaces,
 )
+from .api.distribution import router as distribution_router
 from .auth import AuditMiddleware
 from .config import get_settings
 from .db import SessionLocal, init_db
@@ -94,6 +95,7 @@ def create_app() -> FastAPI:
     app.include_router(workspaces.router)
     app.include_router(governance.router)
     app.include_router(investigation.router)
+    app.include_router(distribution_router)
     app.include_router(data.router)
     app.include_router(cop.router)
     app.include_router(hospital.router)

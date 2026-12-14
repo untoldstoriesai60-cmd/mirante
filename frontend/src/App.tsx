@@ -32,6 +32,7 @@ const Ontology = lazy(() => import("./pages/Ontology"));
 const EntityPage = lazy(() => import("./pages/EntityPage"));
 const Operations = lazy(() => import("./pages/Operations"));
 const Analytics = lazy(() => import("./pages/Analytics"));
+const Distribution = lazy(() => import("./pages/Distribution"));
 const ScenarioLab = lazy(() => import("./pages/ScenarioLab"));
 const Governance = lazy(() => import("./pages/Governance"));
 const Cop = lazy(() => import("./pages/Cop"));
@@ -116,6 +117,7 @@ export default function App() {
             <Route path="workflows" element={<Operations />} />
             <Route path="dashboards" element={<Operations dashboards />} />
             <Route path="analytics" element={<Analytics />} />
+            <Route path="atlas/distribuicao" element={<Distribution />} />
             <Route path="scenarios" element={<ScenarioLab />} />
             <Route path="governance" element={<Governance />} />
             <Route path="*" element={<div className="page"><h1>Página não encontrada</h1><a href="/">Voltar aos produtos</a></div>} />

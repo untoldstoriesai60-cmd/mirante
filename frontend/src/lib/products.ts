@@ -27,6 +27,7 @@ export const products: Product[] = [
       { path: "/atlas/investigacao", name: "Investigação", icon: ScanSearch },
       { path: "/graph", name: "Grafo de relações", icon: Network, aliases: ["/entity"] },
       { path: "/scenarios", name: "Cenários", icon: FlaskConical },
+      { path: "/atlas/distribuicao", name: "Continuidade logística", icon: PackageOpen },
       { path: "/search", name: "Busca universal", icon: Search },
     ] },
   { id: "nucleo", name: "Núcleo", category: "Dados e operações", icon: LibraryBig,
