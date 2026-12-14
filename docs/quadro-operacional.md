@@ -8,7 +8,7 @@ O módulo faz parte das edições `completa` e `defesa` e só pode ser ligado em
 
 ## Tela
 
-- **Barra de ferramentas:** Selecionar, Área, Rota, Medir, Seguir, Capturar e Atualizar.
+- **Barra de ferramentas:** Selecionar, Área, Rota, Medir, Seguir, 2D ou 3D, Plantão, Capturar e Atualizar.
 - **Painel esquerdo:**
   - **Camadas:** liga e desliga as camadas.
   - **Buscar:** encontra trilhas e áreas por indicativo, nome, MMSI, ICAO24 ou nome da área.
@@ -135,6 +135,30 @@ O catálogo STAC do INPE reúne Sentinel-1 e 2, CBERS-4 e 4A, Amazônia-1 e Land
 - Após medir, **Ver no globo** exibe uma prévia da classificação. A medição usa a grade original de 20 m. A classe água inclui rios e lagos permanentes e não permite concluir, por si só, que houve inundação.
 - **Para revisão** indica que a cena passou pela triagem. Um bloco com máscara disponível aguarda a medição. Nas demais cenas ópticas, a triagem usa o percentual do bloco quando disponível. Sem geometria ou informação de nuvem, a qualidade fica pendente. O radar dispensa o critério de nuvem e ainda requer cobertura suficiente e interpretação humana.
 
+### Conferir duas imagens
+
+Em **Seleção**, escolha a pergunta ambiental e use **Buscar cenas → Comparar imagens**. A opção aparece para analistas quando há capturas Sentinel-2 L2A com classificação e cobertura da área. O painel mantém a pesquisa e o enquadramento ao alternar entre Seleção e Coleta. Trocar de área abre uma nova consulta. Recarregar a página descarta a pesquisa avulsa.
+
+1. Escolha uma data. **Cor natural** mostra a prévia do produto TCI do INPE. **Classes SCL** mostra a classificação da superfície. As duas prévias usam os limites da área. O norte fica acima. Partes transparentes indicam o exterior da área ou falta de dados.
+2. Em **Cortina**, arraste o separador verde ou use as setas esquerda e direita com o separador em foco. A roda ou os botões de zoom ampliam as duas vistas. Arraste para mover as imagens juntas. A ampliação preserva o nível de detalhe da prévia.
+3. Use **Fixar referência** e escolha outra data na lista ou na linha do tempo. Compare cores ou classes. Se faltar o TCI, a comparação continua com as classes disponíveis. **Soltar referência** volta à comparação de uma captura com sua classificação.
+4. **Ver no mapa** mostra a cena atual sobre a cidade e ajusta o relógio ao instante da captura. **Ao vivo** retoma o relógio do mapa. A aquisição permanece identificada como **Arquivo**. Consulte a hora da busca e os identificadores em **Fonte e integridade**.
+5. A linha branca de **Medir** é uma régua. Clique nos pontos e mova o ponteiro para ler a distância acumulada e o rumo do último trecho. **Esc** limpa a medição.
+
+A cor natural usa bandas com resolução original de 10 m. O servidor solicita intervalos de bytes do GeoTIFF oficial do INPE, com limite de 48 blocos de 256 KiB por leitura. A prévia de 512 × 512 é reprojetada e recortada para visualização. A medição de nuvens continua a usar os pixels originais da classificação a 20 m. Esses produtos não permitem reconhecer veículos individuais.
+
+### Passagem de plantão
+
+Escreva a conclusão e a verificação pendente, confira o destino e use **Guardar ficha**. Com uma referência e outra cena selecionada, as duas são guardadas. O servidor consulta as fontes novamente e compara a revisão da área, o SHA-256 da máscara original e, quando houver, o SHA-256 da prévia em cor. Divergências exigem nova medição.
+
+Uma área vinculada a um projeto só admite fichas nesse projeto. Para uma área avulsa, escolha sua conta ou um projeto onde tenha permissão de edição. A ficha preserva a pergunta, a geometria, os critérios, os identificadores de catálogo, as datas, as medições e as prévias. O acesso depende do projeto ou da conta e das marcações da área atual e da ficha. Com autenticação desligada, todas as sessões usam a conta local.
+
+**Plantão** mostra as 50 fichas mais recentes disponíveis para a conta. O link de uma ficha exige o mesmo acesso. Reabrir usa a cópia guardada, inclusive se o catálogo mudar. Se a área for editada, a ficha avisa e conserva a versão de origem. Analistas autorizados podem acrescentar notas com autor e hora. Em caso de edição concorrente, use **Atualizar fichas** antes de reenviar. Essas fichas são independentes dos pedidos de coleta e das ocorrências de usinas.
+
+### Vídeo no dispositivo
+
+Em **Plantão → Vídeo local**, **Usar câmera local** solicita permissão ao navegador em HTTPS ou localhost. A câmera fornece somente vídeo. **Encerrar**, sair da aba ou fechar o painel interrompe o fluxo. **Abrir arquivo** reproduz uma gravação compatível com o navegador. Durante a revisão de trânsito, **Marcar veículo** registra manualmente o instante. Clique na marcação para rever o quadro ou desfaça a última. A câmera e o arquivo permanecem no dispositivo. A troca de fonte ou a saída da aba limpa as marcações e encerra a sessão. O vídeo e a contagem ficam separados do mapa e das fichas.
+
 ### Exemplo histórico do Guaíba
 
 Use um polígono retangular entre as longitudes −51,30 e −51,10 e as latitudes −30,10 e −29,90. Escolha **Áreas alagadas e cheias**, termine a busca em **15/05/2024** e compare os blocos de 08/05. No catálogo consultado em 13/12/2026, o bloco 22JDM cobria toda a área e tinha 72,34% de nuvens no bloco e 4,71% no recorte. O bloco 22JDN cobria apenas 8,82%. Reprocessamentos do catálogo podem mudar esses valores.
@@ -145,7 +169,7 @@ Fontes e atribuição. [INPE, Brazil Data Cube](https://data.inpe.br/bdc/stac-sp
 
 Registre o pedido e abra a aba **Coleta**. O servidor confere os pedidos planejados a cada 3 horas por padrão. **Conferir catálogo** antecipa a consulta. A janela começa no planejamento mais recente. O servidor verifica publicações tardias por até 48 horas depois do fim da janela, mantendo o intervalo original das aquisições. **Replanejar** inicia nova janela e preserva as entregas anteriores. Imagens de outra origem entram como entrega manual.
 
-Nas entregas do pedido, o Mirante guarda o resultado de **Medir nuvens** e registra a análise no histórico. No acervo avulso, a medição vale só para a pesquisa aberta. A chegada de uma cena não muda mais o estado do pedido. O analista revisa as evidências, escreve uma conclusão e usa **Marcar atendido**. Para cancelar também é preciso justificar. Pedidos antigos mantêm o estado anterior.
+Nas entregas do pedido, o Mirante guarda o resultado de **Medir nuvens** e registra a análise no histórico. No acervo avulso, use **Guardar ficha** para preservar uma medição além da pesquisa aberta. A chegada de uma cena não muda mais o estado do pedido. O analista revisa as evidências, escreve uma conclusão e usa **Marcar atendido**. Para cancelar também é preciso justificar. Pedidos antigos mantêm o estado anterior.
 
 ### Privacidade das consultas
 

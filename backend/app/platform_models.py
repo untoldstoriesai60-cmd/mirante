@@ -389,7 +389,26 @@ class ObservationRequest(Base):
     __mapper_args__ = {"version_id_col": version}
 
 
+class ObservationBrief(Base):
+    """Cenas verificadas para passagem de plantão. As notas não alteram as evidências."""
+
+    __tablename__ = "observation_briefs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    area_id: Mapped[int] = mapped_column(ForeignKey("areas_of_interest.id"), index=True)
+    project_id: Mapped[int | None] = mapped_column(ForeignKey("projects.id"), index=True)
+    created_by: Mapped[str] = mapped_column(String(120))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    area_name: Mapped[str] = mapped_column(String(160))
+    question: Mapped[str] = mapped_column(String(24))
+    markings: Mapped[list[str]] = mapped_column(JSON)
+    snapshot: Mapped[dict] = mapped_column(JSON)
+    notes: Mapped[list] = mapped_column(JSON)
+    version: Mapped[int] = mapped_column(default=1)
+    __mapper_args__ = {"version_id_col": version}
+
+
 __all__ = [
+    "ObservationBrief",
     "Marking", "MarkingGrant", "Checkpoint", "PersonalDataAccess", "RetentionPolicy", "Identifier",
     "ResolutionCandidate", "Dataset", "DatasetTransaction", "Transform", "ColumnLineage", "ObjectBinding",
     "LinkBinding", "ActionType", "ActionLog", "Source", "AreaOfInterest", "Track", "TrackPoint", "CopAlert",

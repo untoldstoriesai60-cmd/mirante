@@ -17,7 +17,7 @@ from ..connectors import CONNECTORS
 from ..db import SessionLocal, get_db
 from ..models import Event, IngestionRun
 from ..platform_models import AreaOfInterest, CopAlert, ObservationRequest, Route, Track
-from ..services import coleta, cop, environment, exercise, geo, orbits, security
+from ..services import coleta, cop, environment, exercise, geo, observation_briefs, orbits, security
 
 router = APIRouter(prefix="/api/cop", tags=["quadro operacional"])
 
@@ -468,6 +468,8 @@ class SceneIn(BaseModel):
 
 
 class MeasureIn(SceneIn):
+    com_cor: bool = False
+    revisao: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     area_id: int
     cobertura_min: float = Field(90, ge=0, le=100)
     nuvens_max: float = Field(60, ge=0, le=100)
@@ -475,7 +477,10 @@ class MeasureIn(SceneIn):
 
 @router.post("/observacao/medir")
 def measure_scene(body: MeasureIn, db: Session = Depends(get_db), user: User = Depends(require("analyst"))):
-    return coleta.measure_scene(_aoi(db, user, body.area_id), body.item_id, body.cobertura_min, body.nuvens_max)
+    area = _aoi(db, user, body.area_id)
+    if body.revisao and body.revisao != cop.area_revision(area):
+        raise HTTPException(409, "A área mudou. Atualize a consulta antes de comparar.")
+    return coleta.measure_scene(area, body.item_id, body.cobertura_min, body.nuvens_max, body.com_cor)
 
 
 @router.post("/pedidos/{req_id}/medir")
@@ -601,3 +606,45 @@ def alert_counts(db: Session = Depends(get_db), user: User = Depends(current_use
         if ok(a.markings):
             out[a.severity] = out.get(a.severity, 0) + 1
     return out
+
+
+# --------------------------------------------------------------------------- passagem de plantão
+class BriefScene(SceneIn):
+    cor_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class BriefIn(BaseModel):
+    area_id: int
+    revisao: str = Field(pattern=r"^[0-9a-f]{64}$")
+    projeto: int | None = None
+    pergunta: Literal["desmatamento", "fogo", "alagamento", "mudanca"]
+    cobertura_min: float = Field(90, ge=0, le=100)
+    nuvens_max: float = Field(60, ge=0, le=100)
+    cenas: list[BriefScene] = Field(min_length=1, max_length=2)
+    nota: str = Field(min_length=5, max_length=1500)
+
+
+class BriefNote(BaseModel):
+    nota: str = Field(min_length=5, max_length=1500)
+    versao: int = Field(ge=1)
+
+
+@router.post("/plantao", status_code=201)
+def save_brief(body: BriefIn, db: Session = Depends(get_db), user: User = Depends(require("analyst"))):
+    return observation_briefs.save(db, user, _aoi(db, user, body.area_id), body.model_dump())
+
+
+@router.get("/plantao")
+def list_briefs(db: Session = Depends(get_db), user: User = Depends(require("viewer"))):
+    return observation_briefs.recent(db, user)
+
+
+@router.get("/plantao/{key}")
+def get_brief(key: int, db: Session = Depends(get_db), user: User = Depends(require("viewer"))):
+    return observation_briefs.detail(db, user, key)
+
+
+@router.post("/plantao/{key}/notas")
+def add_brief_note(key: int, body: BriefNote, db: Session = Depends(get_db), user: User = Depends(require("analyst"))):
+    return observation_briefs.detail(db, user, key, body.nota, body.versao)

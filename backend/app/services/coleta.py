@@ -188,7 +188,7 @@ def _scene(item: dict, aoi: AreaOfInterest, minimum: float, maximum: float, scl:
         "data": props.get("datetime"), "nuvens": quality.percent(props.get("eo:cloud_cover")),
         "cobertura": coverage, "recorte": overlap,
         "tem_scl": collection == quality.SENTINEL and bool(assets.get("SCL")) and quality.supports_scl(),
-        "scl": scl,
+        "scl": scl, "consultada_em": cop.iso(cop.now()),
         "miniatura": thumb if thumb and thumb.startswith("https://") else None,
         "link": link if link and link.startswith("https://") else None, "fonte": "INPE STAC",
     }
@@ -243,9 +243,9 @@ def search_scenes(aoi: AreaOfInterest, collections: list[str], since: datetime, 
             "colecoes": collections}
 
 
-def measure_scene(aoi: AreaOfInterest, item_id: str, minimum: float, maximum: float) -> dict:
+def measure_scene(aoi: AreaOfInterest, item_id: str, minimum: float, maximum: float, with_rgb: bool = False) -> dict:
     with _client() as client:
-        item, scl = quality.local_scene(item_id, aoi.geometry, client)
+        item, scl = quality.local_scene(item_id, aoi.geometry, client, with_rgb)
     return _scene(item, aoi, minimum, maximum, scl)
 
 

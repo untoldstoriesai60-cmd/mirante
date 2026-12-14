@@ -11,6 +11,7 @@ import { Header, Kv, Marks } from "./CopBits";
 import { CollectionTab, ObservationPlanner, RequestView } from "./CopObservation";
 
 export interface CopCtx {
+  setStudioOpen: (open: boolean) => void;
   tracks: Map<string, Track>;
   tracksVer: number;
   sats: Satellite[];
@@ -371,14 +372,17 @@ export function RightPanel({ ctx, tab, setTab, onClose }: {
         { key: "rotas", label: "Rotas", icon: <RouteIcon size={14} /> },
         { key: "coleta", label: "Coleta", icon: <SatIcon size={14} /> },
       ]} />
-      <div className="cop-body">
-        {tab === "selecao" && (ctx.pending?.tool === "area" ? <NewArea ctx={ctx} points={ctx.pending.points} />
+      {/* Conservar consulta, câmera e recorte ao consultar outra aba. */}
+      <div className="cop-body" style={{ display: tab === "selecao" ? undefined : "none" }}>
+        {ctx.pending?.tool === "area" ? <NewArea ctx={ctx} points={ctx.pending.points} />
           : ctx.pending?.tool === "route" ? <NewRoute ctx={ctx} points={ctx.pending.points} />
-            : <SelectionView ctx={ctx} />)}
+            : <SelectionView ctx={ctx} />}
+      </div>
+      {tab !== "selecao" && <div className="cop-body">
         {tab === "alertas" && <AlertsTab ctx={ctx} />}
         {tab === "rotas" && <RoutesTab ctx={ctx} />}
         {tab === "coleta" && <CollectionTab ctx={ctx} />}
-      </div>
+      </div>}
     </>
   );
 }
@@ -576,7 +580,7 @@ function AreaView({ ctx, id, close }: { ctx: CopCtx; id: number; close: ReactNod
           )}
         </>
       )}
-      {a.kind !== "referencia" && <ObservationPlanner key={a.id} ctx={ctx} area={a} />}
+      {a.kind !== "referencia" && <ObservationPlanner key={a.id + a.revision} ctx={ctx} area={a} />}
       <h4>Quando um satélite passa aqui</h4>
       <div className="cop-row" style={{ flexWrap: "nowrap" }}>
         <select value={sat ?? ""} onChange={(e) => setSat(Number(e.target.value) || undefined)} aria-label="Satélite">

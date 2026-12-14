@@ -812,6 +812,61 @@ def exercise_research(page):
     expect(page.get_by_label("Título da ação")).to_have_value("Revisar pesquisa de preços · CATMAT 461889")
 
 
+def exercise_observation(page: Page):
+    """Reutiliza os pequenos GeoTIFFs de teste. Nenhuma imagem sai para a internet."""
+    from test_scene_quality import AREA, BASE, ITEM, TCI, _rgb, _setup_color, feature
+
+    def button(name):
+        return page.get_by_role("button", name=name, exact=True)
+
+    with respx.mock:
+        _setup_color().mock(side_effect=_rgb)
+        scene = feature()
+        scene["assets"]["TCI"] = {"href": TCI}
+        respx.post(BASE + "/search").respond(json={"features": [scene]})
+        page.set_viewport_size({"width": 1440, "height": 960})
+        name = "Guaíba no plantão"
+        area = page.request.post("/api/cop/areas", data={"name": name, "kind": "aoi", "geometry": AREA})
+        assert area.ok
+        page.goto("/defesa/cop")
+        page.get_by_title("Buscar", exact=True).click()
+        page.get_by_label("Buscar no mapa").fill(name)
+        page.get_by_role("button", name=name).click()
+        page.get_by_label("Pergunta", exact=True).select_option("alagamento")
+        page.get_by_label("Fim do acervo em UTC").fill("2024-05-15")
+        button("Buscar cenas").click()
+        page.get_by_label("Filtrar cenas").select_option("scl")
+        for tab in ["Coleta", "Seleção"]:
+            page.locator(".cop-right").get_by_title(tab, exact=True).click()
+        expect(page.get_by_label("Pergunta", exact=True)).to_have_value("alagamento")
+        expect(page.get_by_label("Fim do acervo em UTC")).to_have_value("2024-05-15")
+        expect(page.get_by_label("Filtrar cenas")).to_have_value("scl")
+        button("Comparar imagens").click()
+        expect(page.locator(".obs-pane img")).to_have_count(2, timeout=20000)
+        button("Cortina").click()
+        bar = page.get_by_role("slider", name="Posição da cortina")
+        initial = int(bar.get_attribute("aria-valuenow"))
+        bar.press("ArrowRight")
+        assert int(bar.get_attribute("aria-valuenow")) > initial
+        button("Ver no mapa").click()
+        expect(page.locator(".cop-clock")).to_contain_text("08/05/2024")
+        expect(page.locator(".cop-scene-legend")).to_contain_text("Arquivo")
+        button("Comparar imagens").click()
+        page.get_by_label("Nota de plantão").fill("Conferir com série histórica.")
+        button("Guardar ficha").click()
+        expect(page.locator(".obs-note")).to_contain_text("Conferir", timeout=20000)
+        expect(page.locator(".obs-stage:visible")).to_contain_text("08/05/2024")
+        assert ITEM in page.locator(".obs-side").last.text_content()
+        button("Vídeo local").click()
+        button("Usar câmera local").click()
+        expect(page.locator(".obs-on")).to_be_visible()
+        track = page.locator("video").evaluate_handle("v => v.srcObject.getVideoTracks()[0]")
+        button("Comparar").click()
+        assert track.evaluate("track => track.readyState") == "ended"
+        page.keyboard.press("Escape")
+        expect(page.locator(".obs-studio[open]")).to_have_count(0)
+
+
 def main():
     with TemporaryDirectory() as tmp, socket.socket() as sock:
         os.environ.update(
@@ -834,7 +889,8 @@ def main():
             batch, params = seed_runs()
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(executable_path=shutil.which("chromium"),
-                                             args=["--enable-unsafe-swiftshader"])
+                                             args=["--enable-unsafe-swiftshader", "--use-fake-device-for-media-stream",
+                                                   "--use-fake-ui-for-media-stream"])
                 page = browser.new_page(base_url=base, viewport={"width": 1440, "height": 960},
                                         timezone_id="America/Sao_Paulo")
                 errors = []
@@ -854,6 +910,7 @@ def main():
                 exercise_center(page)
                 exercise_municipal(page)
                 exercise_research(page)
+                exercise_observation(page)
                 exercise_health(page)
                 assert not errors, errors
                 browser.close()

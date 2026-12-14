@@ -42,6 +42,8 @@ export interface Satellite {
 }
 
 export interface Area {
+  revision: string;
+  project_id: number | null;
   id: number;
   name: string;
   kind: "aoi" | "geocerca" | "exclusao" | "referencia";
@@ -148,9 +150,9 @@ export interface Scene {
   id: string; colecao: string | null; satelite: string; sensor?: string; tipo?: string; resolucao_m?: number | null;
   data: string; nuvens: number | null; util: boolean; miniatura: string | null; link: string | null; fonte: string;
   cobertura?: number | null; recorte?: Area["geometry"] | null; tem_scl?: boolean;
-  scl?: { previa_png: string; pixels: number; pixels_nuvens: number; nuvens: number; sombra: number; dados_pct: number; sha256: string } | null;
+  scl?: { rgb?: { png: string; sha256: string }; rgb_error?: string; previa_png: string; pixels: number; pixels_nuvens: number; nuvens: number; sombra: number; dados_pct: number; sha256: string } | null;
   triagem?: "revisar" | "incerta" | "nuvens" | "parcial"; motivo?: string;
-  nota?: string; registrada_em?: string; por?: string;
+  consultada_em?: string; nota?: string; registrada_em?: string; por?: string;
 }
 
 export interface SceneOverlay {
@@ -230,8 +232,8 @@ export const cop = {
   scenes: (area_id: number, pergunta: ObsQuestion, dias = 15, nuvens_max = 60, cobertura_min = 90, ate?: string) =>
     api.get<{ cenas: Scene[]; encontradas: number; parcial: boolean }>("/cop/observacao/cenas",
       { area_id, pergunta, dias, nuvens_max, cobertura_min, ate }),
-  measureScene: (area_id: number, item_id: string, cobertura_min: number, nuvens_max: number) =>
-    api.post<Scene>("/cop/observacao/medir", { area_id, item_id, cobertura_min, nuvens_max }),
+  measureScene: (area_id: number, item_id: string, cobertura_min: number, nuvens_max: number, com_cor = false, revisao?: string) =>
+    api.post<Scene>("/cop/observacao/medir", { area_id, item_id, cobertura_min, nuvens_max, com_cor, revisao }),
   measureDelivery: (id: number, item_id: string) =>
     api.post<ObsRequest>(`/cop/pedidos/${id}/medir`, { item_id }),
   requests: (status?: string) => api.get<ObsRequest[]>("/cop/pedidos", { status }),

@@ -175,3 +175,9 @@
     background: var(--c-panel); border: 1px solid var(--c-border); padding: 10px 12px;
   }
 }
+
+.cop-right.closed > .cop-tabs, .cop-right.closed > .cop-body { display: none; }
+.cop-scene-legend button { pointer-events: auto; color: #73e4d4; }
+.cop-scene-legend button[aria-pressed=true] { background: #5eead4; color: #091d1a; }
+.cop-osm-credit { position: absolute; left: 50%; transform: translateX(-50%); bottom: 89px; background: #0b0d10cb; padding: 2px 6px; font-size: 10px; color: #fff; z-index: 2; }
+@media (max-width: 760px) { .cop-osm-credit { bottom: 134px; } }

@@ -6,6 +6,7 @@ import {
   EVENT_LABEL, OBS_STATUS, SENSOR_LABEL, cop, fmtTime, sceneTime,
 } from "../lib/cop";
 import { Header, Kv, Marks } from "./CopBits";
+import { ObservationStudio } from "./ObservationStudio";
 import type { CopCtx } from "./CopPanels";
 
 const QUESTIONS: Record<ObsQuestion, string> = {
@@ -41,6 +42,8 @@ export function ObservationPlanner({ ctx, area }: { ctx: CopCtx; area: Area }) {
   const [scenes, setScenes] = useState<Awaited<ReturnType<typeof cop.scenes>>>();
   const [busy, setBusy] = useState<string>();
   const [error, setError] = useState<string>();
+  const [compare, setCompare] = useState(false);
+  const [mappedKey, setMappedKey] = useState("");
   const [priority, setPriority] = useState("rotina");
   const [cloud, setCloud] = useState(60);
   const [coverage, setCoverage] = useState(90);
@@ -88,6 +91,7 @@ export function ObservationPlanner({ ctx, area }: { ctx: CopCtx; area: Area }) {
           <input type="date" aria-label="Fim do acervo em UTC" value={until} disabled={!!busy} style={{ flex: 1, minWidth: 0 }}
             max={new Date().toISOString().slice(0, 10)} onChange={(e) => { setUntil(e.target.value); setScenes(undefined); }} />
           <button className="btn btn-sm" disabled={!!busy} onClick={() => run("acervo", async () => {
+            setMappedKey("");
             setScenes(undefined);
             setScenes(await cop.scenes(area.id, question, 15, cloud, coverage, until || undefined));
           })}>{busy === "acervo" ? "Buscando…" : "Buscar cenas"}</button>
@@ -97,8 +101,22 @@ export function ObservationPlanner({ ctx, area }: { ctx: CopCtx; area: Area }) {
       {scenes && <>
         <h4>Acervo · {scenes.encontradas} cena(s)</h4>
         {scenes.parcial && <span className="small">Resultado parcial. Refine o período ou a área.</span>}
-        <SceneList scenes={scenes.cenas} ctx={ctx} area={area} busy={!!busy} measure={(scene) => run("medir", async () => {
-          const result = await cop.measureScene(area.id, scene.id, coverage, cloud);
+        {ctx.canAnalyze && question !== "embarcacoes" && scenes.cenas.some(available) && <>
+          <button className="btn btn-primary" disabled={!!busy} onClick={() => setCompare(true)}>Comparar imagens</button>
+          <ObservationStudio open={compare} setStudioOpen={ctx.setStudioOpen} close={() => setCompare(false)}
+            query={{ area, question, coverage, cloud, mapped: scenes.cenas.find((s) => sceneKey(s) === mappedKey),
+              scenes: scenes.cenas.filter(available),
+              onMeasure: (scene) => setScenes((prev) => prev && ({ ...prev,
+                cenas: prev.cenas.map((s) => sceneKey(s) === sceneKey(scene) ? scene : s) })),
+              onMap: (scene) => {
+                setMappedKey(sceneKey(scene));
+                ctx.seek(Date.parse(scene.data));
+                ctx.flyToBox(area.bbox);
+                setCompare(false);
+              } }} />
+        </>}
+        <SceneList scenes={scenes.cenas} ctx={ctx} area={area} busy={!!busy} projection={{ key: mappedKey, set: setMappedKey }} measure={(scene) => run("medir", async () => {
+          const result = await cop.measureScene(area.id, scene.id, coverage, cloud, false, area.revision);
           setScenes({ ...scenes, cenas: scenes.cenas.map((s) => s === scene ? result : s) });
         })} />
       </>}
@@ -197,25 +215,30 @@ function PlanView({ ctx, plan }: { ctx: CopCtx; plan: ObsPlan }) {
 const pct = (n?: number | null) => n == null ? "—" : n.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "%";
 const sceneKey = (s: Scene) => JSON.stringify([s.colecao, s.id]);
 
-function SceneList({ scenes, area, ctx, busy, measure }: {
+const available = (scene: Scene) => scene.tem_scl && (scene.cobertura ?? 0) > 0 && !!scene.data;
+
+function SceneList({ scenes, area, ctx, busy, measure, projection }: {
+  projection?: { key: string; set: (key: string) => void };
   scenes: Scene[]; area?: Area; ctx: CopCtx; busy: boolean; measure: (scene: Scene) => Promise<void>;
 }) {
   const [limit, setLimit] = useState(8);
   const [filter, setFilter] = useState("todas");
   const [measuring, setMeasuring] = useState("");
-  const [selected, setSelected] = useState("");
+  const [localKey, setLocalKey] = useState("");
+  const selected = projection?.key ?? localKey;
+  const setSelected = projection?.set ?? setLocalKey;
   const { showCoverage } = ctx;
 
   const candidates = scenes.filter((s) => s.triagem === "revisar");
   const classified = scenes.filter((s) => s.tem_scl);
   const list = filter === "revisar" ? candidates : filter === "scl" ? classified : scenes;
-  const mapped = list.find((s) => sceneKey(s) === selected);
+  const mapped = scenes.find((s) => sceneKey(s) === selected);
   const bbox = area?.bbox;
   const footprint = mapped?.recorte ?? (mapped?.cobertura === 100 ? area?.geometry : undefined);
   useEffect(() => {
     if (mapped && bbox && footprint) showCoverage({ bbox, geometry: footprint, scene: mapped, dismiss: () => setSelected("") });
     return () => showCoverage();
-  }, [mapped, bbox, footprint, showCoverage]);
+  }, [mapped, bbox, footprint, showCoverage, setSelected]);
 
   if (!scenes.length) return <span className="muted small">Nenhuma cena.</span>;
   return (

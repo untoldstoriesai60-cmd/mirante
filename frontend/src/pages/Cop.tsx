@@ -3,7 +3,7 @@ import type * as CesiumNS from "cesium";
 import "cesium/Build/Cesium/Widgets/widgets.css";
 import {
   Bell, Camera, ChevronLeft, ChevronRight, Crosshair, Globe, Layers, Map as MapIcon, MousePointer2, Pause, Pentagon,
-  Play, RefreshCw, Route as RouteIcon, Ruler,
+  Play, RefreshCw, Route as RouteIcon, Ruler, PanelsTopLeft,
 } from "lucide-react";
 import { LOCAL_MAPS } from "../lib/auth";
 import { useCanAnalyze } from "../lib/hooks";
@@ -13,6 +13,7 @@ import {
   layerOf, liveStream, pathKm, sceneTime, trackLabel,
 } from "../lib/cop";
 import { type CopCtx, LeftPanel, RightPanel } from "./CopPanels";
+import { ObservationStudio } from "./ObservationStudio";
 import "./cop.css";
 
 type Cesium = typeof CesiumNS;
@@ -114,6 +115,12 @@ export default function Cop() {
   const ufs = useRef<CesiumNS.GeoJsonDataSource>(undefined);
   const baseLayer = useRef<CesiumNS.ImageryLayer>(undefined);
   const [ready, setReady] = useState(false);
+  const [studioOpen, setStudioOpen] = useState(false);
+  const [briefKey, setBriefKey] = useState(() => Number(new URLSearchParams(location.search).get("ficha")) || 0);
+  const [handover, setHandover] = useState(briefKey > 0);
+  useEffect(() => {
+    if (ready && V.current) V.current.useDefaultRenderLoop = !studioOpen;
+  }, [ready, studioOpen]);
   const [error, setError] = useState<string>();
   const [notice, setNotice] = useState<string>();
 
@@ -139,6 +146,8 @@ export default function Cop() {
   const [draft, setDraft] = useState<LonLat[]>([]);
   const [pending, setPending] = useState<Draft>(null);
   const [coverage, showCoverage] = useState<SceneOverlay>();
+  const [photo, setPhoto] = useState(true);
+  const natural = photo && !!coverage?.scene.scl?.rgb;
   const [selection, setSelection] = useState<Selection>(null);
   const [follow, setFollow] = useState(false);
   const [is2D, setIs2D] = useState(false);
@@ -220,7 +229,7 @@ export default function Cop() {
           positions: new Cs.CallbackProperty(() => {
             const pts = draftPts();
             if (toolRef.current === "area" && pts.length > 2) pts.push(pts[0]);
-            return pts.map(([lo, la]) => Cs.Cartesian3.fromDegrees(lo, la));
+            return pts.map(([lo, la]) => Cs.Cartesian3.fromDegrees(lo, la, toolRef.current === "measure" ? 15 : 0));
           }, false),
           width: 2, material: Cs.Color.WHITE, arcType: Cs.ArcType.GEODESIC,
         },
@@ -413,12 +422,12 @@ export default function Cop() {
     return () => clearInterval(id);
   }, [live, playing, speed]);
 
-  const goLive = useCallback(() => { setPlaying(false); setLive(true); setT(Date.now()); }, []);
+  const goLive = useCallback(() => { setAnchor(Date.now()); setPlaying(false); setLive(true); setT(Date.now()); }, []);
   // Leva a linha do tempo a um instante, inclusive futuro (posição prevista dos satélites numa passagem).
   const seek = useCallback((ms: number) => {
     setPlaying(false);
     setLive(false);
-    setAnchor(Math.max(Date.now(), ms + 1_800_000));
+    setAnchor(ms + 1_800_000);
     setT(ms);
   }, []);
   const goHistory = useCallback(() => {
@@ -557,7 +566,7 @@ export default function Cop() {
       addPolygon(Cs, src, `area|${a.id}`, a.geometry, color, selected ? 0.3 : a.kind === "referencia" ? 0.08 : 0.15, a.name);
     }
     if (coverage) {
-      const preview = coverage.scene.scl?.previa_png;
+      const preview = natural ? coverage.scene.scl?.rgb?.png : coverage.scene.scl?.previa_png;
       addPolygon(Cs, src, "cobertura|cena", coverage.geometry, "#2dd4bf", preview ? 0.04 : 0.64, "Cobertura da cena");
       if (preview) {
         src.entities.add({
@@ -570,7 +579,7 @@ export default function Cop() {
       }
     }
     src.entities.resumeEvents();
-  }, [ready, areas, layers, selection, coverage]);
+  }, [ready, areas, layers, selection, coverage, natural]);
 
   useEffect(() => {
     const Cs = C.current, src = ds.current.rotas;
@@ -759,6 +768,7 @@ export default function Cop() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector(".obs-studio[open]")) return;
       const target = e.target as HTMLElement;
       if (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable || e.metaKey || e.ctrlKey) return;
       const k = e.key.toLowerCase();
@@ -803,7 +813,7 @@ export default function Cop() {
     select: "",
     area: "Clique para marcar vértices. Duplo clique ou Enter fecha a área; botão direito desfaz; Esc cancela.",
     route: "Clique para marcar os pontos da rota. Duplo clique ou Enter conclui; botão direito desfaz; Esc cancela.",
-    measure: "Clique para medir. Esc limpa a medição.",
+    measure: "A linha branca mede a distância entre os pontos clicados. Esc limpa a medição.",
   };
   const start = anchor - windowH * 3_600_000;
 
@@ -817,12 +827,21 @@ export default function Cop() {
     setNotice, plannedAt,
     reload: { areas: loadAreas, routes: loadRoutes, alerts: loadAlerts, state: loadState, events: loadEvents },
     startRoute: () => setTool("route"),
-    setAlerts, seek,
+    setAlerts, seek, setStudioOpen,
   };
 
   return (
     <div className="cop">
       <div className="cop-globe" ref={el} />
+      {handover && <ObservationStudio open setStudioOpen={setStudioOpen} briefKey={briefKey} close={() => {
+        setHandover(false);
+        if (briefKey) {
+          setBriefKey(0);
+          const url = new URL(location.href);
+          url.searchParams.delete("ficha");
+          window.history.replaceState(window.history.state, "", url);
+        }
+      }} />}
       <div className={`cop-banner ${exercise ? "exercise" : ""}`} role="status">
         <span>{markings.length ? markings.join(" · ") : "Ostensivo"}</span>
         {exercise && <span>· Exercício em curso: há dados simulados em tela ·</span>}
@@ -836,6 +855,7 @@ export default function Cop() {
         <span className="cop-sep" />
         <ToolButton icon={<Crosshair size={15} />} label="Seguir" k="F" on={follow} onClick={() => setFollow((x) => !x)} disabled={!selection} />
         <ToolButton icon={is2D ? <Globe size={15} /> : <MapIcon size={15} />} label={is2D ? "3D" : "2D"} onClick={toggle2D} />
+        <ToolButton icon={<PanelsTopLeft size={15} />} label="Plantão" onClick={() => setHandover(true)} />
         <ToolButton icon={<Camera size={15} />} label="Capturar" onClick={capture} />
         <ToolButton icon={<RefreshCw size={15} />} label="Atualizar" onClick={refresh} />
       </div>
@@ -844,10 +864,20 @@ export default function Cop() {
       {error && <div className="cop-hint" style={{ background: "#7f1d1d" }}>{error}</div>}
       {coverage && !error && tool === "select" && (
         <div className="cop-hint cop-scene-legend">
-          <strong>{coverage.scene.satelite} · {sceneTime(coverage.scene.data)}</strong>
+          <strong>Arquivo · {coverage.scene.satelite} · {sceneTime(coverage.scene.data)}</strong>
+          <small>{coverage.scene.fonte}{coverage.scene.consultada_em && " · consulta em " + sceneTime(coverage.scene.consultada_em)}</small>
+          {coverage.scene.data && <button className="linkish" onClick={() => seek(Date.parse(coverage.scene.data))}>
+            Sincronizar mapa com a captura
+          </button>}
           {coverage.scene.scl ? <>
+            {coverage.scene.scl.rgb && <div className="cop-row">
+              <button className="btn btn-sm" aria-pressed={natural} onClick={() => setPhoto(true)}>Cor natural</button>
+              <button className="btn btn-sm" aria-pressed={!natural} onClick={() => setPhoto(false)}>Classes SCL</button>
+              <button className="btn btn-sm" onClick={coverage.dismiss}>Ocultar recorte</button>
+            </div>}
+            {natural ? <small>Foto limitada à área selecionada · Sentinel-2 · cor original a 10 m</small> : <>
             <div><span>Água</span><span>Vegetação</span><span>Sem vegetação</span><span>Nuvem</span><span>Sombra</span></div>
-            <small>Classificação SCL · Água inclui rios e lagos permanentes</small>
+            <small>Classificação da área · Água inclui rios e lagos permanentes</small></>}
             <small>Contains modified Copernicus Sentinel data {coverage.scene.data.slice(0, 4)}</small>
           </> : <span>Em verde, a cobertura geométrica na área</span>}
         </div>
@@ -862,15 +892,14 @@ export default function Cop() {
         )}
       </aside>
 
-      {coverage && !leftOpen && (
+      {coverage && rightTab === "selecao" && !leftOpen && (
         <button className="cop-tool cop-scenes-return" onClick={coverage.dismiss}>
           <ChevronLeft size={15} /> Voltar às cenas
         </button>
       )}
-      <aside className={`cop-right ${rightOpen ? "" : "closed"}${coverage ? " preview" : ""}`} aria-label="Seleção, alertas e rotas">
-        {rightOpen ? (
-          <RightPanel ctx={ctx} tab={rightTab} setTab={setRightTab} onClose={() => setRightOpen(false)} />
-        ) : (
+      <aside className={`cop-right ${rightOpen ? "" : "closed"}${coverage && rightTab === "selecao" && rightOpen ? " preview" : ""}`} aria-label="Seleção, alertas e rotas">
+        <RightPanel ctx={ctx} tab={rightTab} setTab={setRightTab} onClose={() => setRightOpen(false)} />
+        {!rightOpen && (
           <button className="cop-tool" onClick={() => setRightOpen(true)} title="Abrir painel de alertas">
             <ChevronLeft size={14} /> <Bell size={15} /> {openAlerts > 0 && <span className="cop-mark">{openAlerts}</span>}
           </button>
@@ -879,15 +908,17 @@ export default function Cop() {
 
       {measure && (
         <div className="cop-measure">
-          {measure.total.toFixed(1)} km · {(measure.total / 1.852).toFixed(1)} NM
+          Régua · {measure.total.toFixed(1)} km · {(measure.total / 1.852).toFixed(1)} NM
           {measure.leg != null && <> · rumo {measure.leg.toFixed(0)}°</>}
         </div>
       )}
 
+      {base === "mapa" && !LOCAL_MAPS && <a className="cop-osm-credit" href="https://www.openstreetmap.org/copyright"
+        target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>}
       <div className="cop-timeline">
         <div className="cop-clock">
           {fmtTime(t, false)}
-          <small>{new Date(t).toLocaleDateString("pt-BR")} · {live ? "ao vivo" : t > Date.now() + 60_000 ? "previsão de órbitas" : "histórico"}</small>
+          <small>{new Date(t).toLocaleDateString("pt-BR")} · {live ? "mapa ao vivo" : t > Date.now() + 60_000 ? "previsão de órbitas" : "histórico"}</small>
         </div>
         <div className="cop-row">
           <button className={`cop-live btn btn-sm ${live ? "" : "off"}`} onClick={goLive} title="Ver o mais recente (L)">
@@ -912,7 +943,7 @@ export default function Cop() {
               <button key={s.v} className={`btn btn-sm ${speed === s.v ? "btn-primary" : ""}`} onClick={() => setSpeed(s.v)}>{s.label}</button>
             ))}
           </div>
-          <select value={windowH} onChange={(e) => { setWindowH(Number(e.target.value)); setAnchor(Date.now()); }}
+          <select value={windowH} onChange={(e) => { setWindowH(Number(e.target.value)); setAnchor(live ? Date.now() : t + 1_800_000); }}
             aria-label="Janela da linha do tempo" style={{ width: "auto" }}>
             {WINDOWS.map((w) => <option key={w} value={w}>{w < 48 ? `${w} h` : `${w / 24} dias`}</option>)}
           </select>

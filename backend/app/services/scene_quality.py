@@ -22,6 +22,7 @@ from shapely.errors import GEOSException
 from shapely.geometry import MultiPolygon, mapping, shape
 
 from ..config import get_settings
+from . import scene_rgb
 
 SENTINEL = "S2_L2A-1"
 MAX_BYTES = 16 * 1024 * 1024
@@ -155,7 +156,7 @@ def supports_scl() -> bool:
     return get_settings().stac_url.rstrip("/") == "https://data.inpe.br/bdc/stac/v1"
 
 
-def local_scene(item_id: str, area: dict, client: httpx.Client) -> tuple[dict, dict]:
+def local_scene(item_id: str, area: dict, client: httpx.Client, with_rgb: bool = False) -> tuple[dict, dict]:
     base = get_settings().stac_url.rstrip("/")
     if not supports_scl():
         raise HTTPException(409, "A medição SCL só está disponível no catálogo oficial do INPE.")
@@ -167,7 +168,13 @@ def local_scene(item_id: str, area: dict, client: httpx.Client) -> tuple[dict, d
         item = response.json()
         if item["id"] != item_id or item["collection"] != SENTINEL:
             raise ValueError("Cena divergente.")
-        return item, read_scl(item["assets"]["SCL"], area, client)
+        scl = read_scl(item["assets"]["SCL"], area, client)
+        if with_rgb:
+            try:
+                scl["rgb"] = scene_rgb.preview(item["assets"]["TCI"], area, client)
+            except (httpx.HTTPError, RasterioError, GEOSException, KeyError, TypeError, ValueError, OSError):
+                scl["rgb_error"] = "Cor natural indisponível. A classificação SCL continua disponível."
+        return item, scl
     except (httpx.HTTPError, RasterioError, GEOSException, KeyError, AttributeError, TypeError, ValueError, ZeroDivisionError) as exc:
         raise HTTPException(502, "Não foi possível medir a máscara SCL. Confira a cobertura e tente novamente.") from exc
     finally:

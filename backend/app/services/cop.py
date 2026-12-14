@@ -10,6 +10,8 @@ civil, à logística e ao monitoramento ambiental e de fronteira. Não há funç
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 from collections import defaultdict
 from datetime import UTC, datetime, timedelta
@@ -391,8 +393,13 @@ def changes(db: Session, user: User, since: datetime) -> dict[str, Any]:
 
 
 # --------------------------------------------------------------------------- áreas
+def area_revision(a: AreaOfInterest) -> str:
+    values = [a.geometry, a.name, a.project_id, sorted(a.markings or [])]
+    return hashlib.sha256(json.dumps(values, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
 def aoi_dict(a: AreaOfInterest) -> dict[str, Any]:
-    return {"id": a.id, "project_id": a.project_id, "name": a.name, "kind": a.kind, "geometry": a.geometry,
+    return {"id": a.id, "revision": area_revision(a), "project_id": a.project_id, "name": a.name, "kind": a.kind, "geometry": a.geometry,
             "bbox": a.bbox, "rules": a.rules, "markings": a.markings, "active": a.active, "created_by": a.created_by,
             "created_at": iso(a.created_at), "area_km2": round(geo.area_km2(a.geometry), 2)}
 
