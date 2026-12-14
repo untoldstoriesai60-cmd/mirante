@@ -2,7 +2,7 @@ import {
   ReceiptText, TestTubes, ClipboardList, PackageOpen, ListChecks, MapPinned, Boxes, AppWindow, BellRing, Building2, FileSearch, Activity, BarChart3, Bot, BrainCircuit, ChartNoAxesGantt, CircleCheckBig, Compass, Cpu, Database,
   FlaskConical, Globe, Globe2, Landmark, LayoutDashboard, LibraryBig, Network, PanelsTopLeft, Search,
   Shapes, ShieldCheck, MessagesSquare, Split, Workflow, Radar, GitMerge, HardDrive, Cable, Zap, Lock, ScanSearch,
-  HeartPulse, BedDouble, Scale, Unplug, Tent, ArrowRightLeft, DoorOpen, Scissors, CalendarClock, Hospital, type LucideIcon,
+  HeartPulse, Telescope, Route, BedDouble, Scale, Unplug, Tent, ArrowRightLeft, DoorOpen, Scissors, CalendarClock, Hospital, type LucideIcon,
 } from "lucide-react";
 
 export interface Product {
@@ -35,6 +35,8 @@ export const products: Product[] = [
       { path: "/nucleo", name: "Catálogo de dados", icon: Database, aliases: ["/data"] },
       { path: "/nucleo/lake", name: "Lake e transformações", icon: HardDrive },
       { path: "/nucleo/fontes", name: "Fontes conectadas", icon: Cable },
+      { path: "/nucleo/explorador", name: "Explorador de objetos", icon: Telescope },
+      { path: "/nucleo/processos", name: "Mineração de processos", icon: Route },
       { path: "/nucleo/resolucao", name: "Resolução de entidades", icon: GitMerge },
       { path: "/nucleo/tipos-de-acao", name: "Tipos de ação", icon: Zap },
       { path: "/nucleo/continuidade", name: "Ontologia de continuidade", icon: Network },

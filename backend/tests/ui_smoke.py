@@ -811,6 +811,78 @@ def exercise_command_post(page: Page):
     expect(button("Criar cenário")).to_be_visible()
 
 
+def exercise_processes_and_explorer(page: Page):
+    """Mineração de processos com o cenário da Lei 14.133 e o Explorador de objetos a partir dos casos."""
+    def button(name):
+        return page.get_by_role("button", name=name, exact=True)
+
+    def node(label):
+        return page.locator("svg.process-graph g.node", has=page.locator("title", has_text=label)).first
+
+    page.set_viewport_size({"width": 1440, "height": 960})
+    page.goto("/nucleo/processos")
+    expect(page.locator("main h1")).to_have_text("Mineração de processos")
+    button("Carregar contratações (Lei 14.133)").click()
+    expect(page.locator("main")).to_contain_text("Os dados são simulados")
+    expect(node("Parecer jurídico")).to_be_visible()
+    expect(page.locator("svg.process-graph g.node", has=page.locator("title", has_text="impugnado"))).to_have_count(0)
+    page.get_by_label("Mostrar nos estados").select_option("duracao")
+    expect(node("Parecer jurídico")).to_contain_text("d")
+    page.get_by_role("radio", name="Mineração").click()
+    expect(node("impugnado (minerado")).to_be_visible()
+    node("redistribuido").click()
+    button("Excluir da análise").click()
+    expect(page.locator("main")).to_contain_text("Excluído da análise")
+    expect(page.locator("svg.process-graph g.node", has=page.locator("title", has_text="redistribuido"))).to_have_count(0)
+    node("impugnado").click()
+    button("Incorporar à definição").click()
+    expect(page.locator("main")).to_contain_text("Incorporado à definição")
+    expect(node("impugnado (na definição")).to_be_visible()
+    page.get_by_role("radio", name="Definição").click()
+    page.get_by_label("Mostrar nos estados").select_option("historico")
+    node("Parecer jurídico").click()
+    expect(page.locator("main")).to_contain_text("que passaram por Parecer jurídico")
+    page.get_by_label("Quais casos").select_option("atual")
+    expect(page.locator("main")).to_contain_text("parados agora em Parecer jurídico")
+    page.locator(".case-line").first.click()
+    expect(page.locator(".timeline")).to_contain_text("Parecer jurídico")
+    page.get_by_role("tab", name="Durações").click()
+    page.locator(".hist-col.stacked").first.click()
+    expect(page.locator("main")).to_contain_text("com duração de 0")
+    page.get_by_role("tab", name=re.compile("^Prazos")).click()
+    page.get_by_role("tab", name="Caminhos").click()
+    page.locator(".path-row").first.click()
+    expect(page.locator("main")).to_contain_text("que seguiram este caminho")
+    page.get_by_role("button", name=re.compile("^Abrir \\d+ no Explorador$")).click()
+    expect(page.locator("main h1")).to_have_text("Processo de contratação")
+    expect(page.locator(".pill").first).to_contain_text("Na lista")
+    page.locator(".chart-card", has_text="Unidade demandante").locator(".bar-row").first.click()
+    expect(page.locator(".pill").nth(1)).to_contain_text("Unidade demandante:")
+    button("Comparar conjuntos").click()
+    expect(page.locator(".set-label").nth(1)).to_contain_text("Conjunto B")
+    page.locator(".filter-bar").nth(1).locator(".pill button").last.click()
+    expect(page.locator(".set-tag").first).to_be_visible()
+    button("Encerrar comparação").click()
+    page.get_by_role("button", name="Salvar exploração").click()
+    page.get_by_label("Nome", exact=True).fill("Parecer por secretaria")
+    button("Salvar").click()
+    expect(page.locator("main")).to_contain_text('Exploração "Parecer por secretaria" salva')
+    button("Ver esses objetos").click()
+    expect(page.locator("main h1")).to_have_text("Unidade demandante")
+    button("Tipos").click()
+    expect(page.locator("main")).to_contain_text("Parecer por secretaria")
+    page.set_viewport_size({"width": 390, "height": 844})
+    for path in ["/nucleo/processos", "/nucleo/explorador"]:
+        page.goto(path)
+        expect(page.locator("main h1")).to_be_visible()
+        page.wait_for_timeout(300)
+        assert page.locator("main").evaluate("e => e.scrollWidth <= e.clientWidth"), path
+    page.set_viewport_size({"width": 1440, "height": 960})
+    page.goto("/nucleo/processos")
+    button("Remover cenário").click()
+    expect(button("Carregar contratações (Lei 14.133)")).to_be_visible()
+
+
 def exercise_research(page):
     def button(label):
         return page.get_by_role("button", name=label, exact=True)
@@ -911,6 +983,7 @@ def main():
                 exercise_research(page)
                 exercise_health(page)
                 exercise_command_post(page)
+                exercise_processes_and_explorer(page)
                 assert not errors, errors
                 browser.close()
             print("Fluxos do Mirante validados no Chromium.")

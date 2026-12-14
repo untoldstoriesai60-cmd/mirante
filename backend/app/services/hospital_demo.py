@@ -413,7 +413,7 @@ def _surgery(db: Session, rng: random.Random) -> None:
 
 
 def _staff(db: Session, rng: random.Random, unit_map: dict[str, HospitalUnit]) -> None:
-    today = H.today()
+    today = P.shift_now()[0]  # dia do turno em curso: de madrugada, ainda é a noite de ontem
     hosp = db.get(Hospital, CODE)
     names = iter(f"{rng.choice(FIRST_F + FIRST_M)} {rng.choice(LAST)}" for _ in range(100000))
     for unit in unit_map.values():

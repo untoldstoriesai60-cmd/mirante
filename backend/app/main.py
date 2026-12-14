@@ -19,6 +19,7 @@ from .api import (
     data,
     defense,
     edge,
+    explorer,
     governance,
     hospital,
     imports,
@@ -26,6 +27,7 @@ from .api import (
     investigation,
     operations,
     plans,
+    processes,
     readiness,
     research,
     sector_data,
@@ -38,7 +40,7 @@ from .auth import AuditMiddleware
 from .config import get_settings
 from .db import SessionLocal, init_db
 from .seed.loader import seed_all
-from .services import edition, ingest, sync
+from .services import edition, ingest, process_mining, sync
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -50,6 +52,7 @@ async def lifespan(app: FastAPI):
         with SessionLocal() as db:
             seed_all(db)
     sync.install()
+    process_mining.install()
     with SessionLocal() as db:
         sync.refresh_state(db)
     with ingest.worker(get_settings().ingest_worker) as worker:
@@ -107,6 +110,8 @@ def create_app() -> FastAPI:
     app.include_router(cop.router)
     app.include_router(hospital.router)
     app.include_router(hospital.network_router)
+    app.include_router(explorer.router)
+    app.include_router(processes.router)
 
     # Serve o frontend compilado (modo "tudo em um" sem Node.js em produção)
     dist = (Path(os.environ["MIRANTE_STATIC_DIR"]) if os.environ.get("MIRANTE_STATIC_DIR")

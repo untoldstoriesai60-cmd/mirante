@@ -266,6 +266,7 @@ def patch_entity(entity_id: str, body: EntityPatch, db: Session = Depends(get_db
     if e is None:
         raise HTTPException(404, "Entidade não encontrada")
     security.guard_entity(db, user, e, "editar")
+    db.info["actor"], db.info["acao"] = user.username, "editar"
     props = None
     if body.properties is not None:
         try:

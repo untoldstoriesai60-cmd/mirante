@@ -501,7 +501,8 @@ def staffing_need(db: Session, hosp: Hospital, unit: HospitalUnit,
             "reserved_counted": reserved}
 
 
-def _shift_now() -> tuple[date, str]:
+def shift_now() -> tuple[date, str]:
+    """Dia e turno em curso no horário de Brasília. Da meia-noite às 7h, o turno é a noite que começou ontem."""
     local = H.now().astimezone(LOCAL_TZ)
     if local.hour >= 19:
         return local.date(), "N"
@@ -513,7 +514,7 @@ def _shift_now() -> tuple[date, str]:
 def roster(db: Session, hosp: Hospital, start: date | None = None, days: int = 7) -> dict[str, Any]:
     """Escala da semana por unidade e turno, comparada com a necessidade calculada pelo censo atual."""
     db.flush()
-    start = start or H.today()
+    start = start or shift_now()[0]  # a semana começa no turno em curso, para ele aparecer mesmo de madrugada
     unit_map = {u.id: u for u in H.units(db, hosp.code)}
     needs = {uid: staffing_need(db, hosp, u) for uid, u in unit_map.items()}
     shifts = list(db.scalars(select(StaffShift).where(
@@ -522,7 +523,7 @@ def roster(db: Session, hosp: Hospital, start: date | None = None, days: int = 7
     for s in shifts:
         if s.status == "escalado":
             grid[(s.unit_id, s.day, s.shift)][s.role] += 1
-    cur_day, cur_shift = _shift_now()
+    cur_day, cur_shift = shift_now()
     rows = []
     for uid, unit in unit_map.items():
         need = needs[uid]
@@ -670,7 +671,7 @@ def alerts(db: Session, hosp: Hospital, fc: dict[str, Any] | None = None, nd: di
                                                                 HospitalAction.status == "divergente"))))
         out.append(_alert("atencao", "divergencia", f"{n} decisão(ões) sem confirmação ou diferente no prontuário.",
                           "/saude/integracao", n))
-    day, shift = _shift_now()
+    day, shift = shift_now()
     rs = rs or roster(db, hosp, day, 1)
     short = [u["name"] for u in rs["units"] for c in u["cells"] if c["current"] and c.get("total_gap", 0) < 0]
     if short:

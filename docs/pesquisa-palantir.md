@@ -1,6 +1,6 @@
 # Pesquisa: como a Palantir organiza dados, mapa, tempo real e governança
 
-Pesquisa de 13/12/2026 feita só em páginas oficiais em `palantir.com`. Cada seção separa o que a documentação afirma e o que é inferência nossa. A comparação orienta o desenho do Mirante. Nomes de telas, código e decisões de implementação do Mirante são próprios.
+Pesquisa de 13/12/2026, ampliada em 14/12/2026 com os aplicativos de análise, feita só em páginas oficiais em `palantir.com`. Cada seção separa o que a documentação afirma e o que é inferência nossa. A comparação orienta o desenho do Mirante. Nomes de telas, código e decisões de implementação do Mirante são próprios.
 
 ## Fontes e o que não está disponível
 
@@ -40,7 +40,68 @@ As páginas de produto em `palantir.com` são montadas por JavaScript. Elas fora
 - Object Views têm versão completa e versão em painel, para uso dentro de outras aplicações.
 - Search Around a partir de nós selecionados: todos os objetos ligados, caminho mais curto entre dois objetos e vínculos entre objetos já presentes no grafo. Cada tipo relacionado aparece com sua contagem. Mudar a seleção não busca dados novos. Só o Search Around busca.
 
-**No Mirante.** A API de Search Around devolve contagens por tipo de vínculo e de objeto, filtra por data de validade do vínculo e calcula caminho mais curto. O dossiê da entidade reúne identificadores, vínculos, eventos, contratos, sanções e origem dos dados.
+**No Mirante.** A API de Search Around devolve contagens por tipo de vínculo e de objeto, filtra por data de validade do vínculo e calcula caminho mais curto. O dossiê da entidade reúne identificadores, vínculos, eventos, contratos, sanções e origem dos dados. O [Explorador de objetos](explorador.md) cobre a busca por tipo com filtros e gráficos (veja a seção seguinte).
+
+## Aplicativos de análise do Foundry
+
+As páginas abaixo foram abertas no Chromium e lidas como texto em 14/12/2026. A documentação descreve telas e fluxos com detalhe. Nenhuma tela foi copiada; o Mirante reproduz o fluxo de trabalho, não o visual.
+
+### Object Explorer
+
+**Documentação** ([visão geral](https://www.palantir.com/docs/foundry/object-explorer/overview/), [filtros](https://www.palantir.com/docs/foundry/object-explorer/filter-results/), [gráficos](https://www.palantir.com/docs/foundry/object-explorer/explore-charts/), [pivô](https://www.palantir.com/docs/foundry/object-explorer/pivot-linked/), [comparação](https://www.palantir.com/docs/foundry/object-explorer/compare-object-sets/), [listas](https://www.palantir.com/docs/foundry/object-explorer/save-lists/)).
+- A página inicial tem busca e grupos de tipos de objeto.
+- Os filtros por propriedade ficam na barra de busca, com seletor de valor conforme o tipo da propriedade. A busca por palavra-chave aceita "não é", "começa com" e "exato", combinados por "e" e "ou".
+- Filtros por vínculo: tem ou não tem vínculo, propriedade do objeto ligado e ligado a objetos específicos.
+- Os gráficos filtram ao clicar:
+  - lista de valores, também com a média de uma propriedade numérica;
+  - pizza, grade, estatística única e tabela de estatísticas;
+  - histograma, por faixa ou arrastando um intervalo;
+  - mapa de agrupamentos.
+- O pivô leva o conjunto para um tipo ligado. A comparação mostra dois conjuntos lado a lado, cada um com uma cor.
+- Explorações e listas estáticas podem ser salvas, privadas ou públicas. Compartilhar uma lista não dá acesso aos objetos dela.
+
+**No Mirante** (`/nucleo/explorador`). Tem o mesmo fluxo: filtros por valor, intervalo, texto, vazio, área do mapa, vínculo (com filtro no objeto ligado) e lista salva; gráficos que filtram (lista com contagem, soma ou média; histograma; datas; mapa); pivô; comparação de dois conjuntos; explorações e listas salvas, CSV e link. A diferença está nas marcações:
+- propriedades com marcação não podem ser filtradas nem agregadas sem finalidade registrada;
+- objetos com dado pessoal sem finalidade entram no total, mas ficam fora dos gráficos e dos filtros, para que um filtro não revele o conteúdo;
+- com finalidade aberta, cada objeto agregado entra no registro de acessos.
+
+Faltam pizza, grade, tabela de estatísticas, arrastar um intervalo no histograma e "começa com". Veja o [guia](explorador.md).
+
+### Machinery (mineração de processos)
+
+**Documentação** ([visão geral](https://www.palantir.com/docs/foundry/machinery/overview/), [conceitos](https://www.palantir.com/docs/foundry/machinery/core-concepts/), [mineração](https://www.palantir.com/docs/foundry/machinery/process-mining/), [dados](https://www.palantir.com/docs/foundry/machinery/connect-data/), [análise](https://www.palantir.com/docs/foundry/machinery/analyze-and-monitor/), [desenho](https://www.palantir.com/docs/foundry/machinery/draw-a-graph/)).
+- Um processo tem estados, que são valores de uma propriedade do objeto, e transições, que são ações ou automações.
+- O registro de mudanças guarda identificador do processo, estado anterior, novo estado e horário. Dados de outro sistema podem chegar como `processId`, `state`, `timestamp` e `isDeleted`.
+- No modo de mineração, as cores separam o que foi minerado e é novo, o que está nos dados e na definição, e o que está na definição sem dados (tracejado). Um filtro mantém só as transições mais frequentes até x% do total. Elementos podem ser excluídos da análise.
+- Os estados mostram contagem histórica, contagem atual, duração histórica e duração atual. A espessura da transição acompanha a frequência.
+- O filtro de conformidade esconde, por padrão, os casos que saem da definição.
+- Há explorador de caminhos com frequência e distribuição de durações com faixas que filtram. O conjunto de saída reage à seleção; numa transição, escolhe-se "em qualquer momento" ou "última transição".
+- Exemplos citados: compra a pagamento, sinistros de seguro, jornada do paciente no hospital, pedido a recebimento.
+
+**No Mirante** (`/nucleo/processos`). O ciclo é o mesmo, e o registro de mudanças é alimentado pela própria ontologia: uma ação ou edição que muda a propriedade de estado gera um evento com autor e nome da ação. Também aceita CSV, com os nomes do Machinery ou em português e datas no formato brasileiro, e a API. O cenário de demonstração é uma contratação pela Lei 14.133, da demanda ao contrato, com dados simulados. Diferenças:
+- cada estado pode ter um prazo, e a tela lista os casos parados além dele;
+- casos que são objetos seguem as marcações: quem não vê o objeto não vê o caso, e casos com dado pessoal só entram com finalidade aberta;
+- o grafo é desenhado de cima para baixo para caber na tela;
+- os casos selecionados viram uma lista no Explorador de objetos.
+
+Faltam desenhar o processo à mão (a definição vem pela API, por CSV ou pela incorporação do que foi minerado), métricas por pessoa responsável e simulação. Veja o [guia](processos.md).
+
+### Os demais aplicativos
+
+| Aplicativo | O que a documentação diz | No Mirante |
+| --- | --- | --- |
+| [Notepad](https://www.palantir.com/docs/foundry/notepad/overview/) | Documento que entende objetos, com gráficos, cartões e mapas embutidos. Modelos com entradas para relatórios periódicos, PDF e histórico de versões. Não serve para painéis. | Não há. O mais próximo são os informes do Centro de operações. |
+| [Automate](https://www.palantir.com/docs/foundry/automate/overview/) | Condições (horário, dados de objeto, dataset) disparam efeitos (ações, notificações, funções). A documentação recomenda deixar mudanças relevantes para revisão humana. | Monitores e fluxos de trabalho cobrem alertas e aprovação. Não há gatilho por mudança de objeto que dispare uma ação. |
+| [Quiver](https://www.palantir.com/docs/foundry/quiver/overview/) | Análise de objetos e séries temporais com fórmulas, painéis e escrita por ações. | Análise de séries e Painéis cobrem parte. |
+| [Workshop](https://www.palantir.com/docs/foundry/workshop/overview/) | Construtor de aplicativos sobre objetos, com eventos, layouts e caixa de entrada. | Aplicativos, com modelos prontos. |
+| [Vertex](https://www.palantir.com/docs/foundry/vertex/overview/) | Grafo do sistema para causa e efeito, simulação e alertas. | Grafo de relações, gêmeos e cenários. |
+| [Contour](https://www.palantir.com/docs/foundry/contour/overview/) | Análise tabular em escala, com o resultado salvo como dataset. | Lake e transformações. |
+| [Fusion](https://www.palantir.com/docs/foundry/fusion/overview/) | Planilha com escrita na ontologia. | Não há. |
+| [Foundry Rules](https://www.palantir.com/docs/foundry/foundry-rules/overview/) | Regras sem código para alertas, prevenção à lavagem de dinheiro e segmentação. | Sinais de alerta fixos em compras e monitores. Não há editor de regras. |
+| [AIP Evals](https://www.palantir.com/docs/foundry/aip-evals/overview/) | Suítes de teste, funções de avaliação, casos de teste e comparação de modelos. | Avaliações de agentes na IA governada. |
+| [Document Intelligence](https://www.palantir.com/docs/foundry/document-intelligence/overview/) | Extração por texto, OCR, OCR com layout ou modelo de visão; avaliação por um modelo juiz; implantação como transformação. | Leitor de PDF com citação verificável. Não há OCR nem extração estruturada. |
+
+Os próximos candidatos, pelo uso no setor público brasileiro, são um editor de regras de alerta (como o Foundry Rules) e gatilhos por mudança de objeto (como o Automate).
 
 ## Mapa, tempo e trilhas
 

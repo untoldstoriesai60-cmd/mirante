@@ -25,6 +25,7 @@ async function handle<T>(r: Response): Promise<T> {
     }
     throw new ApiError(r.status, msg);
   }
+  if (r.status === 204) return undefined as T;
   return r.json() as Promise<T>;
 }
 

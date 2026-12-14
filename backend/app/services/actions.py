@@ -227,6 +227,7 @@ def prepare(db: Session, key: str, user: User, raw: dict[str, Any], justificatio
 
 def submit(db: Session, key: str, user: User, raw: dict[str, Any], justification: str = "") -> dict[str, Any]:
     action, params = prepare(db, key, user, raw, justification)
+    db.info["actor"], db.info["acao"] = user.username, key  # para o registro de estados dos processos
     now = datetime.now(UTC)
     ctx = {**params, "user": user.username, "now": now.isoformat(), "today": now.date().isoformat(),
            "uuid": uuid.uuid4().hex[:12]}

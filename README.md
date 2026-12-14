@@ -25,7 +25,7 @@ Cada instalação liga só a edição contratada: `completa` (padrão, para demo
 | Produto | Entrada | Para que serve |
 | --- | --- | --- |
 | **Atlas** | `/atlas` | Cadastrar ativos e raios de cobertura, salvar recortes por UF, comparar mapa e linha do tempo, exportar GeoJSON, revisar casos e investigar empresas, contratos e sanções. |
-| **Núcleo** | `/nucleo` | Conectar fontes, transformar dados no lake, resolver entidades duplicadas, definir tipos de ação, pesquisar preços, revisar compras e montar aplicativos, painéis e automações. |
+| **Núcleo** | `/nucleo` | Conectar fontes, transformar dados no lake, resolver entidades duplicadas, definir tipos de ação, explorar objetos, minerar processos, pesquisar preços, revisar compras e montar aplicativos, painéis e automações. |
 | **IA** | `/ia` | Localizar trechos em PDFs, consultar o Assistente, configurar agentes, testar evidências e comparar versões do assistente de preços. |
 | **Infra** | `/infra` | Verificar a saúde e a edição da instalação, conferir filas, gerenciar acessos, marcações e finalidades da LGPD e consultar auditoria. |
 | **Defesa** | `/defesa/cop` | Quadro operacional em tempo real no globo 3D, com trilhas, alertas, rotas e pedidos de observação por satélite. Também prontidão, sala de situação e exercícios de defesa civil. |
@@ -44,6 +44,8 @@ Veja o [guia dos seis produtos e a pesquisa de funcionalidades](docs/produtos.md
 **Quadro operacional.** Em **Defesa → Quadro operacional** (`/defesa/cop`), acompanhe aeronaves, embarcações, satélites, focos de calor e alertas DETER no globo 3D, ao vivo ou em qualquer instante passado. Desenhe áreas e rotas com aprovação por outra pessoa e planeje que satélite vai passar sobre uma área. O quadro não designa alvos nem comanda sensores. Veja o [guia do quadro operacional](docs/quadro-operacional.md).
 
 **Posto de comando sem internet.** Em **Defesa → Posto de comando na borda** (`/defesa/posto`), monte uma enchente simulada em Canoas (RS). Corte a conexão do posto: a IA local propõe realocar famílias, a coordenação aprova, a central recebe outras famílias no mesmo abrigo e, ao reconectar, o conflito aparece para decisão humana. Depois, leve a fila num pacote assinado por pendrive. O cadastro de famílias, marcado como dado pessoal, não sai da central. Veja [Borda e sincronização](docs/borda.md) e [IA governada](docs/ia-governada.md).
+
+**Onde as contratações param.** Em **Núcleo → Mineração de processos** (`/nucleo/processos`), carregue 300 contratações simuladas pela Lei 14.133. Veja quanto tempo cada etapa leva, ache os processos parados no parecer jurídico além do prazo e descubra as impugnações que não estavam no processo definido. Leve os casos ao **Explorador de objetos** (`/nucleo/explorador`) e compare as secretarias. Veja os guias de [mineração de processos](docs/processos.md) e do [Explorador de objetos](docs/explorador.md).
 
 **Investigue um fornecedor.** Em **Atlas → Investigação** (`/atlas/investigacao`), abra o dossiê de um CNPJ com cadastro, sócios, contratos no PNCP, sanções do CEIS e CNEP e caminhos no grafo. Dados de pessoas físicas pedem finalidade e base legal e ficam no registro de acessos. Veja [LGPD e segurança da informação](docs/lgpd.md).
 
@@ -95,6 +97,8 @@ Veja o [guia dos seis produtos e a pesquisa de funcionalidades](docs/produtos.md
 | **Edições** | Produtos e módulos por instalação, finalidades da LGPD por segmento | FastAPI, React |
 | **IA governada** | A IA lê com as permissões de quem pediu, propõe ações que uma pessoa aprova, registra cada execução e é testada por avaliações | FastAPI, LangGraph, Ollama |
 | **Borda e sincronização** | Instalações desconectadas com parte da ontologia, sincronização por campo com conflitos para decisão humana, modo só de metadados e pacotes assinados de dados e atualização | SQLAlchemy, relógio lógico híbrido, Ed25519 |
+| **Explorador de objetos** | Filtros, gráficos que filtram, vínculos para outros tipos, comparação de dois conjuntos, explorações e listas salvas, respeitando marcações | FastAPI, React, SVG |
+| **Mineração de processos** | Processo definido comparado com o minerado, tempos por estado, prazos, caminhos e casos, com eventos vindos das ações da ontologia ou de CSV | SQLAlchemy, React, SVG |
 
 ## Arquitetura
 
@@ -228,7 +232,7 @@ backend/.venv/bin/python -m playwright install chromium
 make test-ui
 ```
 
-O teste usa SQLite temporário, dados simulados do INPE e do PNCP e o frontend compilado. Exercita a triagem, o histórico de coletas, o mapa sem acesso ao OpenStreetMap, a exportação GeoJSON, o grafo, os cenários e o SQL. Também importa um CSV, abre uma citação, salva e recarrega um painel, propõe e aprova a atribuição de um caso. Confere a largura das telas em um celular e testa a memória de preços, as referências e a comparação das execuções de IA.
+O teste usa SQLite temporário, dados simulados do INPE e do PNCP e o frontend compilado. Exercita a triagem, o histórico de coletas, o mapa sem acesso ao OpenStreetMap, a exportação GeoJSON, o grafo, os cenários e o SQL. Também importa um CSV, abre uma citação, salva e recarrega um painel, propõe e aprova a atribuição de um caso. Na mineração de processos, carrega as contratações da Lei 14.133, incorpora e exclui estados minerados, abre a linha do tempo de um caso e leva os casos ao Explorador de objetos, onde filtra, compara e salva uma exploração. Confere a largura das telas em um celular e testa a memória de preços, as referências e a comparação das execuções de IA.
 
 ## Qual computador você precisa?
 
@@ -277,7 +281,7 @@ Princípios: respeitar os termos e limites de requisição de cada fonte e ident
 
 O que está verificado:
 
-- A suíte de 227 testes passou em SQLite em 13/12/2026. A última execução em PostgreSQL 16 com pgvector foi feita com 104 testes, antes das novidades de investigação, lake, quadro operacional e edições. Os conectores usam respostas HTTP simuladas nos testes.
+- A suíte de 245 testes passou em SQLite em 14/12/2026. A última execução em PostgreSQL 16 com pgvector foi feita com 104 testes, antes das novidades de investigação, lake, quadro operacional e edições. Os conectores usam respostas HTTP simuladas nos testes.
 - Em 13/12/2026, o catálogo STAC do INPE devolveu 17 cenas para uma área no Pará em 10 dias: Sentinel-1 e 2, CBERS-4A e Amazonia-1. As cenas ópticas com 80% a 96% de nuvens ficaram marcadas como não úteis.
 - O Chromium validou o quadro operacional (camadas, alertas, áreas, rotas, histórico, celular), o planejador de observação, o dossiê de investigação com o registro de finalidade, a resolução de entidades, o lake, as fontes, os tipos de ação, a página de privacidade e a edição `empresas`.
 - O Chromium validou o cenário do posto de comando de ponta a ponta: o corte da conexão, a proposta da IA (pela regra sem modelo), a aprovação, o conflito somado nos dois lados (198 famílias), o pacote por pendrive e as telas de IA governada e de borda no celular.
@@ -288,7 +292,7 @@ O que está verificado:
 - O Chromium validou a criação de tipos, relações e extensões, o mapa do Pará, o histórico de uma ação e a simulação guardada em um aplicativo de teste.
 - Em uma coleta real de 10/09/2026, o PNCP devolveu 8.375 publicações em 17 páginas. A classificação resultou em 8.296 despesas e 79 receitas. Para 15/06/2026, o arquivo mensal do INPE forneceu 3.473 focos. Dados públicos podem receber retificações.
 - Em dezembro de 2026, a fila consultou as APIs reais do IBGE/SIDRA, Siconfi e BrasilAPI. Foram registradas 12 observações de IPCA, 5.570 códigos municipais distintos no Siconfi e 14 feriados nacionais para 2026.
-- O teste no Chromium (`make test-ui`) passou em 13/12/2026. Ele passa pelo seletor, pelas seis áreas, pelo hospital de demonstração da Saúde, pelo posto de comando na borda, pela linhagem, pelo teste de busca do Assistente, pelos cadastros, monitores, aplicativos e leitor de PDF e pela navegação móvel.
+- O teste no Chromium (`make test-ui`) passou em 14/12/2026. Ele passa pelo seletor, pelas seis áreas, pelo hospital de demonstração da Saúde, pelo posto de comando na borda, pela mineração de processos e pelo Explorador de objetos, pela linhagem, pelo teste de busca do Assistente, pelos cadastros, monitores, aplicativos e leitor de PDF e pela navegação móvel.
 - A importação consultou uma tabela de teste real do PostgreSQL em modo de leitura. A suíte cobre CSV, Excel, SQLite, API JSON simulada, controle de acesso, versões e retomada de pipelines.
 - Em validações anteriores do projeto, foram consultadas as APIs reais de IBGE (municípios e população), Banco Central, INPE, ANEEL, USGS, NASA EONET e Banco Mundial.
 - A imagem da aplicação foi compilada com Docker e executada com SQLite. A triagem foi exercitada no Chromium, da abertura ao encerramento e à exportação. Os fluxos de simulações, SQL, grafo/Cypher, ações da ontologia e Assistente também têm verificações anteriores no navegador.
@@ -296,6 +300,7 @@ O que está verificado:
 
 O que ainda **não** foi verificado ou não existe:
 
+- O Explorador de objetos e a Mineração de processos não foram testados em PostgreSQL. A mineração não tem editor visual da definição, e o cenário da Lei 14.133 usa dados simulados.
 - A validação da imagem da aplicação deixou pendentes a composição completa com Keycloak e o build com Podman.
 - Em revisões anteriores, o ambiente bloqueou requisições externas ao INPE, à ANEEL e ao OpenStreetMap. A cobertura dos testes locais inclui arquivos parciais, erros de ingestão e mapa sem acesso a imagens externas.
 - **GDELT, Open-Meteo e Overpass** limitam requisições por IP; os conectores têm retentativas, mas podem falhar temporariamente.

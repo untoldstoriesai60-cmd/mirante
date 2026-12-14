@@ -4,6 +4,8 @@ import Layout from "./components/Layout";
 import { Loading } from "./components/ui";
 
 const Continuity = lazy(() => import("./pages/Continuity"));
+const Explorer = lazy(() => import("./pages/Explorer"));
+const Processes = lazy(() => import("./pages/Processes"));
 const Research = lazy(() => import("./pages/Research"));
 const Situation = lazy(() => import("./pages/Situation"));
 const Defense = lazy(() => import("./pages/Defense"));
@@ -75,6 +77,8 @@ export default function App() {
             <Route path="defesa/sala" element={<Situation />} />
             <Route path="defesa/cop" element={<Cop />} />
             <Route path="atlas/investigacao" element={<Investigation />} />
+            <Route path="nucleo/explorador" element={<Explorer />} />
+            <Route path="nucleo/processos" element={<Processes />} />
             <Route path="nucleo/resolucao" element={<Resolution />} />
             <Route path="nucleo/lake" element={<Lake />} />
             <Route path="nucleo/fontes" element={<Sources />} />

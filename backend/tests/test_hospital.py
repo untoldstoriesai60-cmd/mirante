@@ -453,6 +453,18 @@ def test_roster_float_suggestions(client, api):
     assert r.status_code == 200 and r.json()["unit_id"] == move["to_unit_id"]
 
 
+def test_roster_keeps_current_night_shift_after_midnight(client, api, monkeypatch):
+    # Às 2h de Brasília o turno em curso ainda é a noite de ontem: ele precisa aparecer na escala.
+    local = datetime.now(hl7.LOCAL_TZ).replace(hour=2, minute=0, second=0, microsecond=0)
+    monkeypatch.setattr(H, "now", lambda: local.astimezone(UTC))
+    day, shift = P.shift_now()
+    assert (day, shift) == (local.date() - timedelta(days=1), "N")
+    roster = api.get("/api/hospital/escala").json()
+    assert roster["current"] == {"day": day.isoformat(), "shift": "N"}
+    for unit in roster["units"]:
+        assert sum(1 for c in unit["cells"] if c["current"]) == 1
+
+
 def test_hl7_endpoint_returns_ack_per_message(client, api):
     beds = api.get("/api/hospital/leitos").json()["units"]
     free = next(b for u in beds if u["kind"] == "enfermaria" for b in u["beds"] if b["status"] == "livre")
